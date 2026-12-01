@@ -16,8 +16,9 @@ Deno.serve(async (req) => {
   const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
-  const { data: { user } } = await supa.auth.getUser();
-  if (!user) return json({ error: "non connecté" }, 401);
+  const { data: { user }, error: authErr } = await supa.auth.getUser();
+  if (!user) { console.log("non connecté :", authErr?.message); return json({ error: "non connecté" }, 401); }
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) { console.log("secret ANTHROPIC_API_KEY absent"); return json({ error: "clé API absente" }, 500); }
 
   const { image, weekStart } = await req.json();
   if (typeof image !== "string" || image.length > 6_000_000 || !/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart))) {
@@ -53,13 +54,17 @@ Deno.serve(async (req) => {
       }],
     }),
   });
-  if (!r.ok) return json({ error: "lecture impossible" }, 502);
+  if (!r.ok) {
+    const detail = (await r.text()).slice(0, 300);
+    console.log("Anthropic a refusé :", r.status, detail);
+    return json({ error: `service de lecture : erreur ${r.status}` }, 502);
+  }
 
   const out = await r.json();
   const text = (out.content ?? []).map((b: any) => b.text ?? "").join("");
   let parsed: any;
   try { parsed = JSON.parse(text.replace(/```json|```/g, "").trim()); }
-  catch { return json({ error: "réponse illisible" }, 502); }
+  catch { console.log("réponse non JSON :", text.slice(0, 300)); return json({ error: "réponse illisible" }, 502); }
 
   const ok = (t: unknown) => typeof t === "string" && /^\d{2}:\d{2}$/.test(t);
   const shifts: { date: string; start: string; end: string }[] = [];

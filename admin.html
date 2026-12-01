@@ -248,7 +248,11 @@ $("photo").addEventListener("change", async function () {
   try {
     var b64 = await toJpeg(f);
     var r = await sb.functions.invoke("read-planning", { body: { image: b64, weekStart: $("wk").value } });
-    if (r.error || !r.data || r.data.error) throw new Error("lecture");
+    if (r.error || !r.data || r.data.error) {
+      var why = (r.data && r.data.error) || (r.error && r.error.message) || "réponse vide";
+      try { if (r.error && r.error.context) { var j = await r.error.context.json(); why = (r.error.context.status || "") + " " + (j.error || j.message || j.code || ""); } } catch (x) {}
+      throw new Error(why);
+    }
     var d = r.data;
     $("shifts").textContent = "Lu sur la photo : " + d.days.map(function (x) {
       var s = d.shifts.filter(function (y) { return y.date === x; }).map(function (y) { return y.start + "–" + y.end; });
@@ -257,7 +261,7 @@ $("photo").addEventListener("change", async function () {
     proposals = compute(d.days, d.shifts); renderProp();
     msg.textContent = proposals.length ? "Vérifiez les créneaux, retirez ceux qui ne conviennent pas, puis enregistrez." : "Aucun créneau libre trouvé pour cette semaine.";
   } catch (e) {
-    msg.textContent = "Impossible de lire la photo. Réessayez avec une photo bien éclairée, ou ajoutez les créneaux à la main.";
+    msg.textContent = "Impossible de lire la photo (" + ((e && e.message) || "erreur") + "). Réessayez avec une photo bien éclairée, ou ajoutez les créneaux à la main.";
   }
 });
 $("psave").onclick = async function () {
