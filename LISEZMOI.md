@@ -37,11 +37,13 @@ Sur app.netlify.com/drop, glissez le dossier contenant `index.html` et `admin.ht
 4. Dans l'espace de Mimi : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 9h à 20h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
 
 ## 8. Rendez-vous dans l'agenda iPhone (iCloud)
-1. Edge Functions : créez `calendar-feed`, collez `calendar-feed.ts`, déployez et **désactivez Verify JWT**.
-2. Secrets : `FEED_TOKEN` = une longue suite de caractères au hasard (c'est le mot de passe de l'agenda). Facultatif : `SLOT_MINUTES` = durée d'un rendez-vous (90 par défaut).
-3. L'adresse de l'agenda est : `https://VOTRE-PROJET.supabase.co/functions/v1/calendar-feed?token=VOTRE_FEED_TOKEN`
-4. Sur l'iPhone de Mimi : Réglages > Calendrier > Comptes > Ajouter un compte > Autre > **Ajouter un calendrier avec abonnement**, collez l'adresse.
-Les nouveaux rendez-vous apparaissent après la prochaine actualisation de l'iPhone (parfois quelques heures). L'agenda est en lecture seule : une annulation faite dans l'espace de Mimi disparaît de l'agenda à la mise à jour suivante.
+1. Edge Functions > Deploy a new function > Via Editor : collez `calendar-feed.ts` (fichier `index.ts`), déployez. Notez l'adresse de la fonction (le mot après `/functions/` dans la barre d'adresse, par ex. `swift-task`).
+2. Settings de la fonction : désactivez **Verify JWT**, Save changes.
+3. Roue dentée > API Keys : copiez la **Secret key** (`sb_secret_…`). Ne la mettez jamais dans le site.
+4. Edge Functions > Secrets : `SB_SECRET_KEY` = la Secret key ; `FEED_TOKEN` = un mot de passe inventé (lettres et chiffres, sans espace). Facultatif : `SLOT_MINUTES` = durée d'un rendez-vous (90 par défaut).
+5. Testez dans le navigateur : `https://jxwoodkzinmskagkjyce.supabase.co/functions/v1/ADRESSE-DE-LA-FONCTION?token=VOTRE_FEED_TOKEN` doit télécharger ou afficher un texte qui commence par `BEGIN:VCALENDAR`.
+6. iPhone de Zoé : Réglages > Calendrier (ou Apps > Calendrier) > Comptes > Ajouter un compte > Autre > **Ajouter un calendrier avec abonnement**, collez la même adresse.
+Les rendez-vous apparaissent après l'actualisation de l'iPhone (pas instantané). Calendrier en lecture seule ; les annulations disparaissent à la mise à jour suivante.
 
 ## 9. Mentions légales
 Ouvrez `mentions-legales.html` et remplacez les zones surlignées : nom, statut, SIRET, adresse de l'hébergeur, région Supabase. Je ne suis pas juriste : faites relire la page si besoin.
