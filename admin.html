@@ -110,6 +110,8 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 // À renseigner (voir LISEZMOI.md), mêmes valeurs que dans index.html.
 var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
+// Adresse technique (slug) de la fonction de lecture du planning dans Supabase.
+var PLANNING_FN = "swift-task";
 
 var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 function $(id) { return document.getElementById(id); }
@@ -247,7 +249,7 @@ $("photo").addEventListener("change", async function () {
   var msg = $("pmsg"); msg.textContent = "Lecture du planning…"; $("shifts").textContent = ""; proposals = []; renderProp();
   try {
     var b64 = await toJpeg(f);
-    var r = await sb.functions.invoke("read-planning", { body: { image: b64, weekStart: $("wk").value } });
+    var r = await sb.functions.invoke(PLANNING_FN, { body: { image: b64, weekStart: $("wk").value } });
     if (r.error || !r.data || r.data.error) {
       var why = (r.data && r.data.error) || (r.error && r.error.message) || "réponse vide";
       try { if (r.error && r.error.context) { var j = await r.error.context.json(); why = (r.error.context.status || "") + " " + (j.error || j.message || j.code || ""); } } catch (x) {}
