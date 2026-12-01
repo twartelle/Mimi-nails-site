@@ -1,0 +1,63 @@
+// Supabase Edge Function : agenda des rendez-vous au format .ics, pour s'abonner depuis l'iPhone (iCloud).
+// Désactivez « Verify JWT » ; l'accès est protégé par le secret FEED_TOKEN dans l'adresse.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
+const esc = (v: unknown) =>
+  String(v ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+
+const fold = (line: string) => {
+  const out: string[] = [];
+  let s = line;
+  while (s.length > 73) { out.push(s.slice(0, 73)); s = " " + s.slice(73); }
+  out.push(s);
+  return out.join("\r\n");
+};
+
+function stamp(day: string, hour: string, plusMinutes = 0) {
+  const d = new Date(`${day}T${String(hour).slice(0, 5)}:00Z`);
+  d.setUTCMinutes(d.getUTCMinutes() + plusMinutes);
+  return d.toISOString().replace(/[-:]/g, "").slice(0, 15); // heure « flottante » : 20261208T140000
+}
+
+function buildIcs(rows: any[], minutes: number) {
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Chez Mimi nails//RDV//FR", "CALSCALE:GREGORIAN",
+    "X-WR-CALNAME:Chez Mimi nails", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+  ];
+  for (const r of rows) {
+    const desc = [
+      `Téléphone : ${r.client_contact ?? ""}`,
+      `E-mail : ${r.client_email ?? ""}`,
+      r.message ? `Message : ${r.message}` : "",
+    ].filter(Boolean).join("\n");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${r.id}@chezmimi-nails`,
+      `DTSTAMP:${now}`,
+      `DTSTART:${stamp(r.day, r.hour)}`,
+      `DTEND:${stamp(r.day, r.hour, minutes)}`,
+      `SUMMARY:${esc(`${r.service ?? "Rendez-vous"} – ${r.client_name ?? ""}`)}`,
+      `DESCRIPTION:${esc(desc)}`,
+      "LOCATION:rue Henri Fourmanoir\\, 59310 Nomain",
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+Deno.serve(async (req) => {
+  const secret = Deno.env.get("FEED_TOKEN");
+  if (!secret || new URL(req.url).searchParams.get("token") !== secret) return new Response("forbidden", { status: 403 });
+
+  const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const since = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+  const { data, error } = await supa.from("slots").select("*").eq("status", "booked").gte("day", since).order("day");
+  if (error) return new Response("erreur", { status: 500 });
+
+  const minutes = Number(Deno.env.get("SLOT_MINUTES") ?? "90") || 90;
+  return new Response(buildIcs(data ?? [], minutes), {
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-cache" },
+  });
+});
