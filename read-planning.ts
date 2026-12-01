@@ -2,15 +2,29 @@
 // Réservée à la personne connectée (Mimi). Laissez « Verify JWT » activé.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// Autorise l'appel depuis le site (y compris les en-têtes ajoutés par les versions récentes de supabase-js).
+let cors: Record<string, string> = {};
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      req.headers.get("access-control-request-headers") ?? "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Max-Age": "86400",
+  };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.log("erreur inattendue :", String(e));
+    return json({ error: "erreur interne" }, 500);
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
 
   // Seule une personne réellement connectée peut utiliser (et facturer) cette fonction.
   const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -78,4 +92,4 @@ Deno.serve(async (req) => {
     }
   }
   return json({ shifts, notes: String(parsed.notes ?? "").slice(0, 300), days });
-});
+}
