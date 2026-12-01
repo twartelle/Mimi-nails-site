@@ -152,11 +152,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <a class="btn" href="#">Retour au site</a></header>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 // À renseigner (voir LISEZMOI.md) : Project URL et clé « anon public » de Supabase.
-var SUPABASE_URL = "";
-var SUPABASE_ANON_KEY = "";
+var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
 
 var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var sel = document.getElementById("slotsel"), send = document.getElementById("send"), out = document.getElementById("out"), form = document.getElementById("f");
