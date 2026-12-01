@@ -3,12 +3,16 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const USER = Deno.env.get("GMAIL_USER")!;
 const PASS = Deno.env.get("GMAIL_APP_PASSWORD")!;
-const SECRET = Deno.env.get("WEBHOOK_SECRET")!;
+const SECRET = Deno.env.get("WEBHOOK_SECRET");
 const OWNER = Deno.env.get("OWNER_EMAIL") ?? USER;
 const one = (v: unknown) => String(v ?? "").replace(/[\r\n]+/g, " ").slice(0, 500);
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-webhook-secret") !== SECRET) return new Response("forbidden", { status: 403 });
+  const got = (req.headers.get("x-webhook-secret") ?? "").trim();
+  if (!SECRET || got !== SECRET.trim()) {
+    console.log(`secret refusé : reçu ${got.length} caractères, attendu ${(SECRET ?? "").trim().length}`);
+    return new Response("forbidden", { status: 403 });
+  }
   const { record, old_record } = await req.json();
   if (!record || record.status !== "booked" || old_record?.status === "booked") return new Response("ignored");
 
