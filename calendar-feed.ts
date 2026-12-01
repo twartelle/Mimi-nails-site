@@ -1,6 +1,6 @@
 // Supabase Edge Function : agenda des rendez-vous au format .ics, pour s'abonner depuis l'iPhone (iCloud).
 // Désactivez « Verify JWT » ; l'accès est protégé par le secret FEED_TOKEN dans l'adresse.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -51,10 +51,13 @@ Deno.serve(async (req) => {
   const secret = Deno.env.get("FEED_TOKEN");
   if (!secret || new URL(req.url).searchParams.get("token") !== secret) return new Response("forbidden", { status: 403 });
 
-  const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Clé secrète du projet (sb_secret_…) enregistrée dans le secret SB_SECRET_KEY ; à défaut, l'ancienne clé service_role.
+  const key = Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key) { console.log("secret SB_SECRET_KEY absent"); return new Response("configuration incomplète", { status: 500 }); }
+  const supa = createClient(Deno.env.get("SUPABASE_URL")!, key, { auth: { persistSession: false } });
   const since = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
   const { data, error } = await supa.from("slots").select("*").eq("status", "booked").gte("day", since).order("day");
-  if (error) return new Response("erreur", { status: 500 });
+  if (error) { console.log("lecture impossible :", error.message); return new Response("erreur", { status: 500 }); }
 
   const minutes = Number(Deno.env.get("SLOT_MINUTES") ?? "90") || 90;
   return new Response(buildIcs(data ?? [], minutes), {
