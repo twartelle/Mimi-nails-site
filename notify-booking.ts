@@ -37,6 +37,25 @@ function parisToUtc(day: string, hour: string): Date {
   const asParis = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
   return new Date(guess - (asParis - guess));
 }
+// Objet d'e-mail encodé ici (RFC 2047, base64) : denomailer 1.6.0 coupe mal les objets longs
+// accentués, ce qui casse tout l'e-mail. Un objet commençant par du texte ASCII n'est pas retouché.
+function mimeSubject(s: string): string {
+  if (!/[^\x00-\x7f]/.test(s)) return s;
+  const i = s.search(/[^\x00-\x7f]/);
+  let cut = s.lastIndexOf(" ", i);
+  if (cut <= 0) { s = "RDV " + s; cut = 3; }
+  const head = s.slice(0, cut + 1), rest = s.slice(cut + 1);
+  const enc = new TextEncoder();
+  const words: string[] = [];
+  let chunk = "";
+  for (const ch of rest) {
+    if (enc.encode(chunk + ch).length > 45) { words.push(chunk); chunk = ""; }
+    chunk += ch;
+  }
+  if (chunk) words.push(chunk);
+  const b64 = (w: string) => btoa(String.fromCharCode(...enc.encode(w)));
+  return head + words.map((w) => `=?utf-8?B?${b64(w)}?=`).join(" ");
+}
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
 const icsEsc = (v: unknown) => one(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
 
@@ -176,7 +195,7 @@ Deno.serve(async (req) => {
   try {
     await client.send({
       from, to: OWNER,
-      subject: `Nouveau rendez-vous : ${dayLabel} à ${hourLabel}`,
+      subject: mimeSubject(`Nouveau rendez-vous : ${dayLabel} à ${hourLabel}`),
       content: [
         `Nouvelle réservation sur le site.`, ``,
         `Créneau : ${dayLabel} à ${hourLabel}`,
@@ -191,7 +210,7 @@ Deno.serve(async (req) => {
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       await client.send({
         from, to: email, replyTo: USER,
-        subject: `Votre rendez-vous chez Mimi nails – ${dayLabel} à ${hourLabel}`,
+        subject: mimeSubject(`Votre rendez-vous chez Mimi nails – ${dayLabel} à ${hourLabel}`),
         content: [
           `Bonjour ${one(record.client_name)},`, ``,
           `Votre rendez-vous est réservé :`,
