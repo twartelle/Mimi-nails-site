@@ -51,6 +51,21 @@ textarea{min-height:5rem;resize:vertical}
 .row{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
 @media (max-width:30rem){.row{grid-template-columns:1fr}}
 #out{display:none;margin-top:1.25rem;padding:1rem;border:1px dashed var(--line);border-radius:.8rem;background:var(--field);white-space:pre-wrap}
+.picker{border:0;margin:0;padding:0;min-width:0}
+.picker legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:.4rem}
+.pk-step{margin:.2rem 0 .5rem;color:var(--muted);font-size:.9rem}
+.days{display:flex;gap:.6rem;overflow-x:auto;padding:.2rem .1rem .6rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.day{flex:0 0 auto;scroll-snap-align:start;width:4.6rem;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:1rem;padding:.6rem .2rem;text-align:center;cursor:pointer;font:400 .8rem/1.2 var(--sans)}
+.day b{display:block;font:800 1.6rem/1.1 var(--serif);color:var(--brown);margin:.15rem 0}
+.day[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.day[aria-pressed="true"] b{color:var(--bg)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.5rem}
+.time{border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.6rem 0;font:600 1rem var(--sans);cursor:pointer}
+.time[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.day:focus-visible,.time:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.pk-empty{margin:.3rem 0 0;color:var(--muted);font-size:.95rem}
+.pk-empty:empty{display:none}
+.picker.err .pk-empty{color:var(--rose);font-weight:600}
 .chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.5rem .9rem;font:600 .9rem var(--sans);cursor:pointer}
 .links{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
 .soc{display:inline-block;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.55rem 1.1rem;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer}
@@ -123,11 +138,17 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
         <option>Gel / Remplissage gel (40€)</option>
         <option>Rallongement demi-capsule, Popit (45€)</option>
         <option>Dépose complète + soin des ongles (15€)</option>
-        <option>Ongle cassé : patch Acrygel (1€)</option>
-        <option>Nails art sur devis</option>
       </select>
     </label>
-    <label>Créneau disponible *<select id="slotsel" required></select></label>
+    <fieldset class="picker" id="picker">
+      <legend>Votre créneau *</legend>
+      <p class="pk-step">Choisissez un jour</p>
+      <div class="days" id="days" role="group" aria-label="Jours disponibles"></div>
+      <p class="pk-step" id="tstep" hidden>Puis une heure</p>
+      <div class="times" id="times" role="group" aria-label="Heures disponibles"></div>
+      <p class="pk-empty" id="pkmsg" role="status"></p>
+      <input type="hidden" id="slotsel">
+    </fieldset>
     <div class="row">
       <label>Votre prénom *<input id="nm" autocomplete="given-name" required minlength="2" maxlength="80"></label>
       <label>Votre numéro de téléphone *<input id="ct" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{10,20}" title="Numéro de téléphone, ex. 06 12 34 56 78"></label>
@@ -160,33 +181,58 @@ var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
 
 var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var sel = document.getElementById("slotsel"), send = document.getElementById("send"), out = document.getElementById("out"), form = document.getElementById("f");
+var daysBox = document.getElementById("days"), timesBox = document.getElementById("times"), pkmsg = document.getElementById("pkmsg"), picker = document.getElementById("picker"), tstep = document.getElementById("tstep");
+var byDay = {}, curDay = "", chosenText = "";
 function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
-function opt(v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; return o; }
-function lock(msg) { sel.textContent = ""; sel.appendChild(opt("", msg)); sel.disabled = true; send.disabled = true; }
 function say(t) { out.textContent = t; out.style.display = "block"; }
+function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; pkmsg.textContent = msg; send.disabled = true; }
+function press(box, btn) { box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
+
+function showTimes(d) {
+  curDay = d; sel.value = ""; timesBox.textContent = ""; tstep.hidden = false;
+  byDay[d].forEach(function (x) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "time";
+    b.textContent = x.hour.slice(0, 5).replace(":", "h"); b.setAttribute("aria-pressed", "false");
+    b.onclick = function () {
+      press(timesBox, b); sel.value = x.id; chosenText = label(d) + " à " + b.textContent;
+      picker.classList.remove("err"); pkmsg.textContent = "Créneau choisi : " + chosenText;
+    };
+    timesBox.appendChild(b);
+  });
+  pkmsg.textContent = "";
+}
 
 async function loadSlots() {
-  if (!sb) return lock("Réservation bientôt disponible");
+  if (!sb) return lock("Réservation bientôt disponible.");
   var r = await sb.from("slots").select("id,day,hour").order("day").order("hour");
-  if (r.error) return lock("Impossible de charger les créneaux");
+  if (r.error) return lock("Impossible de charger les créneaux. Réessayez dans un instant.");
   var rows = r.data || [];
-  if (!rows.length) return lock("Aucun créneau pour le moment");
-  sel.textContent = ""; sel.disabled = false; send.disabled = false;
-  sel.appendChild(opt("", "Choisir…"));
-  var g, last = "";
-  rows.forEach(function (x) {
-    if (x.day !== last) { g = document.createElement("optgroup"); g.label = label(x.day); sel.appendChild(g); last = x.day; }
-    g.appendChild(opt(x.id, label(x.day) + " à " + x.hour.slice(0, 5)));
+  if (!rows.length) return lock("Aucun créneau pour le moment. De nouveaux créneaux sont ajoutés chaque semaine.");
+  byDay = {}; rows.forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
+  daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; pkmsg.textContent = ""; send.disabled = false;
+  Object.keys(byDay).forEach(function (d) {
+    var dt = new Date(d + "T12:00:00"), b = document.createElement("button");
+    b.type = "button"; b.className = "day"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", label(d));
+    var w = document.createElement("span"); w.textContent = dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    var n = document.createElement("b"); n.textContent = dt.getDate();
+    var m = document.createElement("span"); m.textContent = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+    b.append(w, n, m);
+    b.onclick = function () { press(daysBox, b); showTimes(d); };
+    daysBox.appendChild(b);
   });
+  var first = daysBox.querySelector("button"); if (first) first.click();
 }
 loadSlots();
 
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
   ["nm", "ct", "em"].forEach(function (id) { var x = document.getElementById(id); x.value = x.value.trim(); });
+  if (!sel.value) {
+    picker.classList.add("err"); pkmsg.textContent = "Choisissez un jour puis une heure.";
+    picker.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+  }
   if (!form.reportValidity()) return;
-  if (!sb || !sel.value) return;
-  var chosen = sel.options[sel.selectedIndex].textContent;
+  if (!sb) return;
   send.disabled = true;
   var r = await sb.rpc("book_slot", {
     p_slot: sel.value,
@@ -197,7 +243,7 @@ form.addEventListener("submit", async function (e) {
     p_message: document.getElementById("msg").value
   });
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); send.disabled = false; return; }
-  if (r.data === true) { say("C’est réservé : " + chosen + ". Un e-mail de confirmation vous est envoyé."); form.reset(); }
+  if (r.data === true) { say("C’est réservé : " + chosenText + ". Un e-mail de confirmation vous est envoyé."); form.reset(); }
   else { say("Ce créneau vient d’être pris. Choisissez-en un autre."); }
   await loadSlots();
 });
