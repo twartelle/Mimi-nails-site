@@ -12,7 +12,7 @@ const GCAL_SECRET = Deno.env.get("GCAL_SECRET") ?? "";
 const MINUTES = Number(Deno.env.get("SLOT_MINUTES") ?? "90") || 90;
 
 const SITE = "https://chezmiminails.netlify.app";
-const LOGO = Deno.env.get("LOGO_URL") ?? "https://twartelle.github.io/Mimi-nails-site/logo-rond.png";
+const LOGO = Deno.env.get("LOGO_URL") ?? "https://chezmiminails.netlify.app/logo-rond.png";
 const REVIEWS = "https://g.page/r/CbaGeW4ZalWOEAE/review";
 const INSTAGRAM = "https://www.instagram.com/chez.mimi.nails";
 const ADDRESS = "rue Henri Fourmanoir, 59310 Nomain";
