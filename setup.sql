@@ -3,7 +3,7 @@ create table public.slots (
   id uuid primary key default gen_random_uuid(),
   day date not null,
   hour time not null,
-  status text not null default 'free' check (status in ('free','booked')),
+  status text not null default 'free' check (status in ('free','pending','booked')),
   service text,
   client_name text,
   client_contact text,
@@ -27,7 +27,7 @@ create policy "public voit les creneaux libres" on public.slots
 create policy "admin gere tout" on public.slots
   for all to authenticated using (true) with check (true);
 
--- Réservation atomique : un créneau ne peut être pris qu'une seule fois.
+-- Demande de rendez-vous atomique : le créneau passe « en attente » (bloqué) jusqu'à la validation de Mimi.
 create or replace function public.book_slot(
   p_slot uuid, p_service text, p_name text, p_contact text, p_email text, p_message text
 ) returns boolean
@@ -42,7 +42,7 @@ begin
     return false;
   end if;
   update public.slots
-     set status = 'booked', service = p_service, client_name = p_name,
+     set status = 'pending', service = p_service, client_name = p_name,
          client_contact = p_contact, client_email = p_email, message = nullif(p_message,''), booked_at = now()
    where id = p_slot and status = 'free' and day >= current_date;
   return found;

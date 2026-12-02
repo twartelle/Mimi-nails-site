@@ -140,7 +140,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 
 <section id="reserver">
   <h2>Réserver un rendez-vous</h2>
-  <p class="note">Choisissez un créneau libre : il est réservé pour vous dès l’envoi et n’apparaît plus pour les autres.</p>
+  <p class="note">Choisissez un créneau libre et envoyez votre demande : le créneau est bloqué pour vous, et vous recevez un e-mail de confirmation dès que Mimi l’a validée.</p>
   <form id="f">
     <label>Prestation *
       <select id="svc" required>
@@ -169,7 +169,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
     </div>
     <label>Votre e-mail (pour la confirmation) *<input type="email" id="em" autocomplete="email" required maxlength="120"></label>
     <label>Précisions (facultatif)<textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
-    <button class="btn" type="submit" id="send">Réserver ce créneau</button>
+    <button class="btn" type="submit" id="send">Envoyer ma demande</button>
   </form>
   <div id="out" role="status"></div>
   <div class="info">
@@ -257,7 +257,7 @@ form.addEventListener("submit", async function (e) {
     p_message: document.getElementById("msg").value
   });
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); send.disabled = false; return; }
-  if (r.data === true) { say("C’est réservé : " + chosenText + ". Un e-mail de confirmation vous est envoyé."); form.reset(); }
+  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Le créneau est bloqué pour vous. Vous recevrez un e-mail de confirmation dès que Mimi l’aura validée."); form.reset(); }
   else { say("Ce créneau vient d’être pris. Choisissez-en un autre."); }
   await loadSlots();
 });

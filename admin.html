@@ -98,7 +98,9 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   </form>
   <p class="note" id="amsg" role="status"></p>
 
-  <h2>Rendez-vous réservés</h2>
+  <h2>Demandes à valider</h2>
+  <div id="pending"></div>
+  <h2>Rendez-vous confirmés</h2>
   <div id="booked"></div>
   <h2>Créneaux libres</h2>
   <div id="free"></div>
@@ -124,10 +126,40 @@ function show(on) { $("login").hidden = on; $("panel").hidden = !on; if (on) ref
 async function refresh() {
   var r = await sb.from("slots").select("*").gte("day", today()).order("day").order("hour");
   if (r.error) { $("amsg").textContent = "Erreur de chargement : " + r.error.message; return; }
-  $("booked").textContent = ""; $("free").textContent = "";
+  $("booked").textContent = ""; $("free").textContent = ""; $("pending").textContent = "";
+  var clear = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null };
   r.data.forEach(function (x) {
     var when = label(x.day) + " à " + x.hour.slice(0, 5);
-    if (x.status === "booked") {
+    if (x.status === "pending") {
+      var d = el("div", "", "card");
+      d.style.borderColor = "var(--rose)";
+      d.appendChild(el("p", when)).style.fontWeight = "600";
+      d.appendChild(el("p", x.client_name + " – " + x.service));
+      var pp = el("p", "");
+      if (/^[0-9+ .]{6,}$/.test(x.client_contact)) { var aa = el("a", x.client_contact); aa.href = "tel:" + x.client_contact.replace(/[ .]/g, ""); pp.appendChild(aa); }
+      else pp.textContent = x.client_contact;
+      d.appendChild(pp);
+      if (x.client_email) d.appendChild(el("p", x.client_email));
+      if (x.message) d.appendChild(el("p", x.message, "note"));
+      var ok = el("button", "Valider", "btn");
+      ok.type = "button"; ok.style.marginRight = ".5rem";
+      ok.onclick = async function () {
+        ok.disabled = true;
+        var u = await sb.from("slots").update({ status: "booked" }).eq("id", x.id).eq("status", "pending");
+        if (u.error) { alert("Erreur : " + u.error.message); ok.disabled = false; return; }
+        refresh();
+      };
+      var no = el("button", "Refuser", "btn2");
+      no.type = "button";
+      no.onclick = async function () {
+        if (!confirm("Refuser cette demande ? La cliente recevra un e-mail et le créneau redeviendra libre.")) return;
+        var u = await sb.from("slots").update(clear).eq("id", x.id).eq("status", "pending");
+        if (u.error) { alert("Erreur : " + u.error.message); return; }
+        refresh();
+      };
+      d.appendChild(ok); d.appendChild(no);
+      $("pending").appendChild(d);
+    } else if (x.status === "booked") {
       var c = el("div", "", "card");
       c.appendChild(el("p", when)).style.fontWeight = "600";
       c.appendChild(el("p", x.client_name + " – " + x.service));
@@ -140,7 +172,7 @@ async function refresh() {
       var b = el("button", "Annuler le rendez-vous", "btn2");
       b.onclick = async function () {
         if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et le créneau redeviendra réservable.")) return;
-        await sb.from("slots").update({ status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null }).eq("id", x.id);
+        await sb.from("slots").update(clear).eq("id", x.id);
         refresh();
       };
       c.appendChild(b);
@@ -152,6 +184,7 @@ async function refresh() {
       $("free").appendChild(chip);
     }
   });
+  if (!$("pending").children.length) $("pending").appendChild(el("p", "Aucune demande en attente.", "note"));
   if (!$("booked").children.length) $("booked").appendChild(el("p", "Aucun rendez-vous pour le moment.", "note"));
   if (!$("free").children.length) $("free").appendChild(el("p", "Aucun créneau libre.", "note"));
 }
