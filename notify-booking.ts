@@ -130,6 +130,39 @@ Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">ch
 </table></td></tr></table></body></html>`;
 }
 
+function ownerHtml(r: any, dayLabel: string, hourLabel: string) {
+  const tel = one(r.client_contact).replace(/[^0-9+]/g, "");
+  const row = (k: string, v: string) =>
+    `<tr><td align="center" style="padding:7px 0;text-align:center">` +
+    `<div style="color:#7D6253;font:13px Helvetica,Arial,sans-serif">${k}</div>` +
+    `<div style="color:#5A3A2A;font:600 16px Helvetica,Arial,sans-serif">${v}</div></td></tr>`;
+  const email = esc(r.client_email);
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light"><title>Nouveau rendez-vous</title></head>
+<body style="margin:0;padding:0;background:#F0E8DD">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0E8DD"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:8px 0 16px"><img src="${LOGO}" width="110" height="110" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:110px;height:110px;border:0"></td></tr>
+<tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
+<p style="margin:0 0 6px;font:600 13px Helvetica,Arial,sans-serif;color:#B9807A;letter-spacing:.08em">NOUVELLE RÉSERVATION</p>
+<h1 style="margin:0;font:700 28px Georgia,'Times New Roman',serif;color:#6B432F">${esc(dayLabel)}</h1>
+<p style="margin:4px 0 18px;font:700 40px Georgia,'Times New Roman',serif;color:#6B432F">${esc(hourLabel)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2D2C2;border-bottom:1px solid #E2D2C2;margin:0 0 20px">
+${row("Prestation", esc(r.service))}
+${row("Cliente", esc(r.client_name))}
+${row("Téléphone", `<a href="tel:${tel}" style="color:#6B432F">${esc(r.client_contact)}</a>`)}
+${row("E-mail", `<a href="mailto:${email}" style="color:#6B432F">${email}</a>`)}
+${r.message ? row("Message", `<span style="font-weight:400;font-style:italic">« ${esc(r.message)} »</span>`) : ""}
+</table>
+${button(`tel:${tel}`, "Appeler", true)}${button(`sms:${tel}`, "Envoyer un SMS", false)}
+<p style="margin:14px 0 0;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">Le rendez-vous est déjà dans votre agenda Google.</p>
+</td></tr>
+<tr><td align="center" style="padding:20px 10px 0">
+${button(`${SITE}/admin.html`, "Ouvrir mon Espace personnel", false)}
+</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 // Google Agenda via le script Apps Script de Mimi (voir LISEZMOI.md).
 async function gcal(payload: Record<string, unknown>) {
   if (!GCAL_URL || !GCAL_SECRET) { console.log("Google Agenda non configuré : ignoré"); return; }
@@ -207,6 +240,7 @@ Deno.serve(async (req) => {
         record.message ? `Message : ${one(record.message)}` : "",
         ``, `À gérer dans votre espace : ${SITE}/admin.html`,
       ].join("\n"),
+      html: ownerHtml(record, dayLabel, hourLabel),
     });
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       await client.send({
