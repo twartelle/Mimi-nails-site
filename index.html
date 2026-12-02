@@ -67,6 +67,8 @@ textarea{min-height:5rem;resize:vertical}
 .pk-empty{margin:.3rem 0 0;color:var(--muted);font-size:.95rem}
 .pk-empty:empty{display:none}
 .picker.err .pk-empty{color:var(--rose);font-weight:600}
+.check{display:flex;align-items:center;justify-content:center;gap:.6rem;font-weight:600}.check input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--brown)}
+#dur{margin:-.4rem 0 0}
 .chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.5rem .9rem;font:600 .9rem var(--sans);cursor:pointer}
 .links{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
 .soc{display:inline-block;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.55rem 1.1rem;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer}
@@ -140,7 +142,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 
 <section id="reserver">
   <h2>Réserver un rendez-vous</h2>
-  <p class="note">Choisissez un créneau libre et envoyez votre demande : le créneau est bloqué pour vous, et vous recevez un e-mail de confirmation dès que Mimi l’a validée.</p>
+  <p class="note">Choisissez votre prestation, puis un jour et une heure : seules les heures où votre prestation tient entièrement sont proposées. Le moment est bloqué pour vous, et vous recevez un e-mail de confirmation dès que Mimi l’a validée.</p>
   <form id="f">
     <label>Prestation *
       <select id="svc" required>
@@ -154,8 +156,10 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
         <option>Dépose complète + soin des ongles (15€)</option>
       </select>
     </label>
+    <label class="check"><input type="checkbox" id="nail"> Nail art (prix sur devis)</label>
+    <p class="note" id="dur" hidden></p>
     <fieldset class="picker" id="picker">
-      <legend>Votre créneau *</legend>
+      <legend>Votre rendez-vous *</legend>
       <p class="pk-step">Choisissez un jour</p>
       <div class="days" id="days" role="group" aria-label="Jours disponibles"></div>
       <p class="pk-step" id="tstep" hidden>Puis une heure</p>
@@ -174,7 +178,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <div id="out" role="status"></div>
   <div class="info">
     <div><b>Adresse :</b> rue Henri Fourmanoir, 59310 Nomain</div>
-    <div><b>Horaires :</b> sur rendez-vous, aux créneaux proposés ci-dessus</div>
+    <div><b>Horaires :</b> sur rendez-vous, aux disponibilités proposées ci-dessus</div>
     <div><b>Téléphone :</b> <a href="tel:+33652789016">06 52 78 90 16</a></div>
     <div><b>E-mail :</b> <a href="mailto:chezmiminails@gmail.com">chezmiminails@gmail.com</a></div>
   </div>
@@ -196,20 +200,31 @@ var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
 var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var sel = document.getElementById("slotsel"), send = document.getElementById("send"), out = document.getElementById("out"), form = document.getElementById("f");
 var daysBox = document.getElementById("days"), timesBox = document.getElementById("times"), pkmsg = document.getElementById("pkmsg"), picker = document.getElementById("picker"), tstep = document.getElementById("tstep");
-var byDay = {}, curDay = "", chosenText = "";
+var byDay = {}, curDay = "", chosenText = "", chosen = null, loadSeq = 0;
+var svc = document.getElementById("svc"), nail = document.getElementById("nail"), durBox = document.getElementById("dur");
+// Durée de chaque prestation (minutes) : la même règle est appliquée par le serveur.
+var DUR = [["Vernis semi-permanent renforcé", 75], ["Vernis semi-permanent", 45], ["Dépose + repose vernis semi-permanent", 60],
+  ["Dépose + repose vernis renforcé", 90], ["Gel", 120], ["Rallongement", 135], ["Dépose complète", 30]];
+function minutesFor(s) { for (var i = 0; i < DUR.length; i++) if (s.indexOf(DUR[i][0]) === 0) return DUR[i][1]; return 0; }
+function fmtDur(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + "h" + (r ? String(r).padStart(2, "0") : "") : r + " min"; }
+function hm(t) { return t.slice(0, 5).replace(":", "h"); }
+function endOf(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
 function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
 function say(t) { out.textContent = t; out.style.display = "block"; }
-function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; pkmsg.textContent = msg; send.disabled = true; }
+function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; chosen = null; pkmsg.textContent = msg; }
 function press(box, btn) { box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
+function curMinutes() { var m = minutesFor(svc.value); return m ? m + (nail.checked ? 15 : 0) : 0; }
 
 function showTimes(d) {
-  curDay = d; sel.value = ""; timesBox.textContent = ""; tstep.hidden = false;
+  curDay = d; sel.value = ""; chosen = null; timesBox.textContent = ""; tstep.hidden = false;
+  var m = curMinutes();
   byDay[d].forEach(function (x) {
     var b = document.createElement("button"); b.type = "button"; b.className = "time";
-    b.textContent = x.hour.slice(0, 5).replace(":", "h"); b.setAttribute("aria-pressed", "false");
+    b.textContent = hm(x.hour); b.setAttribute("aria-pressed", "false");
     b.onclick = function () {
-      press(timesBox, b); sel.value = x.id; chosenText = label(d) + " à " + b.textContent;
-      picker.classList.remove("err"); pkmsg.textContent = "Créneau choisi : " + chosenText;
+      press(timesBox, b); chosen = x; sel.value = x.day + " " + x.hour;
+      chosenText = label(d) + " de " + hm(x.hour) + " à " + endOf(x.hour, m);
+      picker.classList.remove("err"); pkmsg.textContent = "Rendez-vous choisi : " + chosenText;
     };
     timesBox.appendChild(b);
   });
@@ -218,30 +233,39 @@ function showTimes(d) {
 
 async function loadSlots() {
   if (!sb) return lock("Réservation bientôt disponible.");
-  var r = await sb.from("slots").select("id,day,hour").order("day").order("hour");
-  if (r.error) return lock("Impossible de charger les créneaux. Réessayez dans un instant.");
+  var m = curMinutes();
+  durBox.hidden = !m; durBox.textContent = m ? "Durée du rendez-vous : " + fmtDur(m) : "";
+  if (!m) return lock("Choisissez d’abord votre prestation : les heures proposées dépendent de sa durée.");
+  var seq = ++loadSeq;
+  lock("Recherche des disponibilités…");
+  var r = await sb.rpc("free_starts", { p_service: svc.value, p_nail_art: nail.checked });
+  if (seq !== loadSeq) return;
+  if (r.error) return lock("Impossible de charger les disponibilités. Réessayez dans un instant.");
   var rows = r.data || [];
-  if (!rows.length) return lock("Aucun créneau pour le moment. De nouveaux créneaux sont ajoutés chaque semaine.");
+  if (!rows.length) return lock("Aucune disponibilité pour cette prestation pour le moment. De nouvelles disponibilités sont ajoutées chaque semaine.");
   byDay = {}; rows.forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
-  daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; pkmsg.textContent = ""; send.disabled = false;
+  daysBox.textContent = ""; pkmsg.textContent = "";
   Object.keys(byDay).forEach(function (d) {
     var dt = new Date(d + "T12:00:00"), b = document.createElement("button");
     b.type = "button"; b.className = "day"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", label(d));
     var w = document.createElement("span"); w.textContent = dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
     var n = document.createElement("b"); n.textContent = dt.getDate();
-    var m = document.createElement("span"); m.textContent = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
-    b.append(w, n, m);
+    var mo = document.createElement("span"); mo.textContent = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+    b.append(w, n, mo);
     b.onclick = function () { press(daysBox, b); showTimes(d); };
     daysBox.appendChild(b);
   });
   var first = daysBox.querySelector("button"); if (first) first.click();
 }
+svc.addEventListener("change", loadSlots);
+nail.addEventListener("change", loadSlots);
 loadSlots();
 
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
   ["nm", "ct", "em"].forEach(function (id) { var x = document.getElementById(id); x.value = x.value.trim(); });
-  if (!sel.value) {
+  if (!svc.value) { svc.reportValidity(); return; }
+  if (!chosen) {
     picker.classList.add("err"); pkmsg.textContent = "Choisissez un jour puis une heure.";
     picker.scrollIntoView({ behavior: "smooth", block: "center" }); return;
   }
@@ -249,16 +273,19 @@ form.addEventListener("submit", async function (e) {
   if (!sb) return;
   send.disabled = true;
   var r = await sb.rpc("book_slot", {
-    p_slot: sel.value,
-    p_service: document.getElementById("svc").value,
+    p_day: chosen.day,
+    p_hour: chosen.hour,
+    p_service: svc.value,
+    p_nail_art: nail.checked,
     p_name: document.getElementById("nm").value,
     p_contact: document.getElementById("ct").value,
     p_email: document.getElementById("em").value,
     p_message: document.getElementById("msg").value
   });
-  if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); send.disabled = false; return; }
-  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Le créneau est bloqué pour vous. Vous recevrez un e-mail de confirmation dès que Mimi l’aura validée."); form.reset(); }
-  else { say("Ce créneau vient d’être pris. Choisissez-en un autre."); }
+  send.disabled = false;
+  if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
+  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès que Mimi l’aura validée."); form.reset(); }
+  else { say("Cette heure vient d’être prise. Choisissez-en une autre."); }
   await loadSlots();
 });
 

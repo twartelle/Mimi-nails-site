@@ -62,7 +62,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 </head>
 <body>
 <main>
-<header><h1 style="font-size:2.6rem">Espace personnel</h1><p class="note">Chez Mimi nails – gestion des créneaux</p></header>
+<header><h1 style="font-size:2.6rem">Espace personnel</h1><p class="note">Chez Mimi nails – gestion des rendez-vous</p></header>
 
 <section id="login">
   <form id="lf">
@@ -75,25 +75,26 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 
 <section id="panel" hidden>
   <h2>Planning de la semaine</h2>
-  <p class="note">Prenez votre planning de travail en photo : le site propose vos créneaux libres. Vous pouvez les modifier avant d’enregistrer.</p>
+  <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres (entre le début et la fin de journée, en dehors de vos heures de travail). Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous.</p>
   <div class="row">
     <label>Semaine du (lundi)<input type="date" id="wk"></label>
     <div style="display:flex;align-items:flex-end"><button class="btn" type="button" id="cam" aria-label="Prendre le planning en photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
   </div>
   <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-  <details style="margin:1rem 0"><summary class="note">Réglages des créneaux</summary>
+  <details style="margin:1rem 0"><summary class="note">Réglages</summary>
     <div class="row"><label>Début de journée<input type="time" id="s1"></label><label>Fin de journée<input type="time" id="s2"></label></div>
-    <div class="row"><label>Durée d’un créneau (min)<input type="number" id="s3" min="30" step="15"></label><label>Marge autour du travail (min)<input type="number" id="s4" min="0" step="15"></label></div>
+    <div class="row"><label>Marge autour du travail (min)<input type="number" id="s4" min="0" step="15"></label></div>
     <p id="dayz"></p>
   </details>
   <p class="note" id="pmsg" role="status"></p>
   <p class="note" id="shifts"></p>
   <div id="prop"></div>
-  <p><button class="btn" type="button" id="psave" hidden>Enregistrer ces créneaux</button></p>
+  <p><button class="btn" type="button" id="psave" hidden>Enregistrer ces plages</button></p>
 
-  <h2>Ajouter un créneau libre</h2>
+  <h2>Ajouter une plage libre</h2>
   <form id="af">
-    <div class="row"><label>Jour<input type="date" id="ad" required></label><label>Heure<input type="time" id="at" step="900" required></label></div>
+    <label>Jour<input type="date" id="ad" required></label>
+    <div class="row"><label>De<input type="time" id="at" step="900" required></label><label>À<input type="time" id="at2" step="900" required></label></div>
     <button class="btn" type="submit">Ajouter</button>
   </form>
   <p class="note" id="amsg" role="status"></p>
@@ -102,7 +103,8 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <div id="pending"></div>
   <h2>Rendez-vous confirmés</h2>
   <div id="booked"></div>
-  <h2>Créneaux libres</h2>
+  <h2>Mes plages libres</h2>
+  <p class="note">Touchez une plage pour la retirer. Les rendez-vous déjà pris ne sont pas touchés.</p>
   <div id="free"></div>
   <p><button class="btn2" id="out" type="button">Se déconnecter</button></p>
 </section>
@@ -123,13 +125,23 @@ function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.t
 
 function show(on) { $("login").hidden = on; $("panel").hidden = !on; if (on) refresh(); }
 
+function hm(t) { return t.slice(0, 5).replace(":", "h"); }
+function plusMin(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
 async function refresh() {
-  var r = await sb.from("slots").select("*").gte("day", today()).order("day").order("hour");
-  if (r.error) { $("amsg").textContent = "Erreur de chargement : " + r.error.message; return; }
+  var r = await sb.from("slots").select("*").gte("day", today()).in("status", ["pending", "booked"]).order("day").order("hour");
+  var o = await sb.from("openings").select("*").gte("day", today()).order("day").order("start_time");
+  if (r.error || o.error) { $("amsg").textContent = "Erreur de chargement : " + (r.error || o.error).message; return; }
   $("booked").textContent = ""; $("free").textContent = ""; $("pending").textContent = "";
   var clear = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null };
+  // Libère le moment (e-mails envoyés grâce au passage à « libre »), puis efface la ligne.
+  async function release(x) {
+    var u = await sb.from("slots").update(clear).eq("id", x.id).eq("status", x.status);
+    if (u.error) { alert("Erreur : " + u.error.message); return false; }
+    await sb.from("slots").delete().eq("id", x.id).eq("status", "free");
+    return true;
+  }
   r.data.forEach(function (x) {
-    var when = label(x.day) + " à " + x.hour.slice(0, 5);
+    var when = label(x.day) + ", " + hm(x.hour) + " – " + plusMin(x.hour, x.duration || 90);
     if (x.status === "pending") {
       var d = el("div", "", "card");
       d.style.borderColor = "var(--rose)";
@@ -152,14 +164,12 @@ async function refresh() {
       var no = el("button", "Refuser", "btn2");
       no.type = "button";
       no.onclick = async function () {
-        if (!confirm("Refuser cette demande ? La cliente recevra un e-mail et le créneau redeviendra libre.")) return;
-        var u = await sb.from("slots").update(clear).eq("id", x.id).eq("status", "pending");
-        if (u.error) { alert("Erreur : " + u.error.message); return; }
-        refresh();
+        if (!confirm("Refuser cette demande ? La cliente recevra un e-mail et ce moment redeviendra réservable.")) return;
+        if (await release(x)) refresh();
       };
       d.appendChild(ok); d.appendChild(no);
       $("pending").appendChild(d);
-    } else if (x.status === "booked") {
+    } else {
       var c = el("div", "", "card");
       c.appendChild(el("p", when)).style.fontWeight = "600";
       c.appendChild(el("p", x.client_name + " – " + x.service));
@@ -171,22 +181,22 @@ async function refresh() {
       if (x.message) c.appendChild(el("p", x.message, "note"));
       var b = el("button", "Annuler le rendez-vous", "btn2");
       b.onclick = async function () {
-        if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et le créneau redeviendra réservable.")) return;
-        await sb.from("slots").update(clear).eq("id", x.id);
-        refresh();
+        if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et ce moment redeviendra réservable.")) return;
+        if (await release(x)) refresh();
       };
       c.appendChild(b);
       $("booked").appendChild(c);
-    } else {
-      var chip = el("button", when + "  ✕", "chip");
-      chip.type = "button";
-      chip.onclick = async function () { await sb.from("slots").delete().eq("id", x.id); refresh(); };
-      $("free").appendChild(chip);
     }
+  });
+  o.data.forEach(function (x) {
+    var chip = el("button", label(x.day) + " · " + hm(x.start_time) + "–" + hm(x.end_time) + "  ✕", "chip");
+    chip.type = "button";
+    chip.onclick = async function () { await sb.from("openings").delete().eq("id", x.id); refresh(); };
+    $("free").appendChild(chip);
   });
   if (!$("pending").children.length) $("pending").appendChild(el("p", "Aucune demande en attente.", "note"));
   if (!$("booked").children.length) $("booked").appendChild(el("p", "Aucun rendez-vous pour le moment.", "note"));
-  if (!$("free").children.length) $("free").appendChild(el("p", "Aucun créneau libre.", "note"));
+  if (!$("free").children.length) $("free").appendChild(el("p", "Aucune plage libre.", "note"));
 }
 
 $("lf").addEventListener("submit", async function (e) {
@@ -198,15 +208,16 @@ $("lf").addEventListener("submit", async function (e) {
 });
 $("af").addEventListener("submit", async function (e) {
   e.preventDefault();
-  var r = await sb.from("slots").insert({ day: $("ad").value, hour: $("at").value });
-  $("amsg").textContent = r.error ? (r.error.code === "23505" ? "Ce créneau existe déjà." : "Erreur : " + r.error.message) : "Créneau ajouté.";
+  if ($("at2").value <= $("at").value) { $("amsg").textContent = "L’heure de fin doit être après l’heure de début."; return; }
+  var r = await sb.from("openings").insert({ day: $("ad").value, start_time: $("at").value, end_time: $("at2").value });
+  $("amsg").textContent = r.error ? "Erreur : " + r.error.message : "Plage ajoutée.";
   if (!r.error) refresh();
 });
 $("out").addEventListener("click", async function () { await sb.auth.signOut(); show(false); });
 if (sb) sb.auth.getSession().then(function (r) { if (r.data && r.data.session) show(true); });
 
 // ---- Planning par photo ----
-var CFG = { s1: "08:00", s2: "19:00", s3: 90, s4: 60, days: [1, 2, 3, 4, 5, 6] };
+var CFG = { s1: "08:00", s2: "19:00", s4: 60, days: [1, 2, 3, 4, 5, 6] };
 try { var sv = JSON.parse(localStorage.getItem("planCfg2") || "null"); if (sv) CFG = sv; } catch (e) {}
 var DN = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 var proposals = [];
@@ -215,7 +226,7 @@ function hhmm(n) { return String(Math.floor(n / 60)).padStart(2, "0") + ":" + St
 function nextMonday() { var d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 
 $("wk").value = nextMonday();
-$("s1").value = CFG.s1; $("s2").value = CFG.s2; $("s3").value = CFG.s3; $("s4").value = CFG.s4;
+$("s1").value = CFG.s1; $("s2").value = CFG.s2; $("s4").value = CFG.s4;
 var dz = $("dayz");
 [1, 2, 3, 4, 5, 6, 0].forEach(function (n) {
   var l = document.createElement("label"); l.style.cssText = "display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;margin-right:.8rem";
@@ -224,14 +235,14 @@ var dz = $("dayz");
 });
 function readCfg() {
   CFG = {
-    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s3: +$("s3").value || 90, s4: +$("s4").value || 0,
+    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s4: +$("s4").value || 0,
     days: Array.prototype.filter.call(dz.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return +c.value; })
   };
   try { localStorage.setItem("planCfg2", JSON.stringify(CFG)); } catch (e) {}
 }
 
-// Créneaux libres = journée moins la période de travail (du premier début à la dernière fin,
-// pauses comprises : aucun créneau n'est proposé pendant une pause), avec la marge autour.
+// Plages libres = journée moins la période de travail (du premier début à la dernière fin,
+// pauses comprises : rien n'est proposé pendant une pause), avec la marge autour.
 function compute(days, shifts) {
   readCfg();
   var out = [], t0 = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
@@ -253,8 +264,9 @@ function compute(days, shifts) {
       free = nf;
     });
     free.forEach(function (f) {
-      var s = Math.ceil(f[0] / 30) * 30;
-      while (s + CFG.s3 <= f[1]) { if (d > t0 || s > nowM) out.push({ day: d, hour: hhmm(s) }); s += CFG.s3; }
+      var s = Math.ceil(f[0] / 15) * 15, e = Math.floor(f[1] / 15) * 15;
+      if (d === t0) s = Math.max(s, Math.ceil((nowM + 1) / 15) * 15);
+      if (e - s >= 30) out.push({ day: d, start: hhmm(s), end: hhmm(e) });
     });
   });
   return out;
@@ -262,7 +274,7 @@ function compute(days, shifts) {
 function renderProp() {
   var box = $("prop"); box.textContent = "";
   proposals.forEach(function (p, i) {
-    var b = el("button", label(p.day) + " · " + p.hour + "  ✕", "chip"); b.type = "button";
+    var b = el("button", label(p.day) + " · " + p.start.replace(":", "h") + "–" + p.end.replace(":", "h") + "  ✕", "chip"); b.type = "button";
     b.onclick = function () { proposals.splice(i, 1); renderProp(); };
     box.appendChild(b);
   });
@@ -301,15 +313,18 @@ $("photo").addEventListener("change", async function () {
       return DN[new Date(x + "T12:00:00").getDay()] + " " + txt + (s.length > 1 ? " (occupée de " + s[0].start + " à " + s[s.length - 1].end + ")" : "");
     }).join(" · ") + (d.notes ? " — " + d.notes : "");
     proposals = compute(d.days, d.shifts); renderProp();
-    msg.textContent = proposals.length ? "Vérifiez ce qui a été lu, retirez les créneaux qui ne conviennent pas, puis enregistrez." : (d.days[6] < today() ? "Ce planning concerne une semaine déjà passée : aucun créneau à proposer." : "Aucun créneau libre trouvé pour cette semaine.");
+    msg.textContent = proposals.length ? "Vérifiez ce qui a été lu, retirez les plages qui ne conviennent pas, puis enregistrez." : (d.days[6] < today() ? "Ce planning concerne une semaine déjà passée : aucune plage à proposer." : "Aucune plage libre trouvée pour cette semaine.");
   } catch (e) {
-    msg.textContent = "Impossible de lire la photo (" + ((e && e.message) || "erreur") + "). Réessayez avec une photo bien éclairée, ou ajoutez les créneaux à la main.";
+    msg.textContent = "Impossible de lire la photo (" + ((e && e.message) || "erreur") + "). Réessayez avec une photo bien éclairée, ou ajoutez les plages à la main.";
   }
 });
 $("psave").onclick = async function () {
-  var rows = proposals.map(function (p) { return { day: p.day, hour: p.hour }; });
-  var r = await sb.from("slots").upsert(rows, { onConflict: "day,hour", ignoreDuplicates: true });
-  $("pmsg").textContent = r.error ? "Erreur : " + r.error.message : rows.length + " créneau(x) enregistré(s).";
+  var rows = proposals.map(function (p) { return { day: p.day, start_time: p.start, end_time: p.end }; });
+  // Les plages déjà enregistrées pour ces jours sont remplacées par celles du planning.
+  var days = rows.map(function (x) { return x.day; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  var dl = await sb.from("openings").delete().in("day", days);
+  var r = dl.error ? dl : await sb.from("openings").insert(rows);
+  $("pmsg").textContent = r.error ? "Erreur : " + r.error.message : rows.length + " plage(s) enregistrée(s).";
   if (!r.error) { proposals = []; renderProp(); refresh(); }
 };
 </script>

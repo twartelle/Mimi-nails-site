@@ -228,14 +228,14 @@ async function sendCancel(r: any) {
       subject: mimeSubject(`Rendez-vous annulé : ${dayLabel} à ${hourLabel}`),
       content: [
         `Rendez-vous annulé.`, ``,
-        `Créneau : ${dayLabel} à ${hourLabel}`,
+        `Rendez-vous : ${dayLabel}, ${rangeLabel(r)}`,
         `Prestation : ${one(r.service)}`,
         `Prénom : ${one(r.client_name)}`,
         `Téléphone : ${one(r.client_contact)}`,
         `E-mail : ${email}`, ``,
         `La cliente a été prévenue. Le créneau est de nouveau proposé sur le site.`,
       ].join("\n"),
-      html: cancelHtml(r, dayLabel, hourLabel, false),
+      html: cancelHtml(r, dayLabel, rangeLabel(r), false),
     });
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       await client.send({
@@ -248,7 +248,7 @@ async function sendCancel(r: any) {
           `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
           `À bientôt,`, `Chez Mimi nails`,
         ].join("\n"),
-        html: cancelHtml(r, dayLabel, hourLabel, true),
+        html: cancelHtml(r, dayLabel, rangeLabel(r), true),
       });
     }
   } finally {
@@ -307,7 +307,7 @@ async function sendRequest(r: any) {
       subject: mimeSubject(`Nouvelle demande : ${dayLabel} à ${hourLabel}`),
       content: [
         `Nouvelle demande de rendez-vous, à valider.`, ``,
-        `Créneau : ${dayLabel} à ${hourLabel}`,
+        `Rendez-vous : ${dayLabel}, ${rangeLabel(r)}`,
         `Prestation : ${one(r.service)}`,
         `Prénom : ${one(r.client_name)}`,
         `Téléphone : ${one(r.client_contact)}`,
@@ -315,7 +315,7 @@ async function sendRequest(r: any) {
         r.message ? `Message : ${one(r.message)}` : "",
         ``, `Valider ou refuser : ${SITE}/admin.html`,
       ].join("\n"),
-      html: ownerHtml(r, dayLabel, hourLabel, true),
+      html: ownerHtml(r, dayLabel, rangeLabel(r), true),
     });
     if (validEmail(email)) {
       await c.send({
@@ -324,12 +324,12 @@ async function sendRequest(r: any) {
         content: [
           `Bonjour ${one(r.client_name)},`, ``,
           `Votre demande de rendez-vous a bien été envoyée à Chez Mimi nails :`,
-          `${dayLabel} à ${hourLabel} – ${one(r.service)}`, ``,
+          `${dayLabel}, ${rangeLabel(r)} – ${one(r.service)}`, ``,
           `Vous recevrez un e-mail de confirmation dès que Mimi l'aura validée. En attendant, ce créneau vous est réservé.`, ``,
           `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
           `À bientôt,`, `Chez Mimi nails`,
         ].join("\n"),
-        html: noticeHtml(r, dayLabel, hourLabel, "Votre demande est envoyée",
+        html: noticeHtml(r, dayLabel, rangeLabel(r), "Votre demande est envoyée",
           `Bonjour ${esc(r.client_name)}, votre demande de rendez-vous a bien été envoyée à Chez Mimi nails.`,
           `<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Vous recevrez un <b>e-mail de confirmation</b> dès que Mimi l'aura validée.<br>En attendant, ce créneau vous est réservé.</p>`),
       });
@@ -355,7 +355,7 @@ async function sendRefusal(r: any) {
         `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
         `À bientôt,`, `Chez Mimi nails`,
       ].join("\n"),
-      html: noticeHtml(r, dayLabel, hourLabel, "Créneau indisponible",
+      html: noticeHtml(r, dayLabel, rangeLabel(r), "Créneau indisponible",
         `Bonjour ${esc(r.client_name)}, Mimi n'est malheureusement pas disponible pour ce créneau.`,
         `<p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Envie de choisir un autre créneau ?</p>
 ${button(`${SITE}/#reserver`, "Choisir un autre créneau", true)}`),
@@ -380,11 +380,19 @@ async function gcal(payload: Record<string, unknown>) {
   }
 }
 const slotKey = (r: any) => `${r.id}-${new Date(r.booked_at ?? 0).getTime()}`;
+// Durée réelle du rendez-vous (selon la prestation, nail art compris) et plage affichée « 14h00 – 15h15 ».
+const minutesOf = (r: any) => Number(r?.duration) > 0 ? Number(r.duration) : MINUTES;
+function rangeLabel(r: any) {
+  const [h, m] = String(r.hour).slice(0, 5).split(":").map(Number);
+  const e = h * 60 + m + minutesOf(r);
+  const f = (x: number) => `${String(Math.floor(x / 60) % 24).padStart(2, "0")}h${String(x % 60).padStart(2, "0")}`;
+  return `${f(h * 60 + m)} – ${f(e)}`;
+}
 
 // Rendez-vous validé : Google Agenda + confirmation à la cliente (et à Mimi si elle n'a pas validé elle-même).
 async function confirmBooking(record: any, notifyOwner: boolean) {
   const start = parisToUtc(record.day, record.hour);
-  const end = new Date(start.getTime() + MINUTES * 60000);
+  const end = new Date(start.getTime() + minutesOf(record) * 60000);
   const dayLabel = new Date(record.day + "T12:00:00Z").toLocaleDateString("fr-FR", {
     weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
   });
@@ -396,7 +404,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
   // 1. Google Agenda de Mimi
   await gcal({
     action: "create", key: slotKey(record),
-    day: record.day, hour: String(record.hour).slice(0, 5), minutes: MINUTES,
+    day: record.day, hour: String(record.hour).slice(0, 5), minutes: minutesOf(record),
     title: `${one(record.client_name)} – ${one(record.service)}`,
     description: [
       `Prestation : ${one(record.service)}`,
@@ -418,7 +426,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
       subject: mimeSubject(`Nouveau rendez-vous : ${dayLabel} à ${hourLabel}`),
       content: [
         `Nouvelle réservation sur le site.`, ``,
-        `Créneau : ${dayLabel} à ${hourLabel}`,
+        `Rendez-vous : ${dayLabel}, ${rangeLabel(record)}`,
         `Prestation : ${one(record.service)}`,
         `Prénom : ${one(record.client_name)}`,
         `Téléphone : ${one(record.client_contact)}`,
@@ -426,7 +434,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
         record.message ? `Message : ${one(record.message)}` : "",
         ``, `À gérer dans votre espace : ${SITE}/admin.html`,
       ].join("\n"),
-      html: ownerHtml(record, dayLabel, hourLabel),
+      html: ownerHtml(record, dayLabel, rangeLabel(record)),
     });
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       await client.send({
@@ -435,7 +443,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
         content: [
           `Bonjour ${one(record.client_name)},`, ``,
           `Mimi a validé votre rendez-vous :`,
-          `${dayLabel} à ${hourLabel} – ${one(record.service)}`,
+          `${dayLabel}, ${rangeLabel(record)} – ${one(record.service)}`,
           `Adresse : ${ADDRESS}`, ``,
           `Ajouter à Google Agenda : ${googleLink(record, start, end)}`,
           `Sur iPhone : ouvrez la pièce jointe rendez-vous.ics.`, ``,
@@ -444,7 +452,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
           `Pour modifier ou annuler : répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
           `À bientôt,`, `Chez Mimi nails`,
         ].join("\n"),
-        html: clientHtml(record, dayLabel, hourLabel, googleLink(record, start, end)),
+        html: clientHtml(record, dayLabel, rangeLabel(record), googleLink(record, start, end)),
         attachments: [{ filename: "rendez-vous.ics", contentType: "text/calendar", encoding: "text", content: invite }],
       });
     }
