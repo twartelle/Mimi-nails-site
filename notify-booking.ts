@@ -1,6 +1,7 @@
 // Supabase Edge Function : quand un créneau passe à « réservé », envoie deux e-mails
 // (Mimi + cliente avec logo, ajout à l'agenda, avis Google, Instagram) et crée le rendez-vous
-// dans Google Agenda. Quand un rendez-vous est libéré, le retire de Google Agenda.
+// dans Google Agenda. Quand un rendez-vous est libéré, le retire de Google Agenda et prévient
+// la cliente et Mimi par e-mail.
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const USER = Deno.env.get("GMAIL_USER") ?? "";
@@ -163,6 +164,95 @@ ${button(`${SITE}/admin.html`, "Ouvrir mon Espace personnel", false)}
 </table></td></tr></table></body></html>`;
 }
 
+function cancelHtml(r: any, dayLabel: string, hourLabel: string, forClient: boolean) {
+  const tel = one(r.client_contact).replace(/[^0-9+]/g, "");
+  const email = esc(r.client_email);
+  const row = (k: string, v: string) =>
+    `<tr><td align="center" style="padding:7px 0;text-align:center">` +
+    `<div style="color:#7D6253;font:13px Helvetica,Arial,sans-serif">${k}</div>` +
+    `<div style="color:#5A3A2A;font:600 16px Helvetica,Arial,sans-serif">${v}</div></td></tr>`;
+  const top = forClient
+    ? `<h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Votre rendez-vous est annulé</h1>
+<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous a bien été annulé.</p>`
+    : `<p style="margin:0 0 6px;font:600 13px Helvetica,Arial,sans-serif;color:#B9807A;letter-spacing:.08em">RENDEZ-VOUS ANNULÉ</p>
+<h1 style="margin:0;font:700 28px Georgia,'Times New Roman',serif;color:#6B432F;text-decoration:line-through">${esc(dayLabel)}</h1>
+<p style="margin:4px 0 18px;font:700 40px Georgia,'Times New Roman',serif;color:#6B432F;text-decoration:line-through">${esc(hourLabel)}</p>`;
+  const rows = forClient
+    ? `${row("Date", esc(dayLabel))}${row("Heure", esc(hourLabel))}${row("Prestation", esc(r.service))}`
+    : `${row("Prestation", esc(r.service))}${row("Cliente", esc(r.client_name))}` +
+      `${row("Téléphone", `<a href="tel:${tel}" style="color:#6B432F">${esc(r.client_contact)}</a>`)}` +
+      `${row("E-mail", `<a href="mailto:${email}" style="color:#6B432F">${email}</a>`)}`;
+  const bottom = forClient
+    ? `<p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Envie de choisir un autre créneau ?</p>
+${button(`${SITE}/#reserver`, "Reprendre rendez-vous", true)}`
+    : `<p style="margin:0 0 12px;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">La cliente a été prévenue par e-mail. Le rendez-vous est retiré de votre agenda Google et le créneau est de nouveau proposé sur le site.</p>
+${button(`${SITE}/admin.html`, "Ouvrir mon Espace personnel", false)}`;
+  const foot = forClient
+    ? `<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+Une question ? Répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
+Chez Mimi nails · ${esc(ADDRESS)}</td></tr>`
+    : "";
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light"><title>Rendez-vous annulé</title></head>
+<body style="margin:0;padding:0;background:#F0E8DD">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0E8DD"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:8px 0 16px"><img src="${LOGO}" width="${forClient ? 170 : 110}" height="${forClient ? 170 : 110}" alt="Chez Mimi nails" style="display:block;margin:0 auto;border:0"></td></tr>
+<tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
+${top}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2D2C2;border-bottom:1px solid #E2D2C2;margin:0 0 20px">
+${rows}
+</table>
+${bottom}
+</td></tr>
+${foot}
+</table></td></tr></table></body></html>`;
+}
+
+async function sendCancel(r: any) {
+  const dayLabel = new Date(r.day + "T12:00:00Z").toLocaleDateString("fr-FR", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
+  });
+  const hourLabel = String(r.hour).slice(0, 5).replace(":", "h");
+  const from = `Chez Mimi nails <${USER}>`;
+  const email = one(r.client_email);
+  const client = new SMTPClient({
+    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: USER, password: PASS } },
+  });
+  try {
+    await client.send({
+      from, to: OWNER,
+      subject: mimeSubject(`Rendez-vous annulé : ${dayLabel} à ${hourLabel}`),
+      content: [
+        `Rendez-vous annulé.`, ``,
+        `Créneau : ${dayLabel} à ${hourLabel}`,
+        `Prestation : ${one(r.service)}`,
+        `Prénom : ${one(r.client_name)}`,
+        `Téléphone : ${one(r.client_contact)}`,
+        `E-mail : ${email}`, ``,
+        `La cliente a été prévenue. Le créneau est de nouveau proposé sur le site.`,
+      ].join("\n"),
+      html: cancelHtml(r, dayLabel, hourLabel, false),
+    });
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      await client.send({
+        from, to: email, replyTo: USER,
+        subject: mimeSubject(`Votre rendez-vous chez Mimi nails est annulé – ${dayLabel} à ${hourLabel}`),
+        content: [
+          `Bonjour ${one(r.client_name)},`, ``,
+          `Votre rendez-vous du ${dayLabel} à ${hourLabel} (${one(r.service)}) est annulé.`, ``,
+          `Pour choisir un autre créneau : ${SITE}/#reserver`,
+          `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
+          `À bientôt,`, `Chez Mimi nails`,
+        ].join("\n"),
+        html: cancelHtml(r, dayLabel, hourLabel, true),
+      });
+    }
+  } finally {
+    await client.close();
+  }
+}
+
 // Google Agenda via le script Apps Script de Mimi (voir LISEZMOI.md).
 async function gcal(payload: Record<string, unknown>) {
   if (!GCAL_URL || !GCAL_SECRET) { console.log("Google Agenda non configuré : ignoré"); return; }
@@ -193,6 +283,7 @@ Deno.serve(async (req) => {
       action: "delete", key: slotKey(old_record),
       day: old_record.day, hour: String(old_record.hour).slice(0, 5),
     });
+    await sendCancel(old_record);
     return new Response("cancelled");
   }
   if (!record || record.status !== "booked" || old_record?.status === "booked") return new Response("ignored");

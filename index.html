@@ -24,7 +24,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.6 var(--sans)}
-main{max-width:40rem;margin:0 auto;padding:0 1.25rem 2rem}
+main{max-width:40rem;margin:0 auto;padding:0 1.25rem 2rem;text-align:center}
 header{position:relative;text-align:center;padding:3rem 0 2rem}
 h1{font:800 clamp(3.4rem,17vw,5.5rem)/.9 var(--serif);color:var(--brown);letter-spacing:-.02em;margin:0}
 h1 svg{width:.38em;height:.38em;vertical-align:top;margin-left:.05em;color:var(--rose)}
@@ -36,31 +36,32 @@ h1 svg{width:.38em;height:.38em;vertical-align:top;margin-left:.05em;color:var(-
 .btn{display:inline-block;background:var(--brown);color:var(--bg);font:600 1.0625rem var(--sans);padding:.9rem 1.7rem;border:0;border-radius:999px;text-decoration:none;cursor:pointer}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 h2{font:800 1.8rem/1.1 var(--serif);color:var(--brown);margin:3rem 0 1.5rem}
-.box{position:relative;border:1px solid var(--line);border-radius:1.1rem;padding:1.7rem 1.1rem .7rem;margin:0 0 1.5rem}
-.box h3{position:absolute;top:-.95rem;left:.9rem;margin:0;background:var(--pill);color:var(--brown);font:600 .95rem/1 var(--sans);letter-spacing:.06em;padding:.55rem 1rem;border-radius:999px}
+.box{position:relative;border:1px solid var(--line);border-radius:1.1rem;padding:1.9rem 1.1rem .8rem;margin:0 0 1.7rem;text-align:center}
+.box h3{position:absolute;top:-.95rem;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;background:var(--pill);color:var(--brown);font:600 .95rem/1 var(--sans);letter-spacing:.06em;padding:.55rem 1rem;border-radius:999px}
 .box ul{list-style:none;margin:0;padding:0}
-.box li{display:flex;align-items:baseline;gap:.5rem;padding:.4rem 0;font-family:var(--serif)}
-.box li i{flex:1;border-bottom:2px dotted var(--line);opacity:.55;min-width:1rem;transform:translateY(-.25em)}
-.box li b{font:600 1rem var(--sans);color:var(--brown)}
+.box li{display:block;padding:.45rem 0;font-family:var(--serif)}
+.box li i{display:none}
+.box li b{font:600 1rem var(--sans);color:var(--brown);margin-left:.5rem;white-space:nowrap}
 .box small{display:block;font:italic 400 .9rem var(--serif);color:var(--muted)}
 .note{color:var(--muted);font-size:.95rem}
 form{display:grid;gap:1rem;margin-top:.5rem}
 label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
-input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.75rem .9rem;width:100%}
+input,select,textarea{text-align:center;text-align-last:center;font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.75rem .9rem;width:100%}
 textarea{min-height:5rem;resize:vertical}
 .row{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
 @media (max-width:30rem){.row{grid-template-columns:1fr}}
 #out{display:none;margin-top:1.25rem;padding:1rem;border:1px dashed var(--line);border-radius:.8rem;background:var(--field);white-space:pre-wrap}
 .picker{border:0;margin:0;padding:0;min-width:0}
-.picker legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:.4rem}
+.picker legend{font-weight:600;font-size:.95rem;padding:0;margin:0 auto .4rem;text-align:center}
 .pk-step{margin:.2rem 0 .5rem;color:var(--muted);font-size:.9rem}
+.days>:first-child{margin-left:auto}.days>:last-child{margin-right:auto}
 .days{display:flex;gap:.6rem;overflow-x:auto;padding:.2rem .1rem .6rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .day{flex:0 0 auto;scroll-snap-align:start;width:4.6rem;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:1rem;padding:.6rem .2rem;text-align:center;cursor:pointer;font:400 .8rem/1.2 var(--sans)}
 .day b{display:block;font:800 1.6rem/1.1 var(--serif);color:var(--brown);margin:.15rem 0}
 .day[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
 .day[aria-pressed="true"] b{color:var(--bg)}
-.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.5rem}
-.time{border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.6rem 0;font:600 1rem var(--sans);cursor:pointer}
+.times{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.time{width:5.4rem;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.6rem 0;font:600 1rem var(--sans);cursor:pointer}
 .time[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
 .day:focus-visible,.time:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .pk-empty{margin:.3rem 0 0;color:var(--muted);font-size:.95rem}
@@ -74,6 +75,13 @@ textarea{min-height:5rem;resize:vertical}
 .ico svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .soc:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .info a{color:var(--brown)}
+.insta{overflow:hidden;margin:0 -1.25rem 1.3rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.insta-track{display:flex;gap:.8rem;width:max-content;padding:.2rem 0;animation:defile var(--dur,50s) linear infinite}
+.insta:hover .insta-track,.insta:focus-within .insta-track{animation-play-state:paused}
+.insta a{flex:0 0 auto;display:block;width:11rem;height:11rem;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.insta img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes defile{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.insta{overflow-x:auto}.insta-track{animation:none}}
 .info{display:grid;gap:.5rem;margin:1.5rem 0 0}
 footer a{color:inherit}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
@@ -103,11 +111,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <div class="box"><h3>Vernis semi-permanent</h3><ul>
     <li>Vernis semi-permanent<i></i><b>28€</b></li>
     <li>Dépose + repose vernis semi-permanent<i></i><b>30€</b></li>
-    <li><span>Vernis semi-permanent renforcé<small>ongle court à mi-long</small></span><i></i><b>33€</b></li>
+    <li>Vernis semi-permanent renforcé<b>33€</b><small>ongle court à mi-long</small></li>
     <li>Dépose + repose vernis renforcé<i></i><b>35€</b></li>
   </ul></div>
   <div class="box"><h3>Gel *</h3><ul>
-    <li><span>Gel / Remplissage gel sur ongles naturels ou rallongement<small>* max 5 semaines</small></span><i></i><b>40€</b></li>
+    <li>Gel / Remplissage gel sur ongles naturels ou rallongement<b>40€</b><small>* max 5 semaines</small></li>
   </ul></div>
   <div class="box"><h3>Rallongements</h3><ul>
     <li>Rallongement demi-capsule, Popit<i></i><b>45€</b></li>
@@ -124,8 +132,14 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   </ul></div>
 </section>
 
+<section id="creations">
+  <h2>Mes créations</h2>
+  <div class="insta" id="insta" hidden><div class="insta-track" id="instaTrack"></div></div>
+  <a class="soc" href="https://www.instagram.com/chez.mimi.nails" target="_blank" rel="noopener">Voir toutes mes créations sur Instagram</a>
+</section>
+
 <section id="reserver">
-  <h2 style="text-align:center">Réserver un rendez-vous</h2>
+  <h2>Réserver un rendez-vous</h2>
   <p class="note">Choisissez un créneau libre : il est réservé pour vous dès l’envoi et n’apparaît plus pour les autres.</p>
   <form id="f">
     <label>Prestation *
@@ -247,6 +261,34 @@ form.addEventListener("submit", async function (e) {
   else { say("Ce créneau vient d’être pris. Choisissez-en un autre."); }
   await loadSlots();
 });
+
+// Mes créations : publications Instagram qui défilent (flux JSON Behold, à renseigner).
+var INSTA_FEED = "";
+(async function () {
+  if (!INSTA_FEED) return;
+  try {
+    var d = await (await fetch(INSTA_FEED)).json();
+    var posts = (Array.isArray(d) ? d : (d.posts || [])).slice(0, 12), items = [];
+    posts.forEach(function (p) {
+      var img = p.mediaType === "VIDEO" ? p.thumbnailUrl : ((p.sizes && p.sizes.medium && p.sizes.medium.mediaUrl) || p.mediaUrl);
+      if (!img || !/^https:\/\//.test(img)) return;
+      var link = /^https:\/\//.test(p.permalink || "") ? p.permalink : "https://www.instagram.com/chez.mimi.nails";
+      items.push([img, link, String(p.prunedCaption || p.caption || "Création Chez Mimi nails").slice(0, 120)]);
+    });
+    if (!items.length) return;
+    var box = document.getElementById("insta"), track = document.getElementById("instaTrack");
+    [0, 1].forEach(function (copy) {
+      items.forEach(function (it) {
+        var a = document.createElement("a"); a.href = it[1]; a.target = "_blank"; a.rel = "noopener";
+        if (copy) { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
+        var im = document.createElement("img"); im.src = it[0]; im.alt = copy ? "" : it[2]; im.loading = "lazy";
+        a.appendChild(im); track.appendChild(a);
+      });
+    });
+    track.style.setProperty("--dur", (items.length * 5) + "s");
+    box.hidden = false;
+  } catch (e) {}
+})();
 
 // Bouton mode sombre / mode clair
 var root = document.documentElement, tb = document.getElementById("theme");

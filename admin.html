@@ -137,9 +137,9 @@ async function refresh() {
       c.appendChild(p);
       if (x.client_email) c.appendChild(el("p", x.client_email));
       if (x.message) c.appendChild(el("p", x.message, "note"));
-      var b = el("button", "Annuler et libérer le créneau", "btn2");
+      var b = el("button", "Annuler le rendez-vous", "btn2");
       b.onclick = async function () {
-        if (!confirm("Libérer ce créneau ? Il redeviendra réservable.")) return;
+        if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et le créneau redeviendra réservable.")) return;
         await sb.from("slots").update({ status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null }).eq("id", x.id);
         refresh();
       };
