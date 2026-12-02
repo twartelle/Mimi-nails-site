@@ -206,8 +206,8 @@ $("out").addEventListener("click", async function () { await sb.auth.signOut(); 
 if (sb) sb.auth.getSession().then(function (r) { if (r.data && r.data.session) show(true); });
 
 // ---- Planning par photo ----
-var CFG = { s1: "09:00", s2: "20:00", s3: 90, s4: 60, days: [1, 2, 3, 4, 5, 6] };
-try { var sv = JSON.parse(localStorage.getItem("planCfg") || "null"); if (sv) CFG = sv; } catch (e) {}
+var CFG = { s1: "08:00", s2: "19:00", s3: 90, s4: 60, days: [1, 2, 3, 4, 5, 6] };
+try { var sv = JSON.parse(localStorage.getItem("planCfg2") || "null"); if (sv) CFG = sv; } catch (e) {}
 var DN = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 var proposals = [];
 function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
@@ -224,20 +224,24 @@ var dz = $("dayz");
 });
 function readCfg() {
   CFG = {
-    s1: $("s1").value || "09:00", s2: $("s2").value || "20:00", s3: +$("s3").value || 90, s4: +$("s4").value || 0,
+    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s3: +$("s3").value || 90, s4: +$("s4").value || 0,
     days: Array.prototype.filter.call(dz.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return +c.value; })
   };
-  try { localStorage.setItem("planCfg", JSON.stringify(CFG)); } catch (e) {}
+  try { localStorage.setItem("planCfg2", JSON.stringify(CFG)); } catch (e) {}
 }
 
-// Créneaux libres = journée moins les heures de travail (avec marge)
+// Créneaux libres = journée moins la période de travail (du premier début à la dernière fin,
+// pauses comprises : aucun créneau n'est proposé pendant une pause), avec la marge autour.
 function compute(days, shifts) {
   readCfg();
   var out = [], t0 = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
   days.forEach(function (d) {
     if (d < t0 || CFG.days.indexOf(new Date(d + "T12:00:00").getDay()) < 0) return;
-    var busy = shifts.filter(function (s) { return s.date === d; })
-      .map(function (s) { return [mins(s.start) - CFG.s4, mins(s.end) + CFG.s4]; });
+    var dayShifts = shifts.filter(function (s) { return s.date === d; });
+    var busy = dayShifts.length ? [[
+      Math.min.apply(null, dayShifts.map(function (s) { return mins(s.start); })) - CFG.s4,
+      Math.max.apply(null, dayShifts.map(function (s) { return mins(s.end); })) + CFG.s4
+    ]] : [];
     var free = [[mins(CFG.s1), mins(CFG.s2)]];
     busy.forEach(function (b) {
       var nf = [];
@@ -289,12 +293,15 @@ $("photo").addEventListener("change", async function () {
       throw new Error(why);
     }
     var d = r.data;
-    $("shifts").textContent = "Lu sur la photo : " + d.days.map(function (x) {
-      var s = d.shifts.filter(function (y) { return y.date === x; }).map(function (y) { return y.start + "–" + y.end; });
-      return DN[new Date(x + "T12:00:00").getDay()] + " " + (s.length ? s.join(", ") : "repos");
-    }).join(" · ") + (d.notes ? " (" + d.notes + ")" : "");
+    if (d.days[0] !== $("wk").value) $("wk").value = d.days[0];
+    $("shifts").textContent = "Lu sur la photo (semaine du " + label(d.days[0]) + ") : " + d.days.map(function (x) {
+      var s = d.shifts.filter(function (y) { return y.date === x; });
+      if (!s.length) return DN[new Date(x + "T12:00:00").getDay()] + " repos";
+      var txt = s.map(function (y) { return y.start + "–" + y.end; }).join(", ");
+      return DN[new Date(x + "T12:00:00").getDay()] + " " + txt + (s.length > 1 ? " (occupée de " + s[0].start + " à " + s[s.length - 1].end + ")" : "");
+    }).join(" · ") + (d.notes ? " — " + d.notes : "");
     proposals = compute(d.days, d.shifts); renderProp();
-    msg.textContent = proposals.length ? "Vérifiez les créneaux, retirez ceux qui ne conviennent pas, puis enregistrez." : "Aucun créneau libre trouvé pour cette semaine.";
+    msg.textContent = proposals.length ? "Vérifiez ce qui a été lu, retirez les créneaux qui ne conviennent pas, puis enregistrez." : (d.days[6] < today() ? "Ce planning concerne une semaine déjà passée : aucun créneau à proposer." : "Aucun créneau libre trouvé pour cette semaine.");
   } catch (e) {
     msg.textContent = "Impossible de lire la photo (" + ((e && e.message) || "erreur") + "). Réessayez avec une photo bien éclairée, ou ajoutez les créneaux à la main.";
   }
