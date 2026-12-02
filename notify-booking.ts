@@ -347,7 +347,7 @@ async function sendRefusal(r: any) {
   try {
     await c.send({
       from: `Chez Mimi nails <${USER}>`, to: email, replyTo: USER,
-      subject: mimeSubject(`Votre demande de rendez-vous chez Mimi nails – ${dayLabel} à ${hourLabel}`),
+      subject: mimeSubject(`Votre demande chez Mimi nails n'a pas pu être acceptée – ${dayLabel} à ${hourLabel}`),
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
         `Mimi n'est malheureusement pas disponible le ${dayLabel} à ${hourLabel}.`,
