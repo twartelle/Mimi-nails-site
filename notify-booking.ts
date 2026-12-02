@@ -156,7 +156,7 @@ ${row("Téléphone", `<a href="tel:${tel}" style="color:#6B432F">${esc(r.client_
 ${row("E-mail", `<a href="mailto:${email}" style="color:#6B432F">${email}</a>`)}
 ${r.message ? row("Message", `<span style="font-weight:400;font-style:italic">« ${esc(r.message)} »</span>`) : ""}
 </table>
-${button(`tel:${tel}`, "Appeler", true)}${button(`sms:${tel}`, "Envoyer un SMS", false)}
+${button(`tel:${tel}`, "Appeler", true)}${button(`${SITE}/sms.html?n=${encodeURIComponent(tel)}`, "Envoyer un SMS", false)}
 <p style="margin:14px 0 0;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">${request
     ? "Cette demande attend votre réponse. Le créneau est bloqué en attendant : validez-la ou refusez-la dans votre Espace personnel."
     : "Le rendez-vous est déjà dans votre agenda Google."}</p>
