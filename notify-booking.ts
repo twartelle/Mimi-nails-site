@@ -12,7 +12,7 @@ const GCAL_SECRET = Deno.env.get("GCAL_SECRET") ?? "";
 const MINUTES = Number(Deno.env.get("SLOT_MINUTES") ?? "90") || 90;
 
 const SITE = "https://chezmiminails.netlify.app";
-const LOGO = Deno.env.get("LOGO_URL") ?? "https://twartelle.github.io/Mimi-nails-site/logo.png";
+const LOGO = Deno.env.get("LOGO_URL") ?? "https://twartelle.github.io/Mimi-nails-site/logo-rond.png";
 const REVIEWS = "https://g.page/r/CbaGeW4ZalWOEAE/review";
 const INSTAGRAM = "https://www.instagram.com/chez.mimi.nails";
 const ADDRESS = "rue Henri Fourmanoir, 59310 Nomain";
@@ -105,7 +105,7 @@ function clientHtml(r: any, dayLabel: string, hourLabel: string, gLink: string) 
 <body style="margin:0;padding:0;background:#F0E8DD">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0E8DD"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="220" alt="Chez Mimi nails" style="display:block;width:220px;max-width:70%;height:auto;border:0"></a></td></tr>
+<tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Votre rendez-vous est réservé</h1>
 <p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci pour votre réservation&nbsp;!</p>
