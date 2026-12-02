@@ -36,14 +36,14 @@ Sur app.netlify.com/drop, glissez le dossier contenant `index.html` et `admin.ht
 3. Edge Functions > Secrets : ajoutez `ANTHROPIC_API_KEY` = votre clé.
 4. Dans l'espace de Mimi : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 9h à 20h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
 
-## 8. Rendez-vous dans l'agenda iPhone (iCloud)
-1. Edge Functions > Deploy a new function > Via Editor : collez `calendar-feed.ts` (fichier `index.ts`), déployez. Notez l'adresse de la fonction (le mot après `/functions/` dans la barre d'adresse, par ex. `swift-task`).
-2. Settings de la fonction : désactivez **Verify JWT**, Save changes.
-3. Roue dentée > API Keys : copiez la **Secret key** (`sb_secret_…`). Ne la mettez jamais dans le site.
-4. Edge Functions > Secrets : `SB_SECRET_KEY` = la Secret key ; `FEED_TOKEN` = un mot de passe inventé (lettres et chiffres, sans espace). Facultatif : `SLOT_MINUTES` = durée d'un rendez-vous (90 par défaut).
-5. Testez dans le navigateur : `https://jxwoodkzinmskagkjyce.supabase.co/functions/v1/ADRESSE-DE-LA-FONCTION?token=VOTRE_FEED_TOKEN` doit télécharger ou afficher un texte qui commence par `BEGIN:VCALENDAR`.
-6. iPhone de Zoé : Réglages > Calendrier (ou Apps > Calendrier) > Comptes > Ajouter un compte > Autre > **Ajouter un calendrier avec abonnement**, collez la même adresse.
-Les rendez-vous apparaissent après l'actualisation de l'iPhone (pas instantané). Calendrier en lecture seule ; les annulations disparaissent à la mise à jour suivante.
+## 8. Rendez-vous dans Google Agenda (et sur l'iPhone)
+1. Sur un ordinateur, connecté au compte chezmiminails@gmail.com : ouvrez script.google.com > **Nouveau projet**.
+2. Effacez le code, collez `google-agenda.gs` (la version envoyée par Claude contient déjà le secret ; sur GitHub il est masqué). Enregistrez.
+3. Choisissez la fonction `test` en haut puis **Exécuter** : acceptez les autorisations (« Paramètres avancés » > « Accéder à … (non sécurisé) » : c'est votre propre script).
+4. **Déployer > Nouveau déploiement** > type **Application Web** ; Exécuter en tant que : **Moi** ; Qui a accès : **Tout le monde**. Déployez et copiez l'**URL de l'application Web** (se termine par `/exec`).
+5. Supabase > Edge Functions > Secrets : `GCAL_SCRIPT_URL` = cette URL ; `GCAL_SECRET` = le secret écrit en haut du script.
+6. iPhone : Réglages > Apps > Calendrier > Comptes > Ajouter un compte > Google (chezmiminails@gmail.com), activez Calendriers.
+Chaque réservation crée l'événement (prénom, prestation, téléphone) avec un rappel 1 h avant ; une annulation dans l'Espace personnel le supprime.
 
 ## 9. Mentions légales
 Ouvrez `mentions-legales.html` et remplacez les zones surlignées : nom, statut, SIRET, adresse de l'hébergeur, région Supabase. Je ne suis pas juriste : faites relire la page si besoin.
