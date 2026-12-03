@@ -58,6 +58,22 @@ textarea{min-height:5rem;resize:vertical}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .pbtns{display:flex;align-items:flex-end;gap:.5rem}.pbtns .btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-width:4.1rem;height:3.9rem;padding:0 .6rem;border-radius:1rem;font-size:.75rem}
+.tabs{display:flex;gap:.4rem;justify-content:center;margin:0 0 1rem;position:sticky;top:0;z-index:5;background:var(--bg);padding:.6rem 0}
+.tabs button{flex:1;max-width:12rem;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.7rem 1rem;font:600 1rem var(--sans);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.tabs button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin:1rem 0}
+.tile{border:1px solid var(--line);border-radius:1rem;padding:.8rem .9rem;background:var(--field)}
+.tile span{display:block;font-size:.8rem;color:var(--muted)}
+.tile b{display:block;font:800 1.45rem/1.2 var(--serif);color:var(--brown);margin-top:.2rem;font-variant-numeric:tabular-nums}
+.tile.minus b{color:var(--rose)}
+.op{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.6rem 0}
+.op .l{flex:1;min-width:0}.op .l small{display:block;color:var(--muted);font-size:.82rem}
+.op .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.op .a.dep{color:var(--rose)}
+.op button{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:.4rem}
+.cash{display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end;margin-top:.6rem}
+@media (max-width:30rem){.cash{grid-template-columns:1fr 1fr}.cash .btn{grid-column:1/-1}}
+.cexp{display:flex;flex-wrap:wrap;gap:.5rem}
 .card{border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:0 0 1rem}.card p{margin:.2rem 0}.btn2{background:transparent;color:var(--brown);border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;font:600 .9rem var(--sans);cursor:pointer;margin:.5rem .5rem 0 0}.card a{color:var(--brown)}[hidden]{display:none!important}</style>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -81,6 +97,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 </section>
 
 <section id="panel" hidden>
+  <nav class="tabs" role="tablist" aria-label="Rubriques">
+    <button type="button" role="tab" id="t-rdv" aria-selected="true" aria-controls="tab-rdv">Rendez-vous</button>
+    <button type="button" role="tab" id="t-compta" aria-selected="false" aria-controls="tab-compta">Comptabilité</button>
+  </nav>
+  <div id="tab-rdv" role="tabpanel" aria-labelledby="t-rdv">
   <h2>Planning de la semaine</h2>
   <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres (entre le début et la fin de journée, en dehors de vos heures de travail). Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous.</p>
   <div class="row">
@@ -114,6 +135,37 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <h2>Mes plages libres</h2>
   <p class="note">Touchez une plage pour la retirer. Les rendez-vous déjà pris ne sont pas touchés.</p>
   <div id="free"></div>
+  </div>
+
+  <div id="tab-compta" role="tabpanel" aria-labelledby="t-compta" hidden>
+  <h2>Comptabilité</h2>
+  <div class="row">
+    <label>Mois<input type="month" id="cmonth"></label>
+    <label>Taux URSSAF (%)<input type="number" id="crate" min="0" max="60" step="0.1" inputmode="decimal"></label>
+  </div>
+  <div class="tiles" id="ctiles"></div>
+  <p class="note">Les cotisations d'une micro-entreprise se calculent sur le chiffre d'affaires encaissé, pas sur le bénéfice : les dépenses ne les réduisent pas. Le taux par défaut (21,2 %) est celui des prestations de services artisanales et commerciales ; ajustez-le si besoin (versement libératoire, formation professionnelle…).</p>
+
+  <h2>À encaisser</h2>
+  <p class="note">Rendez-vous passés pas encore notés comme payés. Vérifiez le montant (nail art sur devis, remise…), choisissez le mode de paiement, puis touchez « Encaissé ».</p>
+  <div id="tocash"></div>
+
+  <h2>Ajouter une opération</h2>
+  <form id="opf">
+    <div class="row"><label>Date<input type="date" id="odate" required></label>
+      <label>Type<select id="okind"><option value="recette">Recette (vente hors site)</option><option value="depense">Dépense (produits, matériel…)</option></select></label></div>
+    <label>Libellé<input id="olabel" required maxlength="200" placeholder="Ex. : vernis, limes, pose hors site…"></label>
+    <div class="row"><label>Montant (€)<input type="number" id="oamount" required min="0" step="0.01" inputmode="decimal"></label>
+      <label>Mode de paiement<select id="omethod"></select></label></div>
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+  <p class="note" id="omsg" role="status"></p>
+
+  <h2>Opérations du mois</h2>
+  <div id="cops"></div>
+  <p class="cexp"><button class="btn2" type="button" id="expm">Télécharger le mois (tableur)</button><button class="btn2" type="button" id="expy">Télécharger l'année (tableur)</button></p>
+  </div>
+
   <p><button class="btn2" id="out" type="button">Se déconnecter</button></p>
 </section>
 </main>
@@ -131,7 +183,7 @@ function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR",
 function today() { var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); }
 function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
 
-function show(on) { $("login").hidden = on; $("panel").hidden = !on; if (on) refresh(); }
+function show(on) { $("login").hidden = on; $("panel").hidden = !on; if (on) { refresh(); var tb = "rdv"; try { tb = localStorage.getItem("adminTab") || "rdv"; } catch (e) {} if (tb === "compta") setTimeout(function () { showTab("compta"); }, 0); } }
 
 function hm(t) { return t.slice(0, 5).replace(":", "h"); }
 function plusMin(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
@@ -337,6 +389,145 @@ $("psave").onclick = async function () {
   $("pmsg").textContent = r.error ? "Erreur : " + r.error.message : rows.length + " plage(s) enregistrée(s).";
   if (!r.error) { proposals = []; renderProp(); refresh(); }
 };
+
+// ---- Onglets ----
+function showTab(name) {
+  ["rdv", "compta"].forEach(function (n) {
+    $("tab-" + n).hidden = n !== name;
+    $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+  });
+  try { localStorage.setItem("adminTab", name); } catch (e) {}
+  if (name === "compta") loadCompta();
+}
+$("t-rdv").onclick = function () { showTab("rdv"); };
+$("t-compta").onclick = function () { showTab("compta"); };
+
+// ---- Comptabilité ----
+var MLAB = { carte: "Carte", especes: "Espèces", virement: "Virement", cheque: "Chèque", autre: "Autre" };
+var RATE = 21.2;
+try { var rv = parseFloat(localStorage.getItem("urssafRate")); if (rv >= 0) RATE = rv; } catch (e) {}
+var yearOps = [];
+function eur(n) { return (Math.round(n * 100) / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" }); }
+function priceOf(s) { var m = /\((\d+(?:[.,]\d+)?)\s*€\)/.exec(s || ""); return m ? parseFloat(m[1].replace(",", ".")) : 0; }
+function fillMethods(sel, v) { sel.textContent = ""; Object.keys(MLAB).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = MLAB[k]; sel.appendChild(o); }); sel.value = v || "carte"; }
+function shortDate(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); }
+function sum(list, kind) { return list.filter(function (o) { return o.kind === kind; }).reduce(function (s, o) { return s + Number(o.amount); }, 0); }
+function tile(lbl, val, minus) { var d = el("div", "", "tile" + (minus ? " minus" : "")); d.appendChild(el("span", lbl)); d.appendChild(el("b", val)); return d; }
+
+$("cmonth").value = today().slice(0, 7);
+$("crate").value = RATE;
+$("odate").value = today();
+fillMethods($("omethod"));
+$("cmonth").addEventListener("change", loadCompta);
+$("crate").addEventListener("change", function () {
+  var v = parseFloat(String($("crate").value).replace(",", "."));
+  if (v >= 0 && v <= 60) { RATE = v; try { localStorage.setItem("urssafRate", String(v)); } catch (e) {} }
+  renderCompta();
+});
+
+async function loadCompta() {
+  if (!sb) return;
+  var y = $("cmonth").value.slice(0, 4);
+  var r = await sb.from("ledger").select("*").gte("op_date", y + "-01-01").lte("op_date", y + "-12-31")
+    .order("op_date", { ascending: false }).order("created_at", { ascending: false });
+  if (r.error) { $("cops").textContent = "Erreur de chargement : " + r.error.message; return; }
+  yearOps = r.data || [];
+  renderCompta();
+  loadToCash();
+}
+
+function renderCompta() {
+  var ym = $("cmonth").value, m = +ym.slice(5, 7), q = Math.floor((m - 1) / 3);
+  var month = yearOps.filter(function (o) { return o.op_date.slice(0, 7) === ym; });
+  var quarter = yearOps.filter(function (o) { return Math.floor((+o.op_date.slice(5, 7) - 1) / 3) === q; });
+  var recM = sum(month, "recette"), depM = sum(month, "depense"), recQ = sum(quarter, "recette"), recY = sum(yearOps, "recette");
+  var tiles = $("ctiles"); tiles.textContent = "";
+  tiles.appendChild(tile("Recettes du mois", eur(recM)));
+  tiles.appendChild(tile("Dépenses du mois", eur(depM), true));
+  tiles.appendChild(tile("Reste du mois (recettes − dépenses)", eur(recM - depM)));
+  tiles.appendChild(tile("URSSAF estimée du mois", eur(recM * RATE / 100), true));
+  tiles.appendChild(tile("Recettes du trimestre (T" + (q + 1) + ")", eur(recQ)));
+  tiles.appendChild(tile("URSSAF estimée du trimestre", eur(recQ * RATE / 100), true));
+  tiles.appendChild(tile("Recettes de l'année " + ym.slice(0, 4), eur(recY)));
+  var box = $("cops"); box.textContent = "";
+  if (!month.length) box.appendChild(el("p", "Aucune opération ce mois-ci.", "note"));
+  month.forEach(function (o) {
+    var row = el("div", "", "op");
+    var l = el("div", "", "l");
+    l.appendChild(el("span", o.label + (o.client ? " – " + o.client : "")));
+    l.appendChild(el("small", shortDate(o.op_date) + " · " + (o.kind === "recette" ? "Recette" : "Dépense") + " · " + (MLAB[o.method] || o.method)));
+    row.appendChild(l);
+    row.appendChild(el("span", (o.kind === "depense" ? "− " : "") + eur(Number(o.amount)), "a" + (o.kind === "depense" ? " dep" : "")));
+    var del = el("button", "✕"); del.type = "button"; del.setAttribute("aria-label", "Supprimer cette opération");
+    del.onclick = async function () {
+      if (!confirm("Supprimer cette opération (" + o.label + ", " + eur(Number(o.amount)) + ") ?" + (o.slot_id ? " Le rendez-vous repassera dans « À encaisser »." : ""))) return;
+      var d = await sb.from("ledger").delete().eq("id", o.id);
+      if (d.error) { alert("Erreur : " + d.error.message); return; }
+      loadCompta();
+    };
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+async function loadToCash() {
+  var since = new Date(); since.setDate(since.getDate() - 120); since.setMinutes(since.getMinutes() - since.getTimezoneOffset());
+  var b = await sb.from("slots").select("*").eq("status", "booked").gte("day", since.toISOString().slice(0, 10)).lte("day", today()).order("day").order("hour");
+  var box = $("tocash"); box.textContent = "";
+  if (b.error) { box.textContent = "Erreur : " + b.error.message; return; }
+  var rows = b.data || [], ids = rows.map(function (x) { return x.id; }), paid = {};
+  if (ids.length) {
+    var l = await sb.from("ledger").select("slot_id").in("slot_id", ids);
+    (l.data || []).forEach(function (x) { paid[x.slot_id] = true; });
+  }
+  rows = rows.filter(function (x) { return !paid[x.id]; });
+  if (!rows.length) { box.appendChild(el("p", "Rien à encaisser : tous les rendez-vous passés sont notés.", "note")); return; }
+  rows.forEach(function (x) {
+    var c = el("div", "", "card");
+    c.appendChild(el("p", label(x.day) + ", " + x.hour.slice(0, 5).replace(":", "h"))).style.fontWeight = "600";
+    c.appendChild(el("p", x.client_name + " – " + x.service));
+    if (x.nail_art) c.appendChild(el("p", "Nail art sur devis : ajoutez son prix au montant.", "note"));
+    var g = el("div", "", "cash");
+    var la = el("label", "Montant (€)"), amt = document.createElement("input");
+    amt.type = "number"; amt.min = "0"; amt.step = "0.01"; amt.inputMode = "decimal"; amt.value = priceOf(x.service) || "";
+    la.appendChild(amt);
+    var lm = el("label", "Paiement"), sel = document.createElement("select"); fillMethods(sel); lm.appendChild(sel);
+    var ok = el("button", "Encaissé", "btn"); ok.type = "button";
+    ok.onclick = async function () {
+      var v = parseFloat(String(amt.value).replace(",", "."));
+      if (!(v >= 0)) { amt.focus(); return; }
+      ok.disabled = true;
+      var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service, client: x.client_name, amount: v, method: sel.value, slot_id: x.id });
+      if (ins.error) { alert("Erreur : " + ins.error.message); ok.disabled = false; return; }
+      loadCompta();
+    };
+    g.appendChild(la); g.appendChild(lm); g.appendChild(ok);
+    c.appendChild(g);
+    box.appendChild(c);
+  });
+}
+
+$("opf").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var v = parseFloat(String($("oamount").value).replace(",", "."));
+  var r = await sb.from("ledger").insert({ op_date: $("odate").value, kind: $("okind").value, label: $("olabel").value.trim(), amount: v, method: $("omethod").value });
+  $("omsg").textContent = r.error ? "Erreur : " + r.error.message : "Opération ajoutée.";
+  if (!r.error) { $("olabel").value = ""; $("oamount").value = ""; if ($("odate").value.slice(0, 7) !== $("cmonth").value) $("cmonth").value = $("odate").value.slice(0, 7); loadCompta(); }
+});
+
+function csvCell(v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportOps(list, name) {
+  var lines = [["Date", "Type", "Libellé", "Cliente", "Mode de paiement", "Montant (€)"].join(";")];
+  list.slice().sort(function (a, b) { return a.op_date.localeCompare(b.op_date); }).forEach(function (o) {
+    lines.push([o.op_date.split("-").reverse().join("/"), o.kind === "recette" ? "Recette" : "Dépense", o.label, o.client || "", MLAB[o.method] || o.method,
+      (o.kind === "depense" ? "-" : "") + Number(o.amount).toFixed(2).replace(".", ",")].map(csvCell).join(";"));
+  });
+  var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$("expm").onclick = function () { var ym = $("cmonth").value; exportOps(yearOps.filter(function (o) { return o.op_date.slice(0, 7) === ym; }), "chez-mimi-nails-" + ym + ".csv"); };
+$("expy").onclick = function () { exportOps(yearOps, "chez-mimi-nails-" + $("cmonth").value.slice(0, 4) + ".csv"); };
 </script>
 </body>
 </html>
