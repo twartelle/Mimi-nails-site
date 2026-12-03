@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace Mimi – Chez Mimi nails</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Chez Mimi nails à Nomain : vernis semi-permanent, gel, rallongements, nail art. Demandez votre rendez-vous en ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3EBE0;--text:#5A3A2A;--brown:#6B432F;--pill:#EBCFCB;--rose:#B9807A;--line:#8C6A58;--field:#FAF5EE;--muted:#7D6253;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Figtree","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#271A15;--text:#F0E2D3;--brown:#E8CBB6;--pill:#5B3E3C;--rose:#D9A39C;--line:#9B7B69;--field:#33241E;--muted:#C9B3A2}
+}
+:root[data-theme="dark"]{--bg:#271A15;--text:#F0E2D3;--brown:#E8CBB6;--pill:#5B3E3C;--rose:#D9A39C;--line:#9B7B69;--field:#33241E;--muted:#C9B3A2}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.6 var(--sans)}
+main{max-width:40rem;margin:0 auto;padding:0 1.25rem 2rem}
+header{text-align:center;padding:3rem 0 2rem}
+h1{font:800 clamp(3.4rem,17vw,5.5rem)/.9 var(--serif);color:var(--brown);letter-spacing:-.02em;margin:0}
+h1 svg{width:.38em;height:.38em;vertical-align:top;margin-left:.05em;color:var(--rose)}
+.bow{display:flex;align-items:center;justify-content:center;gap:.8rem;margin:1.1rem auto .5rem;max-width:18rem;color:var(--rose)}
+.bow::before,.bow::after{content:"";flex:1;height:1px;background:var(--line)}
+.bow svg{width:2.2rem;height:auto}
+.tag{letter-spacing:.5em;margin:0 -.5em 0 0;color:var(--text);font-size:1.05rem}
+.lead{margin:1.75rem auto 1.5rem;max-width:26rem}
+.btn{display:inline-block;background:var(--brown);color:var(--bg);font:600 1.0625rem var(--sans);padding:.9rem 1.7rem;border:0;border-radius:999px;text-decoration:none;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h2{font:800 1.8rem/1.1 var(--serif);color:var(--brown);margin:3rem 0 1.5rem}
+.box{position:relative;border:1px solid var(--line);border-radius:1.1rem;padding:1.7rem 1.1rem .7rem;margin:0 0 1.5rem}
+.box h3{position:absolute;top:-.95rem;left:.9rem;margin:0;background:var(--pill);color:var(--brown);font:600 .95rem/1 var(--sans);letter-spacing:.06em;padding:.55rem 1rem;border-radius:999px}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{display:flex;align-items:baseline;gap:.5rem;padding:.4rem 0;font-family:var(--serif)}
+.box li i{flex:1;border-bottom:2px dotted var(--line);opacity:.55;min-width:1rem;transform:translateY(-.25em)}
+.box li b{font:600 1rem var(--sans);color:var(--brown)}
+.box small{display:block;font:italic 400 .9rem var(--serif);color:var(--muted)}
+.note{color:var(--muted);font-size:.95rem}
+form{display:grid;gap:1rem;margin-top:.5rem}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.75rem .9rem;width:100%}
+textarea{min-height:5rem;resize:vertical}
+.row{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+@media (max-width:30rem){.row{grid-template-columns:1fr}}
+#out{display:none;margin-top:1.25rem;padding:1rem;border:1px dashed var(--line);border-radius:.8rem;background:var(--field);white-space:pre-wrap}
+.chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.5rem .9rem;font:600 .9rem var(--sans);cursor:pointer}
+.info a{color:var(--brown)}
+.info{display:grid;gap:.5rem;margin:1.5rem 0 0}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.card{border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:0 0 1rem}.card p{margin:.2rem 0}.btn2{background:transparent;color:var(--brown);border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;font:600 .9rem var(--sans);cursor:pointer;margin:.5rem .5rem 0 0}.card a{color:var(--brown)}[hidden]{display:none!important}</style>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/mimi-icone-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/mimi-icone-180.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#F3EBE0">
+</head>
+<body>
+<main>
+<header><h1 style="font-size:2.6rem">Espace personnel</h1><p class="note">Chez Mimi nails – gestion des rendez-vous</p></header>
+
+<section id="login">
+  <form id="lf">
+    <label>E-mail<input type="email" id="em" autocomplete="username" required></label>
+    <label>Mot de passe<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Se connecter</button>
+  </form>
+  <p class="note" id="lmsg" role="status"></p>
+</section>
+
+<section id="panel" hidden>
+  <h2>Planning de la semaine</h2>
+  <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres (entre le début et la fin de journée, en dehors de vos heures de travail). Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous.</p>
+  <div class="row">
+    <label>Semaine du (lundi)<input type="date" id="wk"></label>
+    <div style="display:flex;align-items:flex-end"><button class="btn" type="button" id="cam" aria-label="Prendre le planning en photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
+  </div>
+  <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+  <details style="margin:1rem 0"><summary class="note">Réglages</summary>
+    <div class="row"><label>Début de journée<input type="time" id="s1"></label><label>Fin de journée<input type="time" id="s2"></label></div>
+    <div class="row"><label>Marge autour du travail (min)<input type="number" id="s4" min="0" step="15"></label></div>
+    <p id="dayz"></p>
+  </details>
+  <p class="note" id="pmsg" role="status"></p>
+  <p class="note" id="shifts"></p>
+  <div id="prop"></div>
+  <p><button class="btn" type="button" id="psave" hidden>Enregistrer ces plages</button></p>
+
+  <h2>Ajouter une plage libre</h2>
+  <form id="af">
+    <label>Jour<input type="date" id="ad" required></label>
+    <div class="row"><label>De<input type="time" id="at" step="900" required></label><label>À<input type="time" id="at2" step="900" required></label></div>
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+  <p class="note" id="amsg" role="status"></p>
+
+  <h2>Demandes à valider</h2>
+  <div id="pending"></div>
+  <h2>Rendez-vous confirmés</h2>
+  <div id="booked"></div>
+  <h2>Mes plages libres</h2>
+  <p class="note">Touchez une plage pour la retirer. Les rendez-vous déjà pris ne sont pas touchés.</p>
+  <div id="free"></div>
+  <p><button class="btn2" id="out" type="button">Se déconnecter</button></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+// À renseigner (voir LISEZMOI.md), mêmes valeurs que dans index.html.
+var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
+// Adresse technique (slug) de la fonction de lecture du planning dans Supabase.
+var PLANNING_FN = "swift-task";
+
+var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+function $(id) { return document.getElementById(id); }
+function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+function today() { var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); }
+function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function show(on) { $("login").hidden = on; $("panel").hidden = !on; if (on) refresh(); }
+
+function hm(t) { return t.slice(0, 5).replace(":", "h"); }
+function plusMin(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
+async function refresh() {
+  var r = await sb.from("slots").select("*").gte("day", today()).in("status", ["pending", "booked"]).order("day").order("hour");
+  var o = await sb.from("openings").select("*").gte("day", today()).order("day").order("start_time");
+  if (r.error || o.error) { $("amsg").textContent = "Erreur de chargement : " + (r.error || o.error).message; return; }
+  $("booked").textContent = ""; $("free").textContent = ""; $("pending").textContent = "";
+  var clear = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null };
+  // Libère le moment (e-mails envoyés grâce au passage à « libre »), puis efface la ligne.
+  async function release(x) {
+    var u = await sb.from("slots").update(clear).eq("id", x.id).eq("status", x.status);
+    if (u.error) { alert("Erreur : " + u.error.message); return false; }
+    await sb.from("slots").delete().eq("id", x.id).eq("status", "free");
+    return true;
+  }
+  r.data.forEach(function (x) {
+    var when = label(x.day) + ", " + hm(x.hour) + " – " + plusMin(x.hour, x.duration || 90);
+    if (x.status === "pending") {
+      var d = el("div", "", "card");
+      d.style.borderColor = "var(--rose)";
+      d.appendChild(el("p", when)).style.fontWeight = "600";
+      d.appendChild(el("p", x.client_name + " – " + x.service));
+      var pp = el("p", "");
+      if (/^[0-9+ .]{6,}$/.test(x.client_contact)) { var aa = el("a", x.client_contact); aa.href = "tel:" + x.client_contact.replace(/[ .]/g, ""); pp.appendChild(aa); }
+      else pp.textContent = x.client_contact;
+      d.appendChild(pp);
+      if (x.client_email) d.appendChild(el("p", x.client_email));
+      if (x.message) d.appendChild(el("p", x.message, "note"));
+      var ok = el("button", "Valider", "btn");
+      ok.type = "button"; ok.style.marginRight = ".5rem";
+      ok.onclick = async function () {
+        ok.disabled = true;
+        var u = await sb.from("slots").update({ status: "booked" }).eq("id", x.id).eq("status", "pending");
+        if (u.error) { alert("Erreur : " + u.error.message); ok.disabled = false; return; }
+        refresh();
+      };
+      var no = el("button", "Refuser", "btn2");
+      no.type = "button";
+      no.onclick = async function () {
+        if (!confirm("Refuser cette demande ? La cliente recevra un e-mail et ce moment redeviendra réservable.")) return;
+        if (await release(x)) refresh();
+      };
+      d.appendChild(ok); d.appendChild(no);
+      $("pending").appendChild(d);
+    } else {
+      var c = el("div", "", "card");
+      c.appendChild(el("p", when)).style.fontWeight = "600";
+      c.appendChild(el("p", x.client_name + " – " + x.service));
+      var p = el("p", "");
+      if (/^[0-9+ .]{6,}$/.test(x.client_contact)) { var a = el("a", x.client_contact); a.href = "tel:" + x.client_contact.replace(/[ .]/g, ""); p.appendChild(a); }
+      else p.textContent = x.client_contact;
+      c.appendChild(p);
+      if (x.client_email) c.appendChild(el("p", x.client_email));
+      if (x.message) c.appendChild(el("p", x.message, "note"));
+      var b = el("button", "Annuler le rendez-vous", "btn2");
+      b.onclick = async function () {
+        if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et ce moment redeviendra réservable.")) return;
+        if (await release(x)) refresh();
+      };
+      c.appendChild(b);
+      $("booked").appendChild(c);
+    }
+  });
+  o.data.forEach(function (x) {
+    var chip = el("button", label(x.day) + " · " + hm(x.start_time) + "–" + hm(x.end_time) + "  ✕", "chip");
+    chip.type = "button";
+    chip.onclick = async function () { await sb.from("openings").delete().eq("id", x.id); refresh(); };
+    $("free").appendChild(chip);
+  });
+  if (!$("pending").children.length) $("pending").appendChild(el("p", "Aucune demande en attente.", "note"));
+  if (!$("booked").children.length) $("booked").appendChild(el("p", "Aucun rendez-vous pour le moment.", "note"));
+  if (!$("free").children.length) $("free").appendChild(el("p", "Aucune plage libre.", "note"));
+}
+
+$("lf").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!sb) { $("lmsg").textContent = "Le site n’est pas encore configuré."; return; }
+  var r = await sb.auth.signInWithPassword({ email: $("em").value, password: $("pw").value });
+  if (r.error) { $("lmsg").textContent = "E-mail ou mot de passe incorrect."; return; }
+  show(true);
+});
+$("af").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if ($("at2").value <= $("at").value) { $("amsg").textContent = "L’heure de fin doit être après l’heure de début."; return; }
+  var r = await sb.from("openings").insert({ day: $("ad").value, start_time: $("at").value, end_time: $("at2").value });
+  $("amsg").textContent = r.error ? "Erreur : " + r.error.message : "Plage ajoutée.";
+  if (!r.error) refresh();
+});
+$("out").addEventListener("click", async function () { await sb.auth.signOut(); show(false); });
+if (sb) sb.auth.getSession().then(function (r) { if (r.data && r.data.session) show(true); });
+
+// ---- Planning par photo ----
+var CFG = { s1: "08:00", s2: "19:00", s4: 60, days: [1, 2, 3, 4, 5, 6] };
+try { var sv = JSON.parse(localStorage.getItem("planCfg2") || "null"); if (sv) CFG = sv; } catch (e) {}
+var DN = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+var proposals = [];
+function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
+function hhmm(n) { return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); }
+function nextMonday() { var d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+
+$("wk").value = nextMonday();
+$("s1").value = CFG.s1; $("s2").value = CFG.s2; $("s4").value = CFG.s4;
+var dz = $("dayz");
+[1, 2, 3, 4, 5, 6, 0].forEach(function (n) {
+  var l = document.createElement("label"); l.style.cssText = "display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;margin-right:.8rem";
+  var c = document.createElement("input"); c.type = "checkbox"; c.value = n; c.style.width = "auto"; c.checked = CFG.days.indexOf(n) >= 0;
+  l.appendChild(c); l.appendChild(document.createTextNode(DN[n])); dz.appendChild(l);
+});
+function readCfg() {
+  CFG = {
+    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s4: +$("s4").value || 0,
+    days: Array.prototype.filter.call(dz.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return +c.value; })
+  };
+  try { localStorage.setItem("planCfg2", JSON.stringify(CFG)); } catch (e) {}
+}
+
+// Plages libres = journée moins la période de travail (du premier début à la dernière fin,
+// pauses comprises : rien n'est proposé pendant une pause), avec la marge autour.
+function compute(days, shifts) {
+  readCfg();
+  var out = [], t0 = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  days.forEach(function (d) {
+    if (d < t0 || CFG.days.indexOf(new Date(d + "T12:00:00").getDay()) < 0) return;
+    var dayShifts = shifts.filter(function (s) { return s.date === d; });
+    var busy = dayShifts.length ? [[
+      Math.min.apply(null, dayShifts.map(function (s) { return mins(s.start); })) - CFG.s4,
+      Math.max.apply(null, dayShifts.map(function (s) { return mins(s.end); })) + CFG.s4
+    ]] : [];
+    var free = [[mins(CFG.s1), mins(CFG.s2)]];
+    busy.forEach(function (b) {
+      var nf = [];
+      free.forEach(function (f) {
+        if (b[1] <= f[0] || b[0] >= f[1]) { nf.push(f); return; }
+        if (b[0] > f[0]) nf.push([f[0], b[0]]);
+        if (b[1] < f[1]) nf.push([b[1], f[1]]);
+      });
+      free = nf;
+    });
+    free.forEach(function (f) {
+      var s = Math.ceil(f[0] / 15) * 15, e = Math.floor(f[1] / 15) * 15;
+      if (d === t0) s = Math.max(s, Math.ceil((nowM + 1) / 15) * 15);
+      if (e - s >= 30) out.push({ day: d, start: hhmm(s), end: hhmm(e) });
+    });
+  });
+  return out;
+}
+function renderProp() {
+  var box = $("prop"); box.textContent = "";
+  proposals.forEach(function (p, i) {
+    var b = el("button", label(p.day) + " · " + p.start.replace(":", "h") + "–" + p.end.replace(":", "h") + "  ✕", "chip"); b.type = "button";
+    b.onclick = function () { proposals.splice(i, 1); renderProp(); };
+    box.appendChild(b);
+  });
+  $("psave").hidden = !proposals.length;
+}
+function toJpeg(file) {
+  return new Promise(function (ok, ko) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = ko; img.src = u;
+  });
+}
+$("cam").onclick = function () { $("photo").click(); };
+$("photo").addEventListener("change", async function () {
+  var f = this.files && this.files[0]; if (!f) return; this.value = "";
+  var msg = $("pmsg"); msg.textContent = "Lecture du planning…"; $("shifts").textContent = ""; proposals = []; renderProp();
+  try {
+    var b64 = await toJpeg(f);
+    var r = await sb.functions.invoke(PLANNING_FN, { body: { image: b64, weekStart: $("wk").value } });
+    if (r.error || !r.data || r.data.error) {
+      var why = (r.data && r.data.error) || (r.error && r.error.message) || "réponse vide";
+      try { if (r.error && r.error.context) { var j = await r.error.context.json(); why = (r.error.context.status || "") + " " + (j.error || j.message || j.code || ""); } } catch (x) {}
+      throw new Error(why);
+    }
+    var d = r.data;
+    if (d.days[0] !== $("wk").value) $("wk").value = d.days[0];
+    $("shifts").textContent = "Lu sur la photo (semaine du " + label(d.days[0]) + ") : " + d.days.map(function (x) {
+      var s = d.shifts.filter(function (y) { return y.date === x; });
+      if (!s.length) return DN[new Date(x + "T12:00:00").getDay()] + " repos";
+      var txt = s.map(function (y) { return y.start + "–" + y.end; }).join(", ");
+      return DN[new Date(x + "T12:00:00").getDay()] + " " + txt + (s.length > 1 ? " (occupée de " + s[0].start + " à " + s[s.length - 1].end + ")" : "");
+    }).join(" · ") + (d.notes ? " — " + d.notes : "");
+    proposals = compute(d.days, d.shifts); renderProp();
+    msg.textContent = proposals.length ? "Vérifiez ce qui a été lu, retirez les plages qui ne conviennent pas, puis enregistrez." : (d.days[6] < today() ? "Ce planning concerne une semaine déjà passée : aucune plage à proposer." : "Aucune plage libre trouvée pour cette semaine.");
+  } catch (e) {
+    msg.textContent = "Impossible de lire la photo (" + ((e && e.message) || "erreur") + "). Réessayez avec une photo bien éclairée, ou ajoutez les plages à la main.";
+  }
+});
+$("psave").onclick = async function () {
+  var rows = proposals.map(function (p) { return { day: p.day, start_time: p.start, end_time: p.end }; });
+  // Les plages déjà enregistrées pour ces jours sont remplacées par celles du planning.
+  var days = rows.map(function (x) { return x.day; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  var dl = await sb.from("openings").delete().in("day", days);
+  var r = dl.error ? dl : await sb.from("openings").insert(rows);
+  $("pmsg").textContent = r.error ? "Erreur : " + r.error.message : rows.length + " plage(s) enregistrée(s).";
+  if (!r.error) { proposals = []; renderProp(); refresh(); }
+};
+</script>
+</body>
+</html>

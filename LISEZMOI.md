@@ -16,7 +16,7 @@ Coût : gratuit pour un petit salon (Supabase + Netlify). Les projets Supabase g
 2. Dans `index.html` ET `espace-2ny389nhapcgkal4t79r.html`, collez-les dans `SUPABASE_URL` et `SUPABASE_ANON_KEY` (en haut du script). Cette clé est faite pour être publique : la sécurité vient des règles de `setup.sql`.
 
 ## 4. Mettre en ligne
-Sur app.netlify.com/drop, glissez le dossier contenant `index.html` et `espace-2ny389nhapcgkal4t79r.html`. Netlify donne une adresse. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html` (protégé par mot de passe).
+Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse https://chezmiminails.pages.dev). Pour une mise à jour à la main : tableau de bord Cloudflare › Workers & Pages › chezmiminails › Créer un déploiement, puis glissez le dossier `site/`. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html`.
 
 ## 5. Tester
 1. Connectez-vous sur `/espace-2ny389nhapcgkal4t79r.html`, ajoutez 2 créneaux.

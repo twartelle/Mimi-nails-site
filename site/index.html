@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chez Mimi nails – Prothésiste ongulaire à Nomain</title>
+<meta name="description" content="Chez Mimi nails à Nomain : vernis semi-permanent, gel, rallongements, nail art. Demandez votre rendez-vous en ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3EBE0;--text:#5A3A2A;--brown:#6B432F;--pill:#EBCFCB;--rose:#B9807A;--line:#8C6A58;--field:#FAF5EE;--muted:#7D6253;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Figtree","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#271A15;--text:#F0E2D3;--brown:#E8CBB6;--pill:#5B3E3C;--rose:#D9A39C;--line:#9B7B69;--field:#33241E;--muted:#C9B3A2}
+}
+:root[data-theme="dark"]{--bg:#271A15;--text:#F0E2D3;--brown:#E8CBB6;--pill:#5B3E3C;--rose:#D9A39C;--line:#9B7B69;--field:#33241E;--muted:#C9B3A2}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.6 var(--sans)}
+main{max-width:40rem;margin:0 auto;padding:0 1.25rem 2rem;text-align:center}
+header{position:relative;text-align:center;padding:3rem 0 2rem}
+h1{font:800 clamp(3.4rem,17vw,5.5rem)/.9 var(--serif);color:var(--brown);letter-spacing:-.02em;margin:0}
+h1 svg{width:.38em;height:.38em;vertical-align:top;margin-left:.05em;color:var(--rose)}
+.bow{display:flex;align-items:center;justify-content:center;gap:.8rem;margin:1.1rem auto .5rem;max-width:18rem;color:var(--rose)}
+.bow::before,.bow::after{content:"";flex:1;height:1px;background:var(--line)}
+.bow svg{width:2.2rem;height:auto}
+.tag{letter-spacing:.5em;margin:0 -.5em 0 0;color:var(--text);font-size:1.05rem}
+.lead{margin:1.75rem auto 1.5rem;max-width:26rem}
+.btn{display:inline-block;background:var(--brown);color:var(--bg);font:600 1.0625rem var(--sans);padding:.9rem 1.7rem;border:0;border-radius:999px;text-decoration:none;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h2{font:800 1.8rem/1.1 var(--serif);color:var(--brown);margin:3rem 0 1.5rem}
+.box{position:relative;border:1px solid var(--line);border-radius:1.1rem;padding:1.7rem 1.1rem .7rem;margin:0 0 1.5rem;text-align:left}
+.box h3{position:absolute;top:-.95rem;left:.9rem;white-space:nowrap;margin:0;background:var(--pill);color:var(--brown);font:600 .95rem/1 var(--sans);letter-spacing:.06em;padding:.55rem 1rem;border-radius:999px}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{display:flex;align-items:baseline;gap:.5rem;padding:.4rem 0;font-family:var(--serif)}
+.box li i{flex:1;border-bottom:2px dotted var(--line);opacity:.55;min-width:1rem;transform:translateY(-.25em)}
+.box li b{font:600 1rem var(--sans);color:var(--brown);white-space:nowrap}
+.box small{display:block;font:italic 400 .9rem var(--serif);color:var(--muted)}
+.note{color:var(--muted);font-size:.95rem}
+form{display:grid;gap:1rem;margin-top:.5rem}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
+input,select,textarea{text-align:center;text-align-last:center;font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.75rem .9rem;width:100%}
+textarea{min-height:5rem;resize:vertical}
+.row{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+@media (max-width:30rem){.row{grid-template-columns:1fr}}
+#out{display:none;margin-top:1.25rem;padding:1rem;border:1px dashed var(--line);border-radius:.8rem;background:var(--field);white-space:pre-wrap}
+.picker{border:0;margin:0;padding:0;min-width:0}
+.picker legend{font-weight:600;font-size:.95rem;padding:0;margin:0 auto .4rem;text-align:center}
+.pk-step{margin:.2rem 0 .5rem;color:var(--muted);font-size:.9rem}
+.days>:first-child{margin-left:auto}.days>:last-child{margin-right:auto}
+.days{display:flex;gap:.6rem;overflow-x:auto;padding:.2rem .1rem .6rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.day{flex:0 0 auto;scroll-snap-align:start;width:4.6rem;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:1rem;padding:.6rem .2rem;text-align:center;cursor:pointer;font:400 .8rem/1.2 var(--sans)}
+.day b{display:block;font:800 1.6rem/1.1 var(--serif);color:var(--brown);margin:.15rem 0}
+.day[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.day[aria-pressed="true"] b{color:var(--bg)}
+.times{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.time{width:5.4rem;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.6rem 0;font:600 1rem var(--sans);cursor:pointer}
+.time[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.day:focus-visible,.time:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.pk-empty{margin:.3rem 0 0;color:var(--muted);font-size:.95rem}
+.pk-empty:empty{display:none}
+.picker.err .pk-empty{color:var(--rose);font-weight:600}
+.check{display:flex;align-items:center;justify-content:center;gap:.6rem;width:max-content;margin:0 auto;border:1px solid var(--line);border-radius:999px;padding:.6rem 1.2rem;font:600 1rem var(--sans);color:var(--brown);cursor:pointer;transition:background .15s}
+.check input{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:1.3rem;height:1.3rem;margin:0;border:1.5px solid var(--rose);border-radius:.4rem;background:var(--field) center/80% no-repeat;cursor:pointer}
+.check input:checked{background-color:var(--rose);border-color:var(--rose);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBF7F1' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.check:has(input:checked){background:var(--pill);border-color:var(--rose)}
+.check input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+#dur{margin:-.4rem 0 0}
+.chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.5rem .9rem;font:600 .9rem var(--sans);cursor:pointer}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
+.soc{display:inline-block;border:1px solid var(--line);background:transparent;color:var(--brown);border-radius:999px;padding:.55rem 1.1rem;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer}
+.theme{position:absolute;top:.8rem;right:0}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;padding:0}
+.ico svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.soc:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.info a{color:var(--brown)}
+.insta{overflow:hidden;margin:0 -1.25rem 1.3rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.insta-track{display:flex;gap:.8rem;width:max-content;padding:.2rem 0;animation:defile var(--dur,50s) linear infinite}
+.insta:hover .insta-track,.insta:focus-within .insta-track{animation-play-state:paused}
+.insta a{flex:0 0 auto;display:block;width:11rem;height:11rem;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.insta img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes defile{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.insta{overflow-x:auto}.insta-track{animation:none}}
+.info{display:grid;gap:.5rem;margin:1.5rem 0 0}
+footer a{color:inherit}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/mimi-icone-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/mimi-icone-180.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#F3EBE0">
+</head>
+<body>
+<main>
+<div id="home">
+<header>
+  <button type="button" class="soc theme" id="theme">Mode sombre</button>
+  <h1>Chez<br>Mimi<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20.5C6 16 3 12.7 3 9a4.6 4.6 0 0 1 9-1.3A4.6 4.6 0 0 1 21 9c0 3.7-3 7-9 11.5z"/></svg></h1>
+  <div class="bow" aria-hidden="true"><svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14C14 4 4 2 4 9s10 5 16 5zM20 14c6-10 16-12 16-5s-10 5-16 5zM20 14l-6 12M20 14l6 12"/></svg></div>
+  <p class="tag">NAILS</p>
+  <p class="lead">Prothésiste ongulaire à Nomain. Des ongles soignés, sur rendez-vous.</p>
+  <a class="btn" href="#reserver">Réserver un rendez-vous</a>
+  <div class="links">
+    <a class="soc ico" href="https://g.page/r/CbaGeW4ZalWOEAE/review" target="_blank" rel="noopener" aria-label="Avis Google"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">G</text></svg></a>
+    <a class="soc ico" href="https://www.instagram.com/chez.mimi.nails?gwpx=Y2Z6OHE5anlzOGh1" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><path d="M17.5 6.5h.01"/></svg></a>
+    <a class="soc ico" href="#facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+  </div>
+</header>
+
+<section id="prestations">
+  <h2>Prestations</h2>
+  <div class="box"><h3>Vernis semi-permanent</h3><ul>
+    <li>Vernis semi-permanent<i></i><b>28€</b></li>
+    <li>Dépose + repose vernis semi-permanent<i></i><b>30€</b></li>
+    <li><span>Vernis semi-permanent renforcé<small>ongle court à mi-long</small></span><i></i><b>33€</b></li>
+    <li>Dépose + repose vernis renforcé<i></i><b>35€</b></li>
+  </ul></div>
+  <div class="box"><h3>Gel *</h3><ul>
+    <li><span>Gel / Remplissage gel sur ongles naturels ou rallongement<small>* max 5 semaines</small></span><i></i><b>40€</b></li>
+  </ul></div>
+  <div class="box"><h3>Rallongements</h3><ul>
+    <li>Rallongement demi-capsule, Popit<i></i><b>45€</b></li>
+  </ul></div>
+  <div class="box"><h3>Dépose</h3><ul>
+    <li>Dépose complète + soin des ongles<i></i><b>15€</b></li>
+  </ul></div>
+  <div class="box"><h3>Ongle cassé</h3><ul>
+    <li>Patch Acrygel<i></i><b>1€</b></li>
+  </ul></div>
+  <div class="box"><h3>Nails art</h3><ul>
+    <li>French, chrome<i></i><b>5€</b></li>
+    <li>Nails art sur devis<i></i><b>–</b></li>
+  </ul></div>
+</section>
+
+<section id="creations">
+  <h2>Mes créations</h2>
+  <div class="insta" id="insta" hidden><div class="insta-track" id="instaTrack"></div></div>
+  <a class="soc" href="https://www.instagram.com/chez.mimi.nails" target="_blank" rel="noopener">Voir toutes mes créations sur Instagram</a>
+</section>
+
+<section id="reserver">
+  <h2>Réserver un rendez-vous</h2>
+  <p class="note">Choisissez votre prestation, puis un jour et une heure : seules les heures où votre prestation tient entièrement sont proposées. Le moment est bloqué pour vous, et vous recevez un e-mail de confirmation dès que Mimi l’a validée.</p>
+  <form id="f">
+    <label>Prestation *
+      <select id="svc" required>
+        <option value="">Choisir…</option>
+        <option>Vernis semi-permanent (28€)</option>
+        <option>Dépose + repose vernis semi-permanent (30€)</option>
+        <option>Vernis semi-permanent renforcé (33€)</option>
+        <option>Dépose + repose vernis renforcé (35€)</option>
+        <option>Gel / Remplissage gel (40€)</option>
+        <option>Rallongement demi-capsule, Popit (45€)</option>
+        <option>Dépose complète + soin des ongles (15€)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="nail"> Nail art (prix sur devis)</label>
+    <p class="note" id="dur" hidden></p>
+    <fieldset class="picker" id="picker">
+      <legend>Votre rendez-vous *</legend>
+      <p class="pk-step">Choisissez un jour</p>
+      <div class="days" id="days" role="group" aria-label="Jours disponibles"></div>
+      <p class="pk-step" id="tstep" hidden>Puis une heure</p>
+      <div class="times" id="times" role="group" aria-label="Heures disponibles"></div>
+      <p class="pk-empty" id="pkmsg" role="status"></p>
+      <input type="hidden" id="slotsel">
+    </fieldset>
+    <div class="row">
+      <label>Votre prénom *<input id="nm" autocomplete="given-name" required minlength="2" maxlength="80"></label>
+      <label>Votre numéro de téléphone *<input id="ct" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{10,20}" title="Numéro de téléphone, ex. 06 12 34 56 78"></label>
+    </div>
+    <label>Votre e-mail (pour la confirmation) *<input type="email" id="em" autocomplete="email" required maxlength="120"></label>
+    <label>Précisions (facultatif)<textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
+    <button class="btn" type="submit" id="send">Envoyer ma demande</button>
+  </form>
+  <div id="out" role="status"></div>
+  <div class="info">
+    <div><b>Adresse :</b> rue Henri Fourmanoir, 59310 Nomain</div>
+    <div><b>Horaires :</b> sur rendez-vous, aux disponibilités proposées ci-dessus</div>
+    <div><b>Téléphone :</b> <a href="tel:+33652789016">06 52 78 90 16</a></div>
+    <div><b>E-mail :</b> <a href="mailto:chezmiminails@gmail.com">chezmiminails@gmail.com</a></div>
+  </div>
+</section>
+<footer>© Chez Mimi nails · <a href="mentions-legales.html">Mentions légales</a></footer>
+</div>
+<section id="facebook" hidden style="border-top:0">
+  <header><h1 style="font-size:2.6rem">Bientôt disponible</h1>
+  <p class="lead">La page Facebook de Chez Mimi nails arrive prochainement.</p>
+  <a class="btn" href="#">Retour au site</a></header>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+// À renseigner (voir LISEZMOI.md) : Project URL et clé « anon public » de Supabase.
+var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
+
+var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+var sel = document.getElementById("slotsel"), send = document.getElementById("send"), out = document.getElementById("out"), form = document.getElementById("f");
+var daysBox = document.getElementById("days"), timesBox = document.getElementById("times"), pkmsg = document.getElementById("pkmsg"), picker = document.getElementById("picker"), tstep = document.getElementById("tstep");
+var byDay = {}, curDay = "", chosenText = "", chosen = null, loadSeq = 0;
+var svc = document.getElementById("svc"), nail = document.getElementById("nail"), durBox = document.getElementById("dur");
+// Durée de chaque prestation (minutes) : la même règle est appliquée par le serveur.
+var DUR = [["Vernis semi-permanent renforcé", 75], ["Vernis semi-permanent", 45], ["Dépose + repose vernis semi-permanent", 60],
+  ["Dépose + repose vernis renforcé", 90], ["Gel", 120], ["Rallongement", 135], ["Dépose complète", 30]];
+function minutesFor(s) { for (var i = 0; i < DUR.length; i++) if (s.indexOf(DUR[i][0]) === 0) return DUR[i][1]; return 0; }
+function fmtDur(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + "h" + (r ? String(r).padStart(2, "0") : "") : r + " min"; }
+function hm(t) { return t.slice(0, 5).replace(":", "h"); }
+function endOf(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
+function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+function say(t) { out.textContent = t; out.style.display = "block"; }
+function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; chosen = null; pkmsg.textContent = msg; }
+function press(box, btn) { box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
+function curMinutes() { var m = minutesFor(svc.value); return m ? m + (nail.checked ? 15 : 0) : 0; }
+
+function showTimes(d) {
+  curDay = d; sel.value = ""; chosen = null; timesBox.textContent = ""; tstep.hidden = false;
+  var m = curMinutes();
+  byDay[d].forEach(function (x) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "time";
+    b.textContent = hm(x.hour); b.setAttribute("aria-pressed", "false");
+    b.onclick = function () {
+      press(timesBox, b); chosen = x; sel.value = x.day + " " + x.hour;
+      chosenText = label(d) + " de " + hm(x.hour) + " à " + endOf(x.hour, m);
+      picker.classList.remove("err"); pkmsg.textContent = "Rendez-vous choisi : " + chosenText;
+    };
+    timesBox.appendChild(b);
+  });
+  pkmsg.textContent = "";
+}
+
+async function loadSlots() {
+  if (!sb) return lock("Réservation bientôt disponible.");
+  var m = curMinutes();
+  durBox.hidden = !m; durBox.textContent = m ? "Durée du rendez-vous : " + fmtDur(m) : "";
+  if (!m) return lock("Choisissez d’abord votre prestation : les heures proposées dépendent de sa durée.");
+  var seq = ++loadSeq;
+  lock("Recherche des disponibilités…");
+  var r = await sb.rpc("free_starts", { p_service: svc.value, p_nail_art: nail.checked });
+  if (seq !== loadSeq) return;
+  if (r.error) return lock("Impossible de charger les disponibilités. Réessayez dans un instant.");
+  var rows = r.data || [];
+  if (!rows.length) return lock("Aucune disponibilité pour cette prestation pour le moment. De nouvelles disponibilités sont ajoutées chaque semaine.");
+  byDay = {}; rows.forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
+  daysBox.textContent = ""; pkmsg.textContent = "";
+  Object.keys(byDay).forEach(function (d) {
+    var dt = new Date(d + "T12:00:00"), b = document.createElement("button");
+    b.type = "button"; b.className = "day"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", label(d));
+    var w = document.createElement("span"); w.textContent = dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    var n = document.createElement("b"); n.textContent = dt.getDate();
+    var mo = document.createElement("span"); mo.textContent = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+    b.append(w, n, mo);
+    b.onclick = function () { press(daysBox, b); showTimes(d); };
+    daysBox.appendChild(b);
+  });
+  var first = daysBox.querySelector("button"); if (first) first.click();
+}
+svc.addEventListener("change", loadSlots);
+nail.addEventListener("change", loadSlots);
+loadSlots();
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  ["nm", "ct", "em"].forEach(function (id) { var x = document.getElementById(id); x.value = x.value.trim(); });
+  if (!svc.value) { svc.reportValidity(); return; }
+  if (!chosen) {
+    picker.classList.add("err"); pkmsg.textContent = "Choisissez un jour puis une heure.";
+    picker.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+  }
+  if (!form.reportValidity()) return;
+  if (!sb) return;
+  send.disabled = true;
+  var r = await sb.rpc("book_slot", {
+    p_day: chosen.day,
+    p_hour: chosen.hour,
+    p_service: svc.value,
+    p_nail_art: nail.checked,
+    p_name: document.getElementById("nm").value,
+    p_contact: document.getElementById("ct").value,
+    p_email: document.getElementById("em").value,
+    p_message: document.getElementById("msg").value
+  });
+  send.disabled = false;
+  if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
+  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès que Mimi l’aura validée."); form.reset(); }
+  else { say("Cette heure vient d’être prise. Choisissez-en une autre."); }
+  await loadSlots();
+});
+
+// Mes créations : publications Instagram qui défilent (flux JSON Behold, à renseigner).
+var INSTA_FEED = "";
+(async function () {
+  if (!INSTA_FEED) return;
+  try {
+    var d = await (await fetch(INSTA_FEED)).json();
+    var posts = (Array.isArray(d) ? d : (d.posts || [])).slice(0, 12), items = [];
+    posts.forEach(function (p) {
+      var img = p.mediaType === "VIDEO" ? p.thumbnailUrl : ((p.sizes && p.sizes.medium && p.sizes.medium.mediaUrl) || p.mediaUrl);
+      if (!img || !/^https:\/\//.test(img)) return;
+      var link = /^https:\/\//.test(p.permalink || "") ? p.permalink : "https://www.instagram.com/chez.mimi.nails";
+      items.push([img, link, String(p.prunedCaption || p.caption || "Création Chez Mimi nails").slice(0, 120)]);
+    });
+    if (!items.length) return;
+    var box = document.getElementById("insta"), track = document.getElementById("instaTrack");
+    [0, 1].forEach(function (copy) {
+      items.forEach(function (it) {
+        var a = document.createElement("a"); a.href = it[1]; a.target = "_blank"; a.rel = "noopener";
+        if (copy) { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
+        var im = document.createElement("img"); im.src = it[0]; im.alt = copy ? "" : it[2]; im.loading = "lazy";
+        a.appendChild(im); track.appendChild(a);
+      });
+    });
+    track.style.setProperty("--dur", (items.length * 5) + "s");
+    box.hidden = false;
+  } catch (e) {}
+})();
+
+// Bouton mode sombre / mode clair
+var root = document.documentElement, tb = document.getElementById("theme");
+function isDark() { var t = root.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function sync() { tb.textContent = isDark() ? "Mode clair" : "Mode sombre"; }
+tb.addEventListener("click", function () {
+  var n = isDark() ? "light" : "dark"; root.dataset.theme = n;
+  try { localStorage.setItem("theme", n); } catch (e) {}
+  sync();
+});
+sync();
+
+// Page « Bientôt disponible » (Facebook)
+function route() {
+  var on = location.hash === "#facebook";
+  document.getElementById("home").hidden = on;
+  document.getElementById("facebook").hidden = !on;
+  if (on) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

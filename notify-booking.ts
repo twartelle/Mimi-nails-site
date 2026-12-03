@@ -13,8 +13,8 @@ const GCAL_URL = Deno.env.get("GCAL_SCRIPT_URL") ?? "";
 const GCAL_SECRET = Deno.env.get("GCAL_SECRET") ?? "";
 const MINUTES = Number(Deno.env.get("SLOT_MINUTES") ?? "90") || 90;
 
-const SITE = "https://chezmiminails.netlify.app";
-const LOGO = Deno.env.get("LOGO_URL") ?? "https://chezmiminails.netlify.app/logo-rond.png";
+const SITE = "https://chezmiminails.pages.dev";
+const LOGO = Deno.env.get("LOGO_URL") ?? "https://chezmiminails.pages.dev/logo-rond.png";
 const REVIEWS = "https://g.page/r/CbaGeW4ZalWOEAE/review";
 const INSTAGRAM = "https://www.instagram.com/chez.mimi.nails";
 const ADDRESS = "rue Henri Fourmanoir, 59310 Nomain";
@@ -127,7 +127,7 @@ ${button(REVIEWS, "★ Laisser un avis Google", false)}${button(INSTAGRAM, "Inst
 </td></tr>
 <tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
 Pour modifier ou annuler, répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
-Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.netlify.app</a>
+Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.pages.dev</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
