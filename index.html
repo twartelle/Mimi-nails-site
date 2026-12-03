@@ -72,6 +72,47 @@ textarea{min-height:5rem;resize:vertical}
 .check input:checked{background-color:var(--rose);border-color:var(--rose);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBF7F1' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 .check:has(input:checked){background:var(--pill);border-color:var(--rose)}
 .check input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wiz{text-align:left;gap:0}
+.wiz label{text-align:left}
+.wiz input,.wiz select,.wiz textarea{text-align:left;text-align-last:auto}
+.wiz small{font-weight:400;color:var(--muted);font-size:.85rem}
+.wiz small.blk{display:block}
+.steps{list-style:none;margin:0 0 1.4rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.steps li{display:flex;flex-direction:column;gap:.4rem;font-size:.8rem;font-weight:600;color:var(--muted)}
+.steps li span{height:5px;border-radius:9px;background:var(--line);opacity:.35}
+.steps li.on{color:var(--brown)}.steps li.on span{background:var(--brown);opacity:1}
+.steps li[aria-current="step"]{font-weight:700}
+.step{display:grid;gap:1rem}
+.step[hidden]{display:none}
+.wiz .picker legend.st-t{font:600 1.3rem/1.2 var(--serif);margin:0 0 .6rem}
+.st-t{font:600 1.3rem/1.2 var(--serif);color:var(--brown);margin:.2rem 0 0;padding:0}
+.svcs{display:grid;gap:.5rem}
+.svc{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:1rem;padding:.85rem .9rem;color:var(--text);font:inherit;cursor:pointer;min-height:3.4rem}
+.svc i{flex:0 0 1.25rem;height:1.25rem;border-radius:50%;border:2px solid var(--line)}
+.svc span{flex:1;min-width:0}.svc span b{display:block;font-weight:600;line-height:1.3}.svc span small{font-size:.85rem}
+.svc>b{color:var(--brown);white-space:nowrap}
+.svc[aria-checked="true"]{background:var(--pill);border:2px solid var(--brown);padding:calc(.85rem - 1px) calc(.9rem - 1px)}
+.svc[aria-checked="true"] i{border:6px solid var(--brown);background:var(--field)}
+.svc:focus-visible,.edit:focus-visible,.btn2:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wiz .check{margin:0;width:100%;justify-content:flex-start;border-style:dashed;border-radius:1rem;padding:.8rem .9rem;min-height:3.2rem}
+.st-err{margin:0;color:var(--rose);font-weight:600}.st-err:empty{display:none}
+.nav{display:flex;gap:.6rem;margin-top:.4rem}
+.btn.wide{flex:1;text-align:center;min-height:3.25rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn2{background:transparent;color:var(--brown);border:1px solid var(--line);border-radius:999px;padding:0 1.3rem;min-height:3.25rem;font:600 1rem var(--sans);cursor:pointer}
+.recap{display:flex;align-items:center;gap:.75rem;background:var(--field);border:1px solid var(--line);border-radius:1rem;padding:.7rem .8rem}
+.recap div{flex:1;min-width:0}.recap b{display:block;line-height:1.3}.recap small{display:block;font-size:.85rem}
+.recap .ok{flex:0 0 2.3rem;height:2.3rem;border-radius:50%;background:var(--pill);color:var(--brown);display:flex;align-items:center;justify-content:center}
+.edit{background:none;border:0;color:var(--brown);font:700 .9rem var(--sans);text-decoration:underline;min-height:2.75rem;padding:0 .3rem;cursor:pointer}
+.wiz .picker legend{text-align:left;margin:0 0 .6rem}
+.wiz .days>:first-child{margin-left:0}.wiz .days>:last-child{margin-right:0}
+.tgrp{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.6rem 0 .4rem;width:100%}
+.wiz .times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.wiz .times .tgrp{grid-column:1/-1}
+.wiz .time{width:auto;min-height:2.75rem}
+.when{margin:0;background:var(--pill);border-radius:1rem;padding:.8rem .9rem;line-height:1.45}
+.picker.err .pk-empty{color:var(--rose);font-weight:600}
+#out{text-align:left}
 #dur{margin:-.4rem 0 0}
 .chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.5rem .9rem;font:600 .9rem var(--sans);cursor:pointer}
 .links{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
@@ -153,38 +194,46 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 
 <section id="reserver">
   <h2>Réserver un rendez-vous</h2>
-  <p class="note">Choisissez votre prestation, puis un jour et une heure : seules les heures où votre prestation tient entièrement sont proposées. Le moment est bloqué pour vous, et vous recevez un e-mail de confirmation dès qu’elle est validée.</p>
-  <form id="f">
-    <label>Prestation *
-      <select id="svc" required>
-        <option value="">Choisir…</option>
-        <option>Vernis semi-permanent (28€)</option>
-        <option>Dépose + repose vernis semi-permanent (30€)</option>
-        <option>Vernis semi-permanent renforcé (33€)</option>
-        <option>Dépose + repose vernis renforcé (35€)</option>
-        <option>Gel / Remplissage gel (40€)</option>
-        <option>Rallongement demi-capsule, Popit (45€)</option>
-        <option>Dépose complète + soin des ongles (15€)</option>
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" id="nail"> Nail art (prix sur devis)</label>
-    <p class="note" id="dur" hidden></p>
-    <fieldset class="picker" id="picker">
-      <legend>Votre rendez-vous *</legend>
-      <p class="pk-step">Choisissez un jour</p>
-      <div class="days" id="days" role="group" aria-label="Jours disponibles"></div>
-      <p class="pk-step" id="tstep" hidden>Puis une heure</p>
-      <div class="times" id="times" role="group" aria-label="Heures disponibles"></div>
-      <p class="pk-empty" id="pkmsg" role="status"></p>
-      <input type="hidden" id="slotsel">
-    </fieldset>
-    <div class="row">
+  <form id="f" class="wiz" novalidate>
+    <ol class="steps" aria-label="Étapes de la réservation">
+      <li data-s="1"><span></span>1. Prestation</li>
+      <li data-s="2"><span></span>2. Date et heure</li>
+      <li data-s="3"><span></span>3. Vos coordonnées</li>
+    </ol>
+    <input type="hidden" id="svc">
+    <input type="hidden" id="slotsel">
+
+    <div class="step" id="st1">
+      <h3 class="st-t">Quelle prestation ?</h3>
+      <div class="svcs" id="svcs" role="radiogroup" aria-label="Prestation"></div>
+      <label class="check"><input type="checkbox" id="nail"><span>Ajouter un nail art<small class="blk">+15 min, prix sur devis</small></span></label>
+      <p class="st-err" id="err1" role="alert"></p>
+      <div class="nav"><button class="btn wide" type="button" id="go2">Continuer</button></div>
+    </div>
+
+    <div class="step" id="st2" hidden>
+      <div class="recap"><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b id="rc1"></b><small id="rc1b"></small></div><button type="button" class="edit" data-go="1">Modifier</button></div>
+      <fieldset class="picker" id="picker">
+        <legend class="st-t">Choisissez un jour</legend>
+        <div class="days" id="days" role="group" aria-label="Jours disponibles"></div>
+        <h3 class="st-t" id="tstep" hidden>Puis une heure</h3>
+        <div class="times" id="times" role="group" aria-label="Heures disponibles"></div>
+        <p class="pk-empty" id="pkmsg" role="status"></p>
+      </fieldset>
+      <p class="when" id="when" hidden></p>
+      <div class="nav"><button class="btn2" type="button" data-go="1">Retour</button><button class="btn wide" type="button" id="go3">Continuer</button></div>
+    </div>
+
+    <div class="step" id="st3" hidden>
+      <div class="recap"><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b id="rc2"></b><small id="rc2b"></small></div><button type="button" class="edit" data-go="2">Modifier</button></div>
+      <h3 class="st-t">Vos coordonnées</h3>
       <label>Votre prénom *<input id="nm" autocomplete="given-name" required minlength="2" maxlength="80"></label>
       <label>Votre numéro de téléphone *<input id="ct" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{10,20}" title="Numéro de téléphone, ex. 06 12 34 56 78"></label>
+      <label>Votre e-mail * <small>pour recevoir la confirmation</small><input type="email" id="em" autocomplete="email" required maxlength="120"></label>
+      <label>Précisions <small>facultatif</small><textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
+      <p class="note">Le moment est bloqué pour vous dès l’envoi. Vous recevez un e-mail de confirmation dès que la demande est validée.</p>
+      <div class="nav"><button class="btn2" type="button" data-go="2">Retour</button><button class="btn wide" type="submit" id="send">Envoyer ma demande</button></div>
     </div>
-    <label>Votre e-mail (pour la confirmation) *<input type="email" id="em" autocomplete="email" required maxlength="120"></label>
-    <label>Précisions (facultatif)<textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
-    <button class="btn" type="submit" id="send">Envoyer ma demande</button>
   </form>
   <div id="out" role="status"></div>
   <div class="info">
@@ -211,41 +260,97 @@ var SUPABASE_ANON_KEY = "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV";
 var sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var sel = document.getElementById("slotsel"), send = document.getElementById("send"), out = document.getElementById("out"), form = document.getElementById("f");
 var daysBox = document.getElementById("days"), timesBox = document.getElementById("times"), pkmsg = document.getElementById("pkmsg"), picker = document.getElementById("picker"), tstep = document.getElementById("tstep");
-var byDay = {}, curDay = "", chosenText = "", chosen = null, loadSeq = 0;
-var svc = document.getElementById("svc"), nail = document.getElementById("nail"), durBox = document.getElementById("dur");
-// Durée de chaque prestation (minutes) : la même règle est appliquée par le serveur.
-var DUR = [["Vernis semi-permanent renforcé", 75], ["Vernis semi-permanent", 45], ["Dépose + repose vernis semi-permanent", 60],
-  ["Dépose + repose vernis renforcé", 90], ["Gel", 120], ["Rallongement", 135], ["Dépose complète", 30]];
-function minutesFor(s) { for (var i = 0; i < DUR.length; i++) if (s.indexOf(DUR[i][0]) === 0) return DUR[i][1]; return 0; }
-function fmtDur(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + "h" + (r ? String(r).padStart(2, "0") : "") : r + " min"; }
+var byDay = {}, curDay = "", chosenText = "", chosen = null, loadSeq = 0, step = 1;
+var svc = document.getElementById("svc"), nail = document.getElementById("nail"), $id = function (i) { return document.getElementById(i); };
+// Prestations : le libellé envoyé doit rester identique (le serveur en déduit la durée).
+var SERVICES = [
+  ["Vernis semi-permanent (28€)", "Vernis semi-permanent", 45, 28],
+  ["Dépose + repose vernis semi-permanent (30€)", "Dépose + repose semi-permanent", 60, 30],
+  ["Vernis semi-permanent renforcé (33€)", "Semi-permanent renforcé", 75, 33],
+  ["Dépose + repose vernis renforcé (35€)", "Dépose + repose renforcé", 90, 35],
+  ["Gel / Remplissage gel (40€)", "Gel / Remplissage gel", 120, 40],
+  ["Rallongement demi-capsule, Popit (45€)", "Rallongement demi-capsule, Popit", 135, 45],
+  ["Dépose complète + soin des ongles (15€)", "Dépose complète + soin des ongles", 30, 15]
+];
+function svcInfo() { for (var i = 0; i < SERVICES.length; i++) if (SERVICES[i][0] === svc.value) return SERVICES[i]; return null; }
+function fmtDur(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : r + " min"; }
 function hm(t) { return t.slice(0, 5).replace(":", "h"); }
 function endOf(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
 function label(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function say(t) { out.textContent = t; out.style.display = "block"; }
-function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; chosen = null; pkmsg.textContent = msg; }
+function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; chosen = null; pkmsg.textContent = msg; refresh2(); }
 function press(box, btn) { box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
-function curMinutes() { var m = minutesFor(svc.value); return m ? m + (nail.checked ? 15 : 0) : 0; }
+function curMinutes() { var s = svcInfo(); return s ? s[2] + (nail.checked ? 15 : 0) : 0; }
+function svcLine() { var s = svcInfo(); return s ? fmtDur(curMinutes()) + " · " + s[3] + " €" + (nail.checked ? " · + nail art (sur devis)" : "") : ""; }
+
+// Étape 1 : cartes de prestations
+var svcsBox = $id("svcs");
+SERVICES.forEach(function (s) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "svc"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+  var i = document.createElement("i"); i.setAttribute("aria-hidden", "true");
+  var sp = document.createElement("span"), n = document.createElement("b"), d = document.createElement("small");
+  n.textContent = s[1]; d.textContent = fmtDur(s[2]); sp.append(n, d);
+  var pr = document.createElement("b"); pr.textContent = s[3] + " €";
+  b.append(i, sp, pr);
+  b.onclick = function () {
+    svc.value = s[0]; $id("err1").textContent = "";
+    svcsBox.querySelectorAll(".svc").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
+    loadSlots();
+  };
+  svcsBox.appendChild(b);
+});
+
+function go(n) {
+  step = n;
+  [1, 2, 3].forEach(function (k) { $id("st" + k).hidden = k !== n; });
+  document.querySelectorAll(".steps li").forEach(function (li) {
+    var k = +li.dataset.s; li.classList.toggle("on", k <= n);
+    if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  });
+  $id("rc1").textContent = svcInfo() ? svcInfo()[1] : ""; $id("rc1b").textContent = svcLine();
+  $id("rc2").textContent = chosen ? cap(chosenText) : ""; $id("rc2b").textContent = svcInfo() ? svcInfo()[1] + " · " + svcLine() : "";
+  var top = document.getElementById("reserver"); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
+  var h = $id("st" + n).querySelector(".st-t"); if (h && n !== 1) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+document.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
+$id("go2").onclick = function () {
+  if (!svc.value) { $id("err1").textContent = "Choisissez d’abord une prestation."; return; }
+  out.style.display = "none"; go(2);
+};
+$id("go3").onclick = function () {
+  if (!chosen) { picker.classList.add("err"); if (!pkmsg.textContent) pkmsg.textContent = "Choisissez un jour puis une heure."; return; }
+  go(3); setTimeout(function () { $id("nm").focus(); }, 300);
+};
+function refresh2() {
+  var w = $id("when");
+  w.hidden = !chosen;
+  if (chosen) { w.textContent = ""; var b = document.createElement("b"); b.textContent = cap(chosenText); w.append(b, document.createElement("br"), "Ce moment sera bloqué pour vous dès l’envoi de la demande."); }
+  $id("go3").disabled = !chosen;
+}
 
 function showTimes(d) {
   curDay = d; sel.value = ""; chosen = null; timesBox.textContent = ""; tstep.hidden = false;
-  var m = curMinutes();
+  var m = curMinutes(), lastGrp = "";
   byDay[d].forEach(function (x) {
+    var grp = +x.hour.slice(0, 2) < 12 ? "Matin" : "Après-midi";
+    if (grp !== lastGrp) { var g = document.createElement("div"); g.className = "tgrp"; g.textContent = grp; timesBox.appendChild(g); lastGrp = grp; }
     var b = document.createElement("button"); b.type = "button"; b.className = "time";
     b.textContent = hm(x.hour); b.setAttribute("aria-pressed", "false");
     b.onclick = function () {
       press(timesBox, b); chosen = x; sel.value = x.day + " " + x.hour;
-      chosenText = label(d) + " de " + hm(x.hour) + " à " + endOf(x.hour, m);
-      picker.classList.remove("err"); pkmsg.textContent = "Rendez-vous choisi : " + chosenText;
+      chosenText = label(d) + ", " + hm(x.hour) + " – " + endOf(x.hour, m);
+      picker.classList.remove("err"); pkmsg.textContent = ""; refresh2();
     };
     timesBox.appendChild(b);
   });
-  pkmsg.textContent = "";
+  pkmsg.textContent = ""; refresh2();
 }
 
 async function loadSlots() {
+  $id("rc1").textContent = svcInfo() ? svcInfo()[1] : ""; $id("rc1b").textContent = svcLine();
   if (!sb) return lock("Réservation bientôt disponible.");
   var m = curMinutes();
-  durBox.hidden = !m; durBox.textContent = m ? "Durée du rendez-vous : " + fmtDur(m) : "";
   if (!m) return lock("Choisissez d’abord votre prestation : les heures proposées dépendent de sa durée.");
   var seq = ++loadSeq;
   lock("Recherche des disponibilités…");
@@ -268,19 +373,16 @@ async function loadSlots() {
   });
   var first = daysBox.querySelector("button"); if (first) first.click();
 }
-svc.addEventListener("change", loadSlots);
 nail.addEventListener("change", loadSlots);
-loadSlots();
+go(1); loadSlots();
 
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
-  ["nm", "ct", "em"].forEach(function (id) { var x = document.getElementById(id); x.value = x.value.trim(); });
-  if (!svc.value) { svc.reportValidity(); return; }
-  if (!chosen) {
-    picker.classList.add("err"); pkmsg.textContent = "Choisissez un jour puis une heure.";
-    picker.scrollIntoView({ behavior: "smooth", block: "center" }); return;
-  }
-  if (!form.reportValidity()) return;
+  ["nm", "ct", "em"].forEach(function (id) { var x = $id(id); x.value = x.value.trim(); });
+  if (!svc.value) { go(1); $id("err1").textContent = "Choisissez d’abord une prestation."; return; }
+  if (!chosen) { go(2); return; }
+  var bad = ["nm", "ct", "em"].map($id).filter(function (x) { return !x.checkValidity(); })[0];
+  if (bad) { bad.reportValidity(); return; }
   if (!sb) return;
   send.disabled = true;
   var r = await sb.rpc("book_slot", {
@@ -288,16 +390,20 @@ form.addEventListener("submit", async function (e) {
     p_hour: chosen.hour,
     p_service: svc.value,
     p_nail_art: nail.checked,
-    p_name: document.getElementById("nm").value,
-    p_contact: document.getElementById("ct").value,
-    p_email: document.getElementById("em").value,
-    p_message: document.getElementById("msg").value
+    p_name: $id("nm").value,
+    p_contact: $id("ct").value,
+    p_email: $id("em").value,
+    p_message: $id("msg").value
   });
   send.disabled = false;
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
-  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès qu’elle aura été validée."); form.reset(); }
-  else { say("Cette heure vient d’être prise. Choisissez-en une autre."); }
-  await loadSlots();
+  if (r.data === true) {
+    say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès qu’elle aura été validée.");
+    form.reset(); svc.value = ""; svcsBox.querySelectorAll(".svc").forEach(function (x) { x.setAttribute("aria-checked", "false"); });
+    chosen = null; go(1); loadSlots(); out.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    say("Cette heure vient d’être prise. Choisissez-en une autre."); await loadSlots(); go(2);
+  }
 });
 
 // Mes créations : publications Instagram qui défilent (flux JSON Behold, à renseigner).
