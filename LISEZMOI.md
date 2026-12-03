@@ -1,7 +1,7 @@
 # Site Chez Mimi nails : mise en ligne
 
 Fichiers : `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (espace de Mimi), `mentions-legales.html`, `setup.sql` (base de données), `notify-booking.ts` (e-mails), `read-planning.ts` (photo du planning), `calendar-feed.ts` (agenda iPhone).
-Coût : gratuit pour un petit salon (Supabase + Netlify). Les projets Supabase gratuits peuvent être mis en pause après une longue inactivité.
+Coût : gratuit pour un petit salon (Supabase + Cloudflare Pages). Les projets Supabase gratuits peuvent être mis en pause après une longue inactivité.
 
 ## 1. Créer la base de données
 1. Créez un compte sur supabase.com, puis « New project » (notez le mot de passe de la base).
