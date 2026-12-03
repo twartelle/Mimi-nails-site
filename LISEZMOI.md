@@ -16,7 +16,7 @@ Coût : gratuit pour un petit salon (Supabase + Cloudflare Pages). Les projets S
 2. Dans `index.html` ET `espace-2ny389nhapcgkal4t79r.html`, collez-les dans `SUPABASE_URL` et `SUPABASE_ANON_KEY` (en haut du script). Cette clé est faite pour être publique : la sécurité vient des règles de `setup.sql`.
 
 ## 4. Mettre en ligne
-Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse https://chezmiminails.pages.dev). Pour une mise à jour à la main : tableau de bord Cloudflare › Workers & Pages › chezmiminails › Créer un déploiement, puis glissez le dossier `site/`. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html`.
+Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse https://chezmiminails.com, et aussi https://chezmiminails.pages.dev). Pour une mise à jour à la main : tableau de bord Cloudflare › Workers & Pages › chezmiminails › Créer un déploiement, puis glissez le dossier `site/`. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html`.
 
 ## 5. Tester
 1. Connectez-vous sur `/espace-2ny389nhapcgkal4t79r.html`, ajoutez 2 créneaux.
