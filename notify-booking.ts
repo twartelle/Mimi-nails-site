@@ -17,7 +17,7 @@ const SITE = "https://chezmiminails.com";
 const LOGO = Deno.env.get("LOGO_URL") ?? "https://chezmiminails.com/logo-rond.png";
 const REVIEWS = "https://g.page/r/CbaGeW4ZalWOEAE/review";
 const INSTAGRAM = "https://www.instagram.com/chez.mimi.nails";
-const ADDRESS = "rue Henri Fourmanoir, 59310 Nomain";
+const ADDRESS = "26 rue Henri Fourmanoir, 59310 Nomain";
 const MAPS = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ADDRESS);
 const PHONE = "06 52 78 90 16";
 

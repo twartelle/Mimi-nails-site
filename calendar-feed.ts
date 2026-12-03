@@ -39,7 +39,7 @@ function buildIcs(rows: any[], minutes: number) {
       `DTEND:${stamp(r.day, r.hour, minutes)}`,
       `SUMMARY:${esc(`${r.service ?? "Rendez-vous"} – ${r.client_name ?? ""}`)}`,
       `DESCRIPTION:${esc(desc)}`,
-      "LOCATION:rue Henri Fourmanoir\\, 59310 Nomain",
+      "LOCATION:26 rue Henri Fourmanoir\\, 59310 Nomain",
       "END:VEVENT",
     );
   }
