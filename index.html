@@ -94,6 +94,7 @@ textarea{min-height:5rem;resize:vertical}
 .svc[aria-checked="true"]{background:var(--pill);border:2px solid var(--brown);padding:calc(.85rem - 1px) calc(.9rem - 1px)}
 .svc[aria-checked="true"] i{border:6px solid var(--brown);background:var(--field)}
 .svc:focus-visible,.edit:focus-visible,.btn2:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.opts{border:0;margin:0;padding:0;display:grid;gap:.5rem;min-width:0}.opts legend{padding:0;margin:0 0 .5rem}
 .wiz .check{margin:0;width:100%;justify-content:flex-start;border-style:dashed;border-radius:1rem;padding:.8rem .9rem;min-height:3.2rem}
 .st-err{margin:0;color:var(--rose);font-weight:600}.st-err:empty{display:none}
 .nav{display:flex;gap:.6rem;margin-top:.4rem}
@@ -206,7 +207,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
     <div class="step" id="st1">
       <h3 class="st-t">Quelle prestation ?</h3>
       <div class="svcs" id="svcs" role="radiogroup" aria-label="Prestation"></div>
-      <label class="check"><input type="checkbox" id="nail"><span>Ajouter un nail art<small class="blk">+15 min, prix sur devis</small></span></label>
+      <fieldset class="opts"><legend class="st-t">Des options ?</legend>
+        <label class="check"><input type="checkbox" id="patch"><span>Patch acrygel<small class="blk">+ 1 €</small></span></label>
+        <label class="check"><input type="checkbox" id="french"><span>French chrome<small class="blk">+ 5 €</small></span></label>
+        <label class="check"><input type="checkbox" id="nail"><span>Nail art<small class="blk">Prix sur devis</small></span></label>
+      </fieldset>
       <p class="st-err" id="err1" role="alert"></p>
       <div class="nav"><button class="btn wide" type="button" id="go2">Continuer</button></div>
     </div>
@@ -281,8 +286,10 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function say(t) { out.textContent = t; out.style.display = "block"; }
 function lock(msg) { daysBox.textContent = ""; timesBox.textContent = ""; tstep.hidden = true; sel.value = ""; chosen = null; pkmsg.textContent = msg; refresh2(); }
 function press(box, btn) { box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
-function curMinutes() { var s = svcInfo(); return s ? s[2] + (nail.checked ? 15 : 0) : 0; }
-function svcLine() { var s = svcInfo(); return s ? fmtDur(curMinutes()) + " · " + s[3] + " €" + (nail.checked ? " · + nail art (sur devis)" : "") : ""; }
+var patch = $id("patch"), french = $id("french");
+function curMinutes() { var s = svcInfo(); return s ? s[2] + (nail.checked ? 15 : 0) + (patch.checked ? 10 : 0) + (french.checked ? 10 : 0) : 0; }
+function curPrice() { var s = svcInfo(); return s ? s[3] + (patch.checked ? 1 : 0) + (french.checked ? 5 : 0) : 0; }
+function svcLine() { var s = svcInfo(); if (!s) return ""; var o = []; if (patch.checked) o.push("patch acrygel"); if (french.checked) o.push("french chrome"); if (nail.checked) o.push("nail art (sur devis)"); return fmtDur(curMinutes()) + " · " + curPrice() + " €" + (o.length ? " · + " + o.join(" + ") : ""); }
 
 // Étape 1 : cartes de prestations
 var svcsBox = $id("svcs");
@@ -354,7 +361,7 @@ async function loadSlots() {
   if (!m) return lock("Choisissez d’abord votre prestation : les heures proposées dépendent de sa durée.");
   var seq = ++loadSeq;
   lock("Recherche des disponibilités…");
-  var r = await sb.rpc("free_starts", { p_service: svc.value, p_nail_art: nail.checked });
+  var r = await sb.rpc("free_starts", { p_service: svc.value, p_nail_art: nail.checked, p_patch: patch.checked, p_french: french.checked });
   if (seq !== loadSeq) return;
   if (r.error) return lock("Impossible de charger les disponibilités. Réessayez dans un instant.");
   var rows = r.data || [];
@@ -373,7 +380,7 @@ async function loadSlots() {
   });
   var first = daysBox.querySelector("button"); if (first) first.click();
 }
-nail.addEventListener("change", loadSlots);
+[nail, patch, french].forEach(function (c) { c.addEventListener("change", loadSlots); });
 go(1); loadSlots();
 
 form.addEventListener("submit", async function (e) {
@@ -393,7 +400,9 @@ form.addEventListener("submit", async function (e) {
     p_name: $id("nm").value,
     p_contact: $id("ct").value,
     p_email: $id("em").value,
-    p_message: $id("msg").value
+    p_message: $id("msg").value,
+    p_patch: patch.checked,
+    p_french: french.checked
   });
   send.disabled = false;
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
