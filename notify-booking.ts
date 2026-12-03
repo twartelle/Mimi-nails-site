@@ -162,7 +162,7 @@ ${button(`tel:${tel}`, "Appeler", true)}${button(`${SITE}/sms.html?n=${encodeURI
     : "Le rendez-vous est déjà dans votre agenda Google."}</p>
 </td></tr>
 <tr><td align="center" style="padding:20px 10px 0">
-${request ? button(`${SITE}/admin.html`, "Valider ou refuser la demande", true) : button(`${SITE}/admin.html`, "Ouvrir mon Espace personnel", false)}
+${request ? button(`${SITE}/espace-2ny389nhapcgkal4t79r.html`, "Valider ou refuser la demande", true) : button(`${SITE}/espace-2ny389nhapcgkal4t79r.html`, "Ouvrir mon Espace personnel", false)}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -189,7 +189,7 @@ function cancelHtml(r: any, dayLabel: string, hourLabel: string, forClient: bool
     ? `<p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Envie de choisir un autre créneau ?</p>
 ${button(`${SITE}/#reserver`, "Reprendre rendez-vous", true)}`
     : `<p style="margin:0 0 12px;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">La cliente a été prévenue par e-mail. Le rendez-vous est retiré de votre agenda Google et le créneau est de nouveau proposé sur le site.</p>
-${button(`${SITE}/admin.html`, "Ouvrir mon Espace personnel", false)}`;
+${button(`${SITE}/espace-2ny389nhapcgkal4t79r.html`, "Ouvrir mon Espace personnel", false)}`;
   const foot = forClient
     ? `<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
 Une question ? Répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
@@ -313,7 +313,7 @@ async function sendRequest(r: any) {
         `Téléphone : ${one(r.client_contact)}`,
         `E-mail : ${email}`,
         r.message ? `Message : ${one(r.message)}` : "",
-        ``, `Valider ou refuser : ${SITE}/admin.html`,
+        ``, `Valider ou refuser : ${SITE}/espace-2ny389nhapcgkal4t79r.html`,
       ].join("\n"),
       html: ownerHtml(r, dayLabel, rangeLabel(r), true),
     });
@@ -432,7 +432,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
         `Téléphone : ${one(record.client_contact)}`,
         `E-mail : ${email}`,
         record.message ? `Message : ${one(record.message)}` : "",
-        ``, `À gérer dans votre espace : ${SITE}/admin.html`,
+        ``, `À gérer dans votre espace : ${SITE}/espace-2ny389nhapcgkal4t79r.html`,
       ].join("\n"),
       html: ownerHtml(record, dayLabel, rangeLabel(record)),
     });

@@ -1,6 +1,6 @@
 # Site Chez Mimi nails : mise en ligne
 
-Fichiers : `index.html` (site des clientes), `admin.html` (espace de Mimi), `mentions-legales.html`, `setup.sql` (base de données), `notify-booking.ts` (e-mails), `read-planning.ts` (photo du planning), `calendar-feed.ts` (agenda iPhone).
+Fichiers : `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (espace de Mimi), `mentions-legales.html`, `setup.sql` (base de données), `notify-booking.ts` (e-mails), `read-planning.ts` (photo du planning), `calendar-feed.ts` (agenda iPhone).
 Coût : gratuit pour un petit salon (Supabase + Netlify). Les projets Supabase gratuits peuvent être mis en pause après une longue inactivité.
 
 ## 1. Créer la base de données
@@ -13,13 +13,13 @@ Coût : gratuit pour un petit salon (Supabase + Netlify). Les projets Supabase g
 
 ## 3. Relier les pages
 1. **Project Settings > API** : copiez la **Project URL** et la clé **anon public**.
-2. Dans `index.html` ET `admin.html`, collez-les dans `SUPABASE_URL` et `SUPABASE_ANON_KEY` (en haut du script). Cette clé est faite pour être publique : la sécurité vient des règles de `setup.sql`.
+2. Dans `index.html` ET `espace-2ny389nhapcgkal4t79r.html`, collez-les dans `SUPABASE_URL` et `SUPABASE_ANON_KEY` (en haut du script). Cette clé est faite pour être publique : la sécurité vient des règles de `setup.sql`.
 
 ## 4. Mettre en ligne
-Sur app.netlify.com/drop, glissez le dossier contenant `index.html` et `admin.html`. Netlify donne une adresse. L'espace de Mimi est à `adresse/admin.html` (protégé par mot de passe).
+Sur app.netlify.com/drop, glissez le dossier contenant `index.html` et `espace-2ny389nhapcgkal4t79r.html`. Netlify donne une adresse. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html` (protégé par mot de passe).
 
 ## 5. Tester
-1. Connectez-vous sur `/admin.html`, ajoutez 2 créneaux.
+1. Connectez-vous sur `/espace-2ny389nhapcgkal4t79r.html`, ajoutez 2 créneaux.
 2. Sur le site, réservez-en un : il disparaît de la liste et apparaît dans « Rendez-vous réservés ».
 3. Dans l'espace de Mimi, « Annuler et libérer le créneau » le remet en ligne.
 
