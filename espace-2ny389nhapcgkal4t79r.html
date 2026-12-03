@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Espace Mimi – Chez Mimi nails</title>
+<title>Espace personnel – Chez Mimi nails</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Chez Mimi nails à Nomain : vernis semi-permanent, gel, rallongements, nail art. Demandez votre rendez-vous en ligne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,11 +85,10 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres (entre le début et la fin de journée, en dehors de vos heures de travail). Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous.</p>
   <div class="row">
     <label>Semaine du (lundi)<input type="date" id="wk"></label>
-    <div class="pbtns"><button class="btn" type="button" id="cam" aria-label="Prendre le planning en photo" title="Prendre une photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span></button><button class="btn" type="button" id="gal" aria-label="Choisir le planning dans la galerie photos" title="Galerie photos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Galerie</span></button><button class="btn" type="button" id="fic" aria-label="Choisir le planning dans mes fichiers" title="Fichiers"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Fichiers</span></button></div>
+    <div class="pbtns"><button class="btn" type="button" id="cam" aria-label="Prendre le planning en photo" title="Prendre une photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span></button><button class="btn" type="button" id="gal" aria-label="Choisir le planning dans la galerie photos" title="Galerie photos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Galerie</span></button></div>
   </div>
   <input type="file" id="photo" accept="image/*" capture="environment" hidden>
   <input type="file" id="photoG" accept="image/*" hidden>
-  <input type="file" id="photoF" accept=".jpg,.jpeg,.png,.heic,.heif,.webp,image/jpeg,image/png,image/heic,image/webp" hidden>
   <details style="margin:1rem 0"><summary class="note">Réglages</summary>
     <div class="row"><label>Début de journée<input type="time" id="s1"></label><label>Fin de journée<input type="time" id="s2"></label></div>
     <div class="row"><label>Marge autour du travail (min)<input type="number" id="s4" min="0" step="15"></label></div>
@@ -303,8 +302,7 @@ function toJpeg(file) {
 }
 $("cam").onclick = function () { $("photo").click(); };
 $("gal").onclick = function () { $("photoG").click(); };
-$("fic").onclick = function () { $("photoF").click(); };
-["photo", "photoG", "photoF"].forEach(function (id) { $(id).addEventListener("change", readPlanning); });
+["photo", "photoG"].forEach(function (id) { $(id).addEventListener("change", readPlanning); });
 async function readPlanning() {
   var f = this.files && this.files[0]; if (!f) return; this.value = "";
   var msg = $("pmsg"); msg.textContent = "Lecture du planning…"; $("shifts").textContent = ""; proposals = []; renderProp();

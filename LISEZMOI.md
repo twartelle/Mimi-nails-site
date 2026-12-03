@@ -1,13 +1,13 @@
 # Site Chez Mimi nails : mise en ligne
 
-Fichiers : `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (espace de Mimi), `mentions-legales.html`, `setup.sql` (base de données), `notify-booking.ts` (e-mails), `read-planning.ts` (photo du planning), `calendar-feed.ts` (agenda iPhone).
+Fichiers : `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (Espace personnel), `mentions-legales.html`, `setup.sql` (base de données), `notify-booking.ts` (e-mails), `read-planning.ts` (photo du planning), `calendar-feed.ts` (agenda iPhone).
 Coût : gratuit pour un petit salon (Supabase + Cloudflare Pages). Les projets Supabase gratuits peuvent être mis en pause après une longue inactivité.
 
 ## 1. Créer la base de données
 1. Créez un compte sur supabase.com, puis « New project » (notez le mot de passe de la base).
 2. Menu **SQL Editor** : collez tout le contenu de `setup.sql`, cliquez **Run**.
 
-## 2. Créer l'accès de Mimi (et bloquer les autres)
+## 2. Créer l'accès à l'Espace personnel (et bloquer les autres)
 1. Menu **Authentication > Users > Add user** : son e-mail et un mot de passe.
 2. **Authentication > Sign In / Providers** : désactivez **Allow new users to sign up**. Cette étape est importante : sinon n'importe qui pourrait se créer un compte.
 
@@ -16,14 +16,14 @@ Coût : gratuit pour un petit salon (Supabase + Cloudflare Pages). Les projets S
 2. Dans `index.html` ET `espace-2ny389nhapcgkal4t79r.html`, collez-les dans `SUPABASE_URL` et `SUPABASE_ANON_KEY` (en haut du script). Cette clé est faite pour être publique : la sécurité vient des règles de `setup.sql`.
 
 ## 4. Mettre en ligne
-Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse https://chezmiminails.com, et aussi https://chezmiminails.pages.dev). Pour une mise à jour à la main : tableau de bord Cloudflare › Workers & Pages › chezmiminails › Créer un déploiement, puis glissez le dossier `site/`. L'espace de Mimi est à `adresse/espace-2ny389nhapcgkal4t79r.html`.
+Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse https://chezmiminails.com, et aussi https://chezmiminails.pages.dev). Pour une mise à jour à la main : tableau de bord Cloudflare › Workers & Pages › chezmiminails › Créer un déploiement, puis glissez le dossier `site/`. L'Espace personnel est à `adresse/espace-2ny389nhapcgkal4t79r.html`.
 
 ## 5. Tester
 1. Connectez-vous sur `/espace-2ny389nhapcgkal4t79r.html`, ajoutez 2 créneaux.
 2. Sur le site, réservez-en un : il disparaît de la liste et apparaît dans « Rendez-vous réservés ».
-3. Dans l'espace de Mimi, « Annuler et libérer le créneau » le remet en ligne.
+3. Dans l'Espace personnel, « Annuler et libérer le créneau » le remet en ligne.
 
-## 6. E-mails automatiques (Mimi et la cliente)
+## 6. E-mails automatiques (gérante et cliente)
 1. Sur le compte Google chezmiminails@gmail.com : activez la validation en 2 étapes, puis créez un **mot de passe d'application** (myaccount.google.com/apppasswords).
 2. Supabase > **Edge Functions** > créer une fonction nommée `notify-booking`, collez `notify-booking.ts`, déployez. Dans ses réglages, désactivez **Verify JWT**.
 3. Edge Functions > **Secrets** : `GMAIL_USER` = chezmiminails@gmail.com, `GMAIL_APP_PASSWORD` = le mot de passe d'application, `WEBHOOK_SECRET` = une longue phrase au hasard.
@@ -34,7 +34,7 @@ Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse 
 1. Créez un compte sur console.anthropic.com, ajoutez un peu de crédit et créez une **clé API** (facturation à l'usage : le coût d'une photo par semaine est très faible).
 2. Supabase > Edge Functions : créez `read-planning`, collez `read-planning.ts`, déployez (laissez **Verify JWT** activé).
 3. Edge Functions > Secrets : ajoutez `ANTHROPIC_API_KEY` = votre clé.
-4. Dans l'espace de Mimi : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 9h à 20h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
+4. Dans l'Espace personnel : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 9h à 20h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
 
 ## 8. Rendez-vous dans Google Agenda (et sur l'iPhone)
 1. Sur un ordinateur, connecté au compte chezmiminails@gmail.com : ouvrez script.google.com > **Nouveau projet**.
@@ -50,5 +50,5 @@ Ouvrez `mentions-legales.html` et remplacez les zones surlignées : nom, statut,
 
 ## À savoir
 - Gmail limite l'envoi à environ 500 e-mails par jour : largement suffisant ici.
-- Les mentions indiquent 12 mois de conservation : pensez à libérer les anciens rendez-vous dans l'espace de Mimi, cela efface les données de la cliente.
+- Les mentions indiquent 12 mois de conservation : pensez à libérer les anciens rendez-vous dans l'Espace personnel, cela efface les données de la cliente.
 - Les données personnelles des clientes (prénom, téléphone) sont stockées chez Supabase : mentionnez-le dans une page de mentions légales / confidentialité.

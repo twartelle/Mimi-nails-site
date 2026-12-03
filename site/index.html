@@ -152,7 +152,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 
 <section id="reserver">
   <h2>Réserver un rendez-vous</h2>
-  <p class="note">Choisissez votre prestation, puis un jour et une heure : seules les heures où votre prestation tient entièrement sont proposées. Le moment est bloqué pour vous, et vous recevez un e-mail de confirmation dès que Mimi l’a validée.</p>
+  <p class="note">Choisissez votre prestation, puis un jour et une heure : seules les heures où votre prestation tient entièrement sont proposées. Le moment est bloqué pour vous, et vous recevez un e-mail de confirmation dès qu’elle est validée.</p>
   <form id="f">
     <label>Prestation *
       <select id="svc" required>
@@ -294,7 +294,7 @@ form.addEventListener("submit", async function (e) {
   });
   send.disabled = false;
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
-  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès que Mimi l’aura validée."); form.reset(); }
+  if (r.data === true) { say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès qu’elle aura été validée."); form.reset(); }
   else { say("Cette heure vient d’être prise. Choisissez-en une autre."); }
   await loadSlots();
 });

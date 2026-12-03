@@ -1,8 +1,8 @@
 // Supabase Edge Function (webhook sur la table slots) :
-// - libre -> en attente  : demande de la cliente ; e-mail « demande envoyée » + e-mail « nouvelle demande » à Mimi
+// - libre -> en attente  : demande de la cliente ; e-mail « demande envoyée » + e-mail « nouvelle demande » à la gérante
 // - en attente -> validé : confirmation à la cliente (logo, .ics, avis, Instagram) + ajout dans Google Agenda
 // - en attente -> libre  : demande refusée ; e-mail à la cliente
-// - validé -> libre      : annulation ; retrait de Google Agenda + e-mails à la cliente et à Mimi
+// - validé -> libre      : annulation ; retrait de Google Agenda + e-mails à la cliente et à la gérante
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const USER = Deno.env.get("GMAIL_USER") ?? "";
@@ -110,7 +110,7 @@ function clientHtml(r: any, dayLabel: string, hourLabel: string, gLink: string) 
 <tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Votre rendez-vous est confirmé</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, Mimi a validé votre rendez-vous. À très vite&nbsp;!</p>
+<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous est bien validé. À très vite&nbsp;!</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2D2C2;border-bottom:1px solid #E2D2C2;margin:0 0 20px">
 ${row("Date", esc(dayLabel))}
 ${row("Heure", esc(hourLabel))}
@@ -325,13 +325,13 @@ async function sendRequest(r: any) {
           `Bonjour ${one(r.client_name)},`, ``,
           `Votre demande de rendez-vous a bien été envoyée à Chez Mimi nails :`,
           `${dayLabel}, ${rangeLabel(r)} – ${one(r.service)}`, ``,
-          `Vous recevrez un e-mail de confirmation dès que Mimi l'aura validée. En attendant, ce créneau vous est réservé.`, ``,
+          `Vous recevrez un e-mail de confirmation dès qu'elle aura été validée. En attendant, ce créneau vous est réservé.`, ``,
           `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
           `À bientôt,`, `Chez Mimi nails`,
         ].join("\n"),
         html: noticeHtml(r, dayLabel, rangeLabel(r), "Votre demande est envoyée",
           `Bonjour ${esc(r.client_name)}, votre demande de rendez-vous a bien été envoyée à Chez Mimi nails.`,
-          `<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Vous recevrez un <b>e-mail de confirmation</b> dès que Mimi l'aura validée.<br>En attendant, ce créneau vous est réservé.</p>`),
+          `<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Vous recevrez un <b>e-mail de confirmation</b> dès qu'elle aura été validée.<br>En attendant, ce créneau vous est réservé.</p>`),
       });
     }
   } finally {
@@ -350,13 +350,13 @@ async function sendRefusal(r: any) {
       subject: mimeSubject(`Votre demande chez Mimi nails n'a pas pu être acceptée – ${dayLabel} à ${hourLabel}`),
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
-        `Mimi n'est malheureusement pas disponible le ${dayLabel} à ${hourLabel}.`,
+        `Le créneau du ${dayLabel} à ${hourLabel} n'est malheureusement pas disponible.`,
         `Pour choisir un autre créneau : ${SITE}/#reserver`, ``,
         `Une question ? Répondez à cet e-mail ou appelez le ${PHONE}.`, ``,
         `À bientôt,`, `Chez Mimi nails`,
       ].join("\n"),
       html: noticeHtml(r, dayLabel, rangeLabel(r), "Créneau indisponible",
-        `Bonjour ${esc(r.client_name)}, Mimi n'est malheureusement pas disponible pour ce créneau.`,
+        `Bonjour ${esc(r.client_name)}, ce créneau n'est malheureusement pas disponible.`,
         `<p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Envie de choisir un autre créneau ?</p>
 ${button(`${SITE}/#reserver`, "Choisir un autre créneau", true)}`),
     });
@@ -365,7 +365,7 @@ ${button(`${SITE}/#reserver`, "Choisir un autre créneau", true)}`),
   }
 }
 
-// Google Agenda via le script Apps Script de Mimi (voir LISEZMOI.md).
+// Google Agenda via le script Apps Script du salon (voir LISEZMOI.md).
 async function gcal(payload: Record<string, unknown>) {
   if (!GCAL_URL || !GCAL_SECRET) { console.log("Google Agenda non configuré : ignoré"); return; }
   try {
@@ -389,7 +389,7 @@ function rangeLabel(r: any) {
   return `${f(h * 60 + m)} – ${f(e)}`;
 }
 
-// Rendez-vous validé : Google Agenda + confirmation à la cliente (et à Mimi si elle n'a pas validé elle-même).
+// Rendez-vous validé : Google Agenda + confirmation à la cliente (et à la gérante si elle n'a pas validé elle-même).
 async function confirmBooking(record: any, notifyOwner: boolean) {
   const start = parisToUtc(record.day, record.hour);
   const end = new Date(start.getTime() + minutesOf(record) * 60000);
@@ -401,7 +401,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
   const email = one(record.client_email);
   const invite = ics(record, start, end);
 
-  // 1. Google Agenda de Mimi
+  // 1. Google Agenda du salon
   await gcal({
     action: "create", key: slotKey(record),
     day: record.day, hour: String(record.hour).slice(0, 5), minutes: minutesOf(record),
@@ -442,7 +442,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
         subject: mimeSubject(`Rendez-vous confirmé chez Mimi nails – ${dayLabel} à ${hourLabel}`),
         content: [
           `Bonjour ${one(record.client_name)},`, ``,
-          `Mimi a validé votre rendez-vous :`,
+          `Votre rendez-vous est validé :`,
           `${dayLabel}, ${rangeLabel(record)} – ${one(record.service)}`,
           `Adresse : ${ADDRESS}`, ``,
           `Ajouter à Google Agenda : ${googleLink(record, start, end)}`,
@@ -479,7 +479,7 @@ Deno.serve(async (req) => {
     await sendCancel(old_record);
     return new Response("cancelled");
   }
-  // Demande refusée par Mimi.
+  // Demande refusée depuis l'Espace personnel.
   if (was === "pending" && now === "free") { await sendRefusal(old_record); return new Response("refused"); }
   // Nouvelle demande d'une cliente.
   if (was === "free" && now === "pending") { await sendRequest(record); return new Response("requested"); }

@@ -1,5 +1,5 @@
 // Supabase Edge Function : lit la photo du planning de travail et renvoie les plages travaillées.
-// Réservée à la personne connectée (Mimi) : la fonction vérifie elle-même la connexion.
+// Réservée à la personne connectée (gérante) : la fonction vérifie elle-même la connexion.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 // Autorise l'appel depuis le site (y compris les en-têtes ajoutés par les versions récentes de supabase-js).
