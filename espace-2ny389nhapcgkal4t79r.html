@@ -165,6 +165,7 @@ dialog.dlg form{gap:.8rem}
 .cols span{display:block;width:2.4rem;height:2.4rem;border-radius:50%;border:3px solid transparent}
 .cols input:checked+span{border-color:var(--text);box-shadow:inset 0 0 0 3px var(--bg)}
 .cols input:focus-visible+span{outline:3px solid var(--rose);outline-offset:2px}
+.pres{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.pres .btn2{min-height:2.6rem;font-size:.88rem}
 .steps{display:grid;gap:.5rem;margin:.6rem 0}.steps .btn,.steps .btn2{width:100%}
 .op .lbtn{flex:1;min-width:0;border:0;background:none;text-align:left;color:inherit;font:inherit;padding:0;cursor:pointer;line-height:1.3}
 .op .lbtn b{display:block;font-size:.97rem}.op .lbtn small{display:block;color:var(--muted);font-size:.84rem}
@@ -336,9 +337,15 @@ dialog.dlg form{gap:.8rem}
     </div>
 
     <div class="panel" id="exppanel" hidden>
-      <h3>Télécharger pour un tableur</h3>
-      <p class="note" style="margin-top:0">Fichier lisible par Excel, Numbers ou Google Sheets, utile pour la déclaration ou votre comptable.</p>
-      <div class="duo" style="margin-bottom:0"><button class="btn2" type="button" id="expm">Le mois</button><button class="btn2" type="button" id="expy">L'année</button></div>
+      <h3>Exporter la comptabilité</h3>
+      <p class="note" style="margin-top:0">Fichier Excel (lisible aussi par Numbers et Google Sheets) avec un onglet « Résumé » : chiffre d'affaires, dépenses, URSSAF, sous-comptes et reste, calculés par formules. Changez un pourcentage dans le fichier, tout se recalcule.</p>
+      <div class="pres" role="group" aria-label="Périodes rapides">
+        <button class="btn2" type="button" data-p="m">Ce mois</button><button class="btn2" type="button" data-p="pm">Mois dernier</button>
+        <button class="btn2" type="button" data-p="q">Ce trimestre</button><button class="btn2" type="button" data-p="y">Cette année</button>
+      </div>
+      <div class="row" style="margin-top:.7rem"><label>Du<input type="date" id="exfrom"></label><label>Au<input type="date" id="exto"></label></div>
+      <button class="btn" type="button" id="exgo" style="width:100%;margin-top:.8rem">Télécharger le fichier Excel</button>
+      <p class="note" id="exmsg" role="status" style="margin-bottom:0"></p>
     </div>
 
     <div class="sum" id="csum"></div>
@@ -1292,19 +1299,99 @@ $("dclundob").onclick = async function () {
   $("decl").close(); loadDecl();
 };
 
-function csvCell(v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-function exportOps(list, name) {
-  var lines = [["Date", "Type", "Libellé", "Cliente", "Mode de paiement", "Montant (€)"].join(";")];
-  list.slice().sort(function (a, b) { return a.op_date.localeCompare(b.op_date); }).forEach(function (o) {
-    lines.push([o.op_date.split("-").reverse().join("/"), o.kind === "recette" ? "Recette" : "Dépense", o.label, o.client || "", MLAB[o.method] || o.method,
-      (o.kind === "depense" ? "-" : "") + Number(o.amount).toFixed(2).replace(".", ",")].map(csvCell).join(";"));
-  });
-  var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+// ---- Export Excel entre deux dates, avec formules ----
+function exPreset(k) {
+  var t = today(), y = t.slice(0, 4), ym = t.slice(0, 7), m = +t.slice(5, 7), from, to;
+  if (k === "m") { from = ym + "-01"; to = lastDay(ym); }
+  else if (k === "pm") { var p = ymAdd(ym, -1); from = p + "-01"; to = lastDay(p); }
+  else if (k === "q") { var qs = Math.floor((m - 1) / 3) * 3 + 1, q1 = y + "-" + String(qs).padStart(2, "0"); from = q1 + "-01"; to = lastDay(ymAdd(q1, 2)); }
+  else { from = y + "-01-01"; to = y + "-12-31"; }
+  $("exfrom").value = from; $("exto").value = to;
 }
-$("expm").onclick = function () { var ym = $("cmonth").value; exportOps(allOps.filter(function (o) { return o.op_date.slice(0, 7) === ym; }), "chez-mimi-nails-" + ym + ".csv"); };
-$("expy").onclick = function () { exportOps(yearOps, "chez-mimi-nails-" + $("cmonth").value.slice(0, 4) + ".csv"); };
+Array.prototype.forEach.call(document.querySelectorAll(".pres button"), function (b) { b.onclick = function () { exPreset(b.dataset.p); }; });
+exPreset("m");
+var xlsxLib = null;
+function loadXlsx() {
+  if (xlsxLib) return xlsxLib;
+  xlsxLib = new Promise(function (ok, ko) {
+    var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload = function () { ok(window.XLSX); }; sc.onerror = function () { xlsxLib = null; ko(new Error("bibliothèque Excel indisponible")); };
+    document.head.appendChild(sc);
+  });
+  return xlsxLib;
+}
+function frDate(d) { return d.split("-").reverse().join("/"); }
+$("exgo").onclick = async function () {
+  var from = $("exfrom").value, to = $("exto").value, msg = $("exmsg"), btn = $("exgo");
+  if (!from || !to || from > to) { msg.textContent = "Choisissez une date de début antérieure à la date de fin."; return; }
+  btn.disabled = true; msg.textContent = "Préparation du fichier…";
+  try {
+    var res = await Promise.all([loadXlsx(), sb.from("ledger").select("*").gte("op_date", from).lte("op_date", to).order("op_date").order("created_at"), loadEnvs()]);
+    var X = res[0], r = res[1];
+    if (r.error) throw r.error;
+    var ops = r.data || [], n = ops.length, last = n + 1, EUR = '#,##0.00 "€"';
+    function c(v, z) { var o = typeof v === "number" ? { t: "n", v: v } : { t: "s", v: String(v == null ? "" : v) }; if (z) o.z = z; return o; }
+    function fm(f, v, z) { return { t: "n", f: f, v: v, z: z || EUR }; }
+    // Onglet Opérations
+    var w = {}, head = ["Date", "Type", "Libellé", "Cliente", "Mode de paiement", "Sous-compte", "Recette (€)", "Dépense (€)"];
+    head.forEach(function (h, i) { w[X.utils.encode_cell({ r: 0, c: i })] = c(h); });
+    var tr = 0, td = 0;
+    ops.forEach(function (o, i) {
+      var row = i + 1, a = Number(o.amount), rec = o.kind === "recette";
+      if (rec) tr += a; else td += a;
+      [{ t: "d", v: new Date(o.op_date + "T12:00:00"), z: "dd/mm/yyyy" }, c(rec ? "Recette" : "Dépense"), c(rec ? svcName(o.label) : o.label), c(o.client || ""),
+       c(MLAB[o.method] || o.method), c(!rec ? envName(o.envelope_id) : ""), rec ? c(a, EUR) : c(""), rec ? c("") : c(a, EUR)]
+        .forEach(function (cell, ci) { w[X.utils.encode_cell({ r: row, c: ci })] = cell; });
+    });
+    var G = "G2:G" + last, H = "H2:H" + last, E = "E2:E" + last, F = "F2:F" + last;
+    w["F" + (n + 3)] = c("Total");
+    w["G" + (n + 3)] = fm(n ? "SUM(" + G + ")" : "0", tr); w["H" + (n + 3)] = fm(n ? "SUM(" + H + ")" : "0", td);
+    w["!ref"] = "A1:H" + (n + 3);
+    w["!cols"] = [{ wch: 11 }, { wch: 9 }, { wch: 42 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 13 }, { wch: 13 }];
+    w["!autofilter"] = { ref: "A1:H" + last };
+    // Onglet Résumé
+    var O = "'Opérations'!", s = {}, R = 0;
+    function put(a, b, cc, d) { R++; if (a != null) s["A" + R] = c(a); if (b) s["B" + R] = b; if (cc) s["C" + R] = cc; if (d) s["D" + R] = d; return R; }
+    put("Chez Mimi nails · comptabilité");
+    put("Période", c("du " + frDate(from) + " au " + frDate(to)));
+    put("Exporté le", c(frDate(today())));
+    R++;
+    var rCA = put("Chiffre d'affaires encaissé", fm(n ? "SUM(" + O + G + ")" : "0", tr));
+    var rDep = put("Dépenses", fm(n ? "SUM(" + O + H + ")" : "0", td));
+    put("Résultat (CA − dépenses)", fm("B" + rCA + "-B" + rDep, tr - td));
+    R++;
+    put("Encaissé par mode de paiement");
+    ["carte", "especes", "virement", "cheque", "autre"].forEach(function (k) {
+      var v = ops.filter(function (o) { return o.kind === "recette" && o.method === k; }).reduce(function (x, o) { return x + Number(o.amount); }, 0);
+      put("   " + MLAB[k], fm(n ? "SUMIF(" + O + E + ',"' + MLAB[k] + '",' + O + G + ")" : "0", v));
+    });
+    R++;
+    put("Sous-comptes", c("À mettre de côté"), c("Pourcentage"), c("Déjà dépensé"));
+    var first = R + 1, totEnv = 0, inEnv = 0;
+    ENVS.forEach(function (e) {
+      var pct = Number(e.pct) / 100, v = Math.round(tr * pct * 100) / 100;
+      var sp = ops.filter(function (o) { return o.kind === "depense" && o.envelope_id === e.id; }).reduce(function (x, o) { return x + Number(o.amount); }, 0);
+      totEnv += v; inEnv += sp;
+      var rr = R + 1;
+      put("   " + e.name, fm("ROUND($B$" + rCA + "*C" + rr + ",2)", v), c(pct, "0.0%"), fm(n ? "SUMIF(" + O + F + ',"' + e.name.replace(/"/g, '""') + '",' + O + H + ")" : "0", sp));
+    });
+    var lastE = R;
+    var rTot = put("Total mis de côté", fm(ENVS.length ? "SUM(B" + first + ":B" + lastE + ")" : "0", totEnv));
+    var rOut = put("Dépenses hors sous-comptes", fm("B" + rDep + (ENVS.length ? "-SUM(D" + first + ":D" + lastE + ")" : ""), td - inEnv));
+    R++;
+    put("Reste vraiment pour vous", fm("B" + rCA + "-B" + rTot + "-B" + rOut, tr - totEnv - (td - inEnv)));
+    R++;
+    put("Montant à déclarer à l'URSSAF (en euros, sans centimes)", fm("ROUND(B" + rCA + ",0)", Math.round(tr), "#,##0"));
+    s["!ref"] = "A1:D" + R;
+    s["!cols"] = [{ wch: 52 }, { wch: 18 }, { wch: 13 }, { wch: 14 }];
+    var wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, s, "Résumé");
+    X.utils.book_append_sheet(wb, w, "Opérations");
+    X.writeFile(wb, "chez-mimi-nails-compta-" + from + "-au-" + to + ".xlsx", { cellDates: true });
+    msg.textContent = n + " opération" + (n > 1 ? "s" : "") + " exportée" + (n > 1 ? "s" : "") + ".";
+  } catch (e) { msg.textContent = "Export impossible : " + ((e && e.message) || e); }
+  finally { btn.disabled = false; }
+};
 </script>
 </body>
 </html>
