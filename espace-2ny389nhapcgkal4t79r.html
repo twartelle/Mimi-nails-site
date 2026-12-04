@@ -138,6 +138,30 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
 .danger{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;border-top:1px solid var(--line2);margin-top:.4rem;padding-top:.4rem}
 .lnk{border:0;background:none;color:var(--brown);text-decoration:underline;font:600 .92rem var(--sans);cursor:pointer;min-height:2.6rem;padding:0}
 .lnk.bad{color:var(--bad)}
+.hero .rest{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem}
+.hero .rest small{display:block;font-size:.8rem;opacity:.8}
+.hero .rest b{font:800 1.7rem/1.1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
+.urs{display:flex;align-items:center;gap:.7rem;background:var(--pill);border-radius:1.1rem;padding:.7rem .8rem .7rem .9rem;margin:0 0 .8rem}
+.urs.calm{background:var(--field)}.urs.late{outline:2px solid var(--bad)}
+.urs svg{flex:none;color:var(--brown)}
+.urs .w{flex:1;line-height:1.3}.urs .w b{display:block;font-size:.95rem}.urs .w small{font-size:.84rem;color:var(--muted)}
+.urs button{flex:none;min-height:2.6rem;padding:0 1.1rem;border:0;border-radius:999px;background:var(--brown);color:var(--bg);font:700 .9rem var(--sans);cursor:pointer}
+.env{display:flex;gap:.8rem;align-items:center;width:100%;background:var(--field);border:0;border-radius:1rem;padding:.8rem .9rem;margin:0 0 .5rem;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.env .p{width:2.7rem;height:2.7rem;border-radius:.75rem;color:#fff;font-weight:800;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex:none}
+.env .w{flex:1;min-width:0;line-height:1.3}.env .w b{display:block}.env .w small{display:block;color:var(--muted);font-size:.84rem}.env .w small.bad{color:var(--bad)}
+.env .v{font:800 1.2rem var(--serif);color:var(--brown);white-space:nowrap;font-variant-numeric:tabular-nums}
+.env .bar{display:block;height:5px;border-radius:9px;background:var(--line2);margin-top:.45rem;overflow:hidden}.env .bar i{display:block;height:100%;border-radius:9px}
+.addenv{width:100%;min-height:3rem;border:1.5px dashed var(--line);border-radius:1rem;background:transparent;color:var(--brown);font:700 .95rem var(--sans);cursor:pointer}
+dialog.dlg{border:0;border-radius:1.2rem;padding:1.1rem;background:var(--bg);color:var(--text);width:min(30rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto}
+dialog.dlg::backdrop{background:rgba(39,26,21,.55)}
+dialog.dlg h3{margin:0 0 .2rem;font:600 1.3rem var(--serif);color:var(--brown)}
+dialog.dlg form{gap:.8rem}
+.cols{display:flex;gap:.5rem;flex-wrap:wrap;border:0;padding:0;margin:0}.cols legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:.3rem}
+.cols label{display:block;cursor:pointer}.cols input{position:absolute;opacity:0;width:1px;height:1px}
+.cols span{display:block;width:2.4rem;height:2.4rem;border-radius:50%;border:3px solid transparent}
+.cols input:checked+span{border-color:var(--text);box-shadow:inset 0 0 0 3px var(--bg)}
+.cols input:focus-visible+span{outline:3px solid var(--rose);outline-offset:2px}
+.steps{display:grid;gap:.5rem;margin:.6rem 0}.steps .btn,.steps .btn2{width:100%}
 .op .lbtn{flex:1;min-width:0;border:0;background:none;text-align:left;color:inherit;font:inherit;padding:0;cursor:pointer;line-height:1.3}
 .op .lbtn b{display:block;font-size:.97rem}.op .lbtn small{display:block;color:var(--muted);font-size:.84rem}
 .op .clip{border:0;background:transparent;color:var(--brown);cursor:pointer;width:2.2rem;height:2.2rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
@@ -243,15 +267,19 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
       <button type="button" id="mnext" aria-label="Mois suivant"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
 
+    <div id="urs"></div>
+
     <div class="hero">
       <div class="k">Chiffre d'affaires encaissé</div>
       <div class="big" id="hca">0 €</div>
       <div class="k" id="hsub"></div>
       <hr>
       <div class="two">
-        <div>URSSAF à prévoir<b id="hurs">0 €</b></div>
+        <div>Mis de côté<b id="hurs">0 €</b></div>
         <div>Dépenses<b id="hdep">0 €</b></div>
       </div>
+      <hr>
+      <div class="rest"><div>Reste vraiment pour vous<small id="hrests"></small></div><b id="hrest">0 €</b></div>
     </div>
 
     <button type="button" class="cashbtn" id="cashbtn" aria-expanded="false" aria-controls="tocash">
@@ -263,6 +291,11 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
     <div id="tocash" hidden></div>
 
     <div class="mt" id="mt"></div>
+
+    <h2>À mettre de côté</h2>
+    <div id="envs"></div>
+    <button type="button" class="addenv" id="envadd">+ Ajouter un sous-compte</button>
+    <p class="note" style="margin:.4rem 0 0">Chaque encaissement est réparti selon ces pourcentages. Rattachez une dépense à un sous-compte pour voir ce qu'il reste dedans.</p>
 
     <div class="hrow" style="margin-top:1.4rem"><h2 style="margin:0">Dernières opérations</h2><button type="button" id="opall" hidden>Tout voir</button></div>
     <div class="ops" id="cops" style="margin-top:.5rem"></div>
@@ -291,6 +324,7 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
         <label>Libellé<input id="olabel" required maxlength="200" placeholder="Ex. : vernis, limes, pose hors site…"></label>
         <div class="row"><label>Montant (€)<input type="number" id="oamount" required min="0" step="0.01" inputmode="decimal"></label>
           <label>Mode de paiement<select id="omethod"></select></label></div>
+        <label id="oenvw" hidden>Prise dans le sous-compte<select id="oenv"></select></label>
         <p class="note" id="oinv" hidden></p>
         <button class="btn" type="submit">Ajouter</button>
       </form>
@@ -305,10 +339,6 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
 
     <div class="sum" id="csum"></div>
 
-    <details class="set"><summary>Réglage du taux URSSAF</summary>
-      <label>Taux URSSAF (%)<input type="number" id="crate" min="0" max="60" step="0.1" inputmode="decimal"></label>
-      <p class="note">Les cotisations d'une micro-entreprise se calculent sur le chiffre d'affaires encaissé, pas sur le bénéfice : les dépenses ne les réduisent pas. Le taux par défaut (21,2 %) est celui des prestations de services artisanales et commerciales ; ajustez-le si besoin (versement libératoire, formation professionnelle…).</p>
-    </details>
   </div>
 
   <p style="text-align:center;margin-top:2rem"><button class="btn2" id="out" type="button">Se déconnecter</button></p>
@@ -331,6 +361,7 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
       <label id="edlabelw">Libellé<input id="edlabel" maxlength="200"></label>
       <div class="row"><label>Date<input type="date" id="eddate"></label><label>Mode de paiement<select id="edmethod"></select></label></div>
       <label>Montant (€)<input type="number" id="edamount" min="0" step="0.01" inputmode="decimal"></label>
+      <label id="edenvw" hidden>Prise dans le sous-compte<select id="edenv"></select></label>
     </div>
     <p class="note" id="edtot" style="margin:0"></p>
     <p class="note" id="edmsg" role="status" style="margin:0"></p>
@@ -340,6 +371,39 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
       <button type="button" class="lnk bad" id="eddel">Supprimer définitivement</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="envd" class="dlg" aria-labelledby="envt">
+  <form id="envf">
+    <h3 id="envt">Nouveau sous-compte</h3>
+    <label id="envnw">Nom<input id="envn" maxlength="40" required placeholder="Ex. : Congés, Consommables, Matériel…"></label>
+    <label>Pourcentage de chaque encaissement (%)<input type="number" id="envp" min="0" max="100" step="0.1" inputmode="decimal" required></label>
+    <fieldset class="cols" id="envc"><legend>Couleur</legend></fieldset>
+    <p class="note" id="envnote" style="margin:0"></p>
+    <p class="note" id="envmsg" role="status" style="margin:0"></p>
+    <div class="duo" style="margin:.2rem 0 0"><button class="btn" type="submit" id="envsave">Enregistrer</button><button class="btn2" type="button" id="envclose">Fermer</button></div>
+    <div class="danger" id="envdanger"><span></span><button type="button" class="lnk bad" id="envdel">Supprimer ce sous-compte</button></div>
+  </form>
+</dialog>
+
+<dialog id="decl" class="dlg" aria-labelledby="dclt">
+  <h3 id="dclt">Déclaration URSSAF</h3>
+  <p class="note" id="dcls" style="margin:0"></p>
+  <div class="sum" style="margin-top:.8rem">
+    <div><span>Chiffre d'affaires à déclarer</span><b id="dclca"></b></div>
+    <div><span id="dclcol">Cotisations estimées</span><b id="dclco"></b></div>
+  </div>
+  <div class="steps" id="dclsteps">
+    <p class="note" style="margin:.3rem 0 0">1. Copiez le montant, en euros sans centimes.</p>
+    <button class="btn2" type="button" id="dclcopy">Copier le montant</button>
+    <p class="note" style="margin:.3rem 0 0">2. Sur le site de l'URSSAF, rubrique « Déclarer et payer ».</p>
+    <a class="btn2" id="dcllink" href="https://www.autoentrepreneur.urssaf.fr" target="_blank" rel="noopener">Ouvrir le site de l'URSSAF</a>
+    <p class="note" style="margin:.3rem 0 0">3. Une fois payé :</p>
+    <button class="btn" type="button" id="dcldone">J'ai déclaré et payé</button>
+  </div>
+  <p class="note" id="dclmsg" role="status"></p>
+  <div class="duo" style="margin:.2rem 0 0"><button class="btn2" type="button" id="dclclose">Fermer</button></div>
+  <div class="danger" id="dclundo" hidden><span></span><button type="button" class="lnk" id="dclundob">Ce n'est finalement pas déclaré</button></div>
 </dialog>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -640,8 +704,8 @@ $("t-compta").onclick = function () { showTab("compta"); };
 
 // ---- Comptabilité ----
 var MLAB = { carte: "Carte", especes: "Espèces", virement: "Virement", cheque: "Chèque", autre: "Autre" };
-var RATE = 21.2;
-var rv = parseFloat(lsGet("urssafRate")); if (rv >= 0) RATE = rv;
+var RATE = 21.2, ENVS = [];
+var ENV_COLORS = ["#6B432F", "#A0625B", "#9C7650", "#5F7A52", "#546B82", "#7D6189"];
 var allOps = [], yearOps = [], showAllOps = false, loadedYear = null;
 function eur(n) { return (Math.round(n * 100) / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" }); }
 function eur0(n) { var r = Math.round(n * 100) / 100; return r.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: r % 1 ? 2 : 0 }); }
@@ -653,16 +717,10 @@ function monthName(ym) { return new Date(ym + "-15T12:00:00").toLocaleDateString
 function shiftMonth(ym, n) { var d = new Date(ym + "-15T12:00:00"); d.setMonth(d.getMonth() + n); return isoOf(d).slice(0, 7); }
 
 $("cmonth").value = today().slice(0, 7);
-$("crate").value = RATE;
 $("odate").value = today();
 fillMethods($("omethod"));
 $("mprev").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, -1); showAllOps = false; loadCompta(); };
 $("mnext").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, 1); showAllOps = false; loadCompta(); };
-$("crate").addEventListener("change", function () {
-  var v = parseFloat(String($("crate").value).replace(",", "."));
-  if (v >= 0 && v <= 60) { RATE = v; lsSet("urssafRate", String(v)); }
-  renderCompta();
-});
 function toggle(btn, panel) {
   btn.onclick = function () { var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); if (open) panel.scrollIntoView({ block: "nearest" }); };
 }
@@ -675,13 +733,15 @@ async function loadCompta() {
   if (!sb) return;
   var y = +$("cmonth").value.slice(0, 4);
   // Décembre de l'année précédente inclus, pour comparer janvier au mois d'avant.
-  var r = await sb.from("ledger").select("*").gte("op_date", (y - 1) + "-12-01").lte("op_date", y + "-12-31")
-    .order("op_date", { ascending: false }).order("created_at", { ascending: false });
+  var res = await Promise.all([sb.from("ledger").select("*").gte("op_date", (y - 1) + "-12-01").lte("op_date", y + "-12-31")
+    .order("op_date", { ascending: false }).order("created_at", { ascending: false }), loadEnvs()]);
+  var r = res[0];
   if (r.error) { $("cops").textContent = "Erreur de chargement : " + r.error.message; return; }
   allOps = r.data || [];
   yearOps = allOps.filter(function (o) { return +o.op_date.slice(0, 4) === y; });
   renderCompta();
   loadToCash();
+  loadDecl();
 }
 
 function renderCompta() {
@@ -699,8 +759,8 @@ function renderCompta() {
     sub += " · " + (Math.abs(diff) < 0.005 ? "autant qu'en " + monthName(pym) : eur0(Math.abs(diff)) + " de " + (diff > 0 ? "plus" : "moins") + " qu'en " + monthName(pym));
   }
   $("hsub").textContent = sub;
-  $("hurs").textContent = eur(recM * RATE / 100);
   $("hdep").textContent = eur(depM);
+  renderEnvs(recM, month);
 
   // Recettes par mode de paiement
   var mt = $("mt"); mt.textContent = "";
@@ -720,7 +780,8 @@ function renderCompta() {
     var l = el("button", "", "lbtn"); l.type = "button";
     l.setAttribute("aria-label", "Modifier : " + (o.client ? o.client + ", " : "") + svcName(o.label) + ", " + eur(Number(o.amount)));
     l.appendChild(el("b", (o.client ? o.client + " · " : "") + svcName(o.label)));
-    l.appendChild(el("small", shortDate(o.op_date) + " · " + (o.kind === "depense" ? "Dépense · " : "") + (MLAB[o.method] || o.method)));
+    var en = o.kind === "depense" && envName(o.envelope_id);
+    l.appendChild(el("small", shortDate(o.op_date) + " · " + (o.kind === "depense" ? "Dépense · " : "") + (MLAB[o.method] || o.method) + (en ? " · " + en : "")));
     l.onclick = function () { editOp(o); };
     row.appendChild(l);
     if (o.invoice_path) {
@@ -817,7 +878,8 @@ function showCashMsg() {
 $("opf").addEventListener("submit", async function (e) {
   e.preventDefault();
   var v = parseFloat(String($("oamount").value).replace(",", "."));
-  var r = await sb.from("ledger").insert({ op_date: $("odate").value, kind: $("okind").value, label: $("olabel").value.trim(), amount: v, method: $("omethod").value, invoice_path: pendingInvoice });
+  var dep = $("okind").value === "depense";
+  var r = await sb.from("ledger").insert({ op_date: $("odate").value, kind: $("okind").value, label: $("olabel").value.trim(), amount: v, method: $("omethod").value, invoice_path: pendingInvoice, envelope_id: dep && $("oenv").value || null });
   $("omsg").textContent = r.error ? "Erreur : " + r.error.message : "Opération ajoutée.";
   if (!r.error) { setInvoice(null); $("invmsg").textContent = ""; $("olabel").value = ""; $("oamount").value = ""; if ($("odate").value.slice(0, 7) !== $("cmonth").value) $("cmonth").value = $("odate").value.slice(0, 7); loadCompta(); }
 });
@@ -886,6 +948,7 @@ function editOp(o) {
   $("ed-svc").hidden = !p.base; $("ed-op").hidden = false; $("edlabelw").hidden = !!p.base;
   if (p.base) fillEd(p);
   $("edlabel").value = o.label; $("eddate").value = o.op_date; $("edmethod").value = o.method; $("edamount").value = Number(o.amount);
+  $("edenvw").hidden = o.kind !== "depense" || !ENVS.length; $("edenv").value = o.envelope_id || "";
   $("eddanger").hidden = false; $("edunpay").hidden = !o.slot_id;
   $("edtot").textContent = ""; if (p.base) edRecalc();
   ED.autoAmount = !!p.base && Math.abs(priceOf(o.label) - Number(o.amount)) < 0.005;
@@ -905,6 +968,7 @@ $("edf").addEventListener("submit", async function (e) {
       var v = parseFloat(String($("edamount").value).replace(",", "."));
       if (!(v >= 0)) { $("edamount").focus(); throw { message: "montant invalide" }; }
       var row = { op_date: $("eddate").value || x.op_date, method: $("edmethod").value, amount: v };
+      if (x.kind === "depense") row.envelope_id = $("edenv").value || null;
       var nb = ED.svc ? buildSvc(readEd()) : null;
       row.label = nb ? nb.service : ($("edlabel").value.trim() || x.label);
       var r = await sb.from("ledger").update(row).eq("id", x.id);
@@ -997,7 +1061,7 @@ async function readInvoice() {
       msg.textContent = "La facture est jointe, mais n’a pas pu être lue (" + why + "). Remplissez les champs à la main.";
       return;
     }
-    $("okind").value = "depense";
+    $("okind").value = "depense"; syncKind();
     $("odate").value = d.date || today();
     $("olabel").value = [d.supplier, d.object].filter(Boolean).join(" – ") || "Facture";
     $("oamount").value = d.amount != null ? d.amount : "";
@@ -1009,6 +1073,174 @@ async function readInvoice() {
   }
 }
 function openOpPanel() { $("oppanel").hidden = false; $("opadd").setAttribute("aria-expanded", "true"); $("oppanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+
+// ---- Sous-comptes (enveloppes) ----
+async function loadEnvs() {
+  var r = await sb.from("envelopes").select("*").order("position").order("created_at");
+  if (r.error) return;
+  ENVS = r.data || [];
+  var u = ENVS.filter(function (e) { return e.kind === "urssaf"; })[0];
+  if (u) RATE = Number(u.pct);
+  [$("oenv"), $("edenv")].forEach(function (sel) {
+    var v = sel.value; sel.textContent = "";
+    var o = document.createElement("option"); o.value = ""; o.textContent = "Aucun"; sel.appendChild(o);
+    ENVS.forEach(function (e) { var o2 = document.createElement("option"); o2.value = e.id; o2.textContent = e.name; sel.appendChild(o2); });
+    sel.value = v;
+  });
+  syncKind();
+}
+function envName(id) { var e = ENVS.filter(function (x) { return x.id === id; })[0]; return e ? e.name : ""; }
+function pctTxt(p) { return String(Number(p)).replace(".", ",") + " %"; }
+function syncKind() { $("oenvw").hidden = $("okind").value !== "depense" || !ENVS.length; }
+$("okind").addEventListener("change", syncKind);
+
+function renderEnvs(recM, month) {
+  var box = $("envs"); box.textContent = "";
+  var total = 0, inEnv = 0;
+  ENVS.forEach(function (e) {
+    var amt = Math.round(recM * Number(e.pct)) / 100; total += amt;
+    var spent = month.filter(function (o) { return o.kind === "depense" && o.envelope_id === e.id; }).reduce(function (s, o) { return s + Number(o.amount); }, 0);
+    inEnv += spent;
+    var b = el("button", "", "env"); b.type = "button";
+    b.setAttribute("aria-label", "Modifier le sous-compte " + e.name + ", " + pctTxt(e.pct) + ", " + eur(amt) + " ce mois-ci");
+    var p = el("span", String(Number(e.pct)).replace(".", ",") + "%", "p"); p.style.background = e.color; b.appendChild(p);
+    var w = el("span", "", "w"); w.appendChild(el("b", e.name));
+    var info = pctTxt(e.pct) + (e.kind === "urssaf" ? " · obligatoire" : "");
+    var over = spent > amt + 0.005;
+    if (spent > 0) info += over ? " · dépassé de " + eur(spent - amt) : " · déjà dépensé " + eur(spent);
+    w.appendChild(el("small", info, over ? "bad" : ""));
+    var bar = el("span", "", "bar"); var fill = el("i"); fill.style.background = e.color;
+    fill.style.width = (amt > 0 ? Math.min(100, spent / amt * 100) : (spent > 0 ? 100 : 0)) + "%";
+    bar.appendChild(fill); w.appendChild(bar); b.appendChild(w);
+    b.appendChild(el("span", eur(amt), "v"));
+    b.onclick = function () { openEnv(e); };
+    box.appendChild(b);
+  });
+  var depM = sum(month, "depense"), outside = depM - inEnv;
+  $("hurs").textContent = eur(total);
+  $("hrest").textContent = eur(recM - total - outside);
+  var n = ENVS.length;
+  $("hrests").textContent = "après " + (n ? "vos " + n + " sous-compte" + (n > 1 ? "s" : "") : "mise de côté") + (outside > 0.005 ? " et " + eur(outside) + " de dépenses hors sous-compte" : "");
+}
+
+var ENV = null;
+(function () {
+  var fs = $("envc");
+  ENV_COLORS.forEach(function (c, i) {
+    var l = document.createElement("label");
+    var r = document.createElement("input"); r.type = "radio"; r.name = "envcol"; r.value = c; r.setAttribute("aria-label", "Couleur " + (i + 1));
+    var sw = document.createElement("span"); sw.style.background = c;
+    l.appendChild(r); l.appendChild(sw); fs.appendChild(l);
+  });
+})();
+function openEnv(e) {
+  ENV = e || null;
+  var urs = e && e.kind === "urssaf";
+  $("envt").textContent = e ? "Modifier « " + e.name + " »" : "Nouveau sous-compte";
+  $("envn").value = e ? e.name : ""; $("envnw").hidden = urs;
+  $("envp").value = e ? Number(e.pct) : "";
+  var col = e ? e.color : ENV_COLORS[(ENVS.length) % ENV_COLORS.length];
+  Array.prototype.forEach.call(document.getElementsByName("envcol"), function (r) { r.checked = r.value === col; });
+  $("envnote").textContent = urs
+    ? "Taux des cotisations : 21,2 % pour les prestations de services artisanales. Ajustez-le si vous avez l'ACRE ou le versement libératoire. Le sous-compte URSSAF ne peut pas être supprimé."
+    : "Le pourcentage s'applique à tous les encaissements, y compris ceux déjà faits : les montants du mois sont recalculés.";
+  $("envdanger").hidden = !e || urs; $("envmsg").textContent = "";
+  if ($("envd").showModal) $("envd").showModal(); else $("envd").setAttribute("open", "");
+  setTimeout(function () { (urs ? $("envp") : $("envn")).focus(); }, 30);
+}
+$("envadd").onclick = function () { openEnv(null); };
+$("envclose").onclick = function () { $("envd").close(); };
+$("envf").addEventListener("submit", async function (ev) {
+  ev.preventDefault();
+  var p = parseFloat(String($("envp").value).replace(",", "."));
+  if (!(p >= 0 && p <= 100)) { $("envmsg").textContent = "Indiquez un pourcentage entre 0 et 100."; $("envp").focus(); return; }
+  var others = ENVS.filter(function (x) { return !ENV || x.id !== ENV.id; }).reduce(function (s, x) { return s + Number(x.pct); }, 0);
+  if (others + p > 100) { $("envmsg").textContent = "Le total des sous-comptes dépasserait 100 % (" + pctTxt(Math.round((others + p) * 10) / 10) + ")."; return; }
+  var c = (Array.prototype.filter.call(document.getElementsByName("envcol"), function (r) { return r.checked; })[0] || {}).value || ENV_COLORS[0];
+  var row = { pct: p, color: c };
+  if (!ENV || ENV.kind !== "urssaf") row.name = $("envn").value.trim();
+  if (row.name === "") { $("envmsg").textContent = "Donnez un nom au sous-compte."; $("envn").focus(); return; }
+  $("envsave").disabled = true;
+  var r = ENV ? await sb.from("envelopes").update(row).eq("id", ENV.id)
+              : await sb.from("envelopes").insert(Object.assign(row, { position: ENVS.length ? Math.max.apply(null, ENVS.map(function (x) { return x.position; })) + 1 : 0 }));
+  $("envsave").disabled = false;
+  if (r.error) { $("envmsg").textContent = "Erreur : " + r.error.message; return; }
+  $("envd").close(); loadCompta();
+});
+$("envdel").onclick = async function () {
+  if (!ENV || ENV.kind === "urssaf") return;
+  if (!confirm("Supprimer le sous-compte « " + ENV.name + " » ?\n\nLes dépenses qui y étaient rattachées restent dans la comptabilité, simplement sans sous-compte.")) return;
+  var r = await sb.from("envelopes").delete().eq("id", ENV.id);
+  if (r.error) { $("envmsg").textContent = "Erreur : " + r.error.message; return; }
+  $("envd").close(); loadCompta();
+};
+
+// ---- Rappel de déclaration URSSAF (trimestrielle) ----
+var QEND = ["03-31", "06-30", "09-30", "12-31"], QDUE = ["04-30", "07-31", "10-31", "01-31"], QSTART = ["01-01", "04-01", "07-01", "10-01"];
+function qName(n) { return n === 1 ? "1er trimestre" : n + "e trimestre"; }
+function dueOf(y, n) { return (n === 4 ? y + 1 : y) + "-" + QDUE[n - 1]; }
+function daysTo(d) { return Math.round((new Date(d + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5); }
+function longDate(d) { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }).replace(/^1 /, "1er "); }
+var DECL = null;
+async function loadDecl() {
+  var t = today(), y = +t.slice(0, 4), cur = Math.floor((+t.slice(5, 7) - 1) / 3) + 1;
+  var py = cur === 1 ? y - 1 : y, pn = cur === 1 ? 4 : cur - 1; // trimestre terminé le plus récent
+  var period = py + "-T" + pn, due = dueOf(py, pn);
+  var res = await Promise.all([
+    sb.from("declarations").select("*").eq("period", period).maybeSingle(),
+    sb.from("ledger").select("amount").eq("kind", "recette").gte("op_date", py + "-" + QSTART[pn - 1]).lte("op_date", py + "-" + QEND[pn - 1])
+  ]);
+  if (res[0].error || res[1].error) return;
+  var ca = (res[1].data || []).reduce(function (s, o) { return s + Number(o.amount); }, 0);
+  DECL = { period: period, y: py, n: pn, due: due, ca: ca, done: res[0].data };
+  var box = $("urs"); box.textContent = ""; box.className = "urs";
+  var left = daysTo(due), show = !DECL.done && left >= -30;
+  var bell = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  var w = el("span", "", "w");
+  if (show) {
+    if (left < 0) box.classList.add("late");
+    w.appendChild(el("b", left < 0 ? "Déclaration URSSAF en retard" : left === 0 ? "Déclaration URSSAF aujourd'hui" : "Déclaration URSSAF dans " + left + " jour" + (left > 1 ? "s" : "")));
+    w.appendChild(el("small", eur0(Math.round(ca)) + " à déclarer (" + qName(pn) + " " + py + ") avant le " + longDate(due)));
+  } else {
+    box.classList.add("calm");
+    var ny = cur === 4 ? y + 1 : y, nn = cur === 4 ? 1 : cur + 1;
+    w.appendChild(el("b", DECL.done ? "URSSAF du " + qName(pn) + " déclarée ✓" : "Prochaine déclaration URSSAF"));
+    w.appendChild(el("small", qName(cur) + " " + y + " : à faire du " + longDate(ny + "-" + QSTART[nn - 1]) + " au " + longDate(dueOf(y, cur))));
+  }
+  box.innerHTML = bell; box.appendChild(w);
+  if (!show && !DECL.done) return;
+  var b = el("button", "Voir"); b.type = "button"; b.setAttribute("aria-label", "Voir la déclaration du " + qName(pn));
+  b.onclick = openDecl; box.appendChild(b);
+}
+function openDecl() {
+  if (!DECL) return;
+  var d = DECL, amt = Math.round(d.ca);
+  $("dclt").textContent = "Déclaration URSSAF · " + qName(d.n) + " " + d.y;
+  $("dcls").textContent = "Recettes encaissées du " + longDate(d.y + "-" + QSTART[d.n - 1]) + " au " + longDate(d.y + "-" + QEND[d.n - 1]) + ". À déclarer et payer avant le " + longDate(d.due) + " " + d.due.slice(0, 4) + ".";
+  $("dclca").textContent = eur0(amt);
+  $("dclcol").textContent = "Cotisations estimées (" + pctTxt(RATE) + ")";
+  $("dclco").textContent = eur(d.ca * RATE / 100);
+  $("dclcopy").textContent = "Copier « " + amt + " »";
+  $("dclsteps").hidden = !!d.done; $("dclundo").hidden = !d.done;
+  $("dclmsg").textContent = d.done ? "Déclarée et payée le " + new Date(d.done.declared_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "." : "";
+  if ($("decl").showModal) $("decl").showModal(); else $("decl").setAttribute("open", "");
+}
+$("dclclose").onclick = function () { $("decl").close(); };
+$("dclcopy").onclick = async function () {
+  var amt = String(Math.round(DECL.ca));
+  try { await navigator.clipboard.writeText(amt); $("dclmsg").textContent = "Montant copié : " + amt; }
+  catch (e) { $("dclmsg").textContent = "Copie impossible, notez le montant : " + amt; }
+};
+$("dcldone").onclick = async function () {
+  var r = await sb.from("declarations").upsert({ period: DECL.period, amount: Math.round(DECL.ca), declared_at: new Date().toISOString() });
+  if (r.error) { $("dclmsg").textContent = "Erreur : " + r.error.message; return; }
+  $("decl").close(); loadDecl();
+};
+$("dclundob").onclick = async function () {
+  var r = await sb.from("declarations").delete().eq("period", DECL.period);
+  if (r.error) { $("dclmsg").textContent = "Erreur : " + r.error.message; return; }
+  $("decl").close(); loadDecl();
+};
 
 function csvCell(v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function exportOps(list, name) {
