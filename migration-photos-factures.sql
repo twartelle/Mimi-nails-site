@@ -58,7 +58,7 @@ begin
   values (p_day, p_hour, 'free',
           p_service
             || case when p_patch then ' + patch acrygel (1€)' else '' end
-            || case when p_french then ' + french chrome (5€)' else '' end
+            || case when p_french then ' + french / chrome (5€)' else '' end
             || case when p_nail_art then ' + nail art (prix sur devis)' else '' end,
           coalesce(p_nail_art,false), dur, p_name, p_contact, p_email, nullif(p_message,''), now(), pic)
   returning id into new_id;

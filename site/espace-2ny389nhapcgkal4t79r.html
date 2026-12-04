@@ -322,7 +322,7 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
       <label>Prestation<select id="edbase"></select></label>
       <fieldset class="opts2"><legend>Options</legend>
         <label class="ck"><input type="checkbox" id="edpatch">Patch acrygel (+ 1 €)</label>
-        <label class="ck"><input type="checkbox" id="edfrench">French chrome (+ 5 €)</label>
+        <label class="ck"><input type="checkbox" id="edfrench">French / chrome (+ 5 €)</label>
         <label class="ck"><input type="checkbox" id="ednail">Nail art</label>
         <label id="ednailp" hidden>Prix du nail art (€)<input type="number" id="ednailv" min="0" step="0.5" inputmode="decimal" placeholder="Laisser vide si sur devis"></label>
       </fieldset>
@@ -838,14 +838,14 @@ function parseSvc(s) {
   s = String(s || "");
   var base = SERVICES.filter(function (b) { return s.indexOf(b[0]) === 0; })[0];
   var m = /nail art \((\d+(?:[.,]\d+)?)\s*€\)/i.exec(s);
-  return { base: base ? base[0] : "", patch: /patch acrygel/i.test(s), french: /french chrome/i.test(s),
+  return { base: base ? base[0] : "", patch: /patch acrygel/i.test(s), french: /french\s*[\/,]?\s*chrome/i.test(s),
            nail: /nail art/i.test(s), nailPrice: m ? m[1].replace(",", ".") : "" };
 }
 function buildSvc(o) {
   var b = SERVICES.filter(function (x) { return x[0] === o.base; })[0];
   if (!b) return null;
   var np = String(o.nailPrice || "").replace(",", ".");
-  var service = b[0] + (o.patch ? " + patch acrygel (1€)" : "") + (o.french ? " + french chrome (5€)" : "") +
+  var service = b[0] + (o.patch ? " + patch acrygel (1€)" : "") + (o.french ? " + french / chrome (5€)" : "") +
     (o.nail ? (np !== "" && +np >= 0 ? " + nail art (" + (Math.round(+np * 100) / 100) + "€)" : " + nail art (prix sur devis)") : "");
   return { service: service, duration: b[1] + (o.nail ? 15 : 0) + (o.patch ? 10 : 0) + (o.french ? 10 : 0), nail_art: !!o.nail };
 }
