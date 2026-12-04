@@ -3,7 +3,16 @@
 // - en attente -> validé : confirmation à la cliente (logo, .ics, avis, Instagram) + ajout dans Google Agenda
 // - en attente -> libre  : demande refusée ; e-mail à la cliente
 // - validé -> libre      : annulation ; retrait de Google Agenda + e-mails à la cliente et à la gérante
+// Webhook sur la table ledger (encaissement d'un rendez-vous) : e-mail de remerciement + avis Google.
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+// Clé secrète (nouveau système de clés Supabase), sinon l'ancienne clé service_role.
+function adminKey(): string {
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); if (k.default) return k.default; } catch { /* rien */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = () => createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 
 const USER = Deno.env.get("GMAIL_USER") ?? "";
 const PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
@@ -155,6 +164,7 @@ ${row("Cliente", esc(r.client_name))}
 ${row("Téléphone", `<a href="tel:${tel}" style="color:#6B432F">${esc(r.client_contact)}</a>`)}
 ${row("E-mail", `<a href="mailto:${email}" style="color:#6B432F">${email}</a>`)}
 ${r.message ? row("Message", `<span style="font-weight:400;font-style:italic">« ${esc(r.message)} »</span>`) : ""}
+${r.photo ? row("Photo d'inspiration", "En pièce jointe de cet e-mail") : ""}
 </table>
 ${button(`tel:${tel}`, "Appeler", true)}${button(`${SITE}/sms.html?n=${encodeURIComponent(tel)}`, "Envoyer un SMS", false)}
 <p style="margin:14px 0 0;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">${request
@@ -297,9 +307,26 @@ Chez Mimi nails · ${esc(ADDRESS)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
+// Photo d'inspiration déposée par la cliente (stockage privé), en pièce jointe pour la gérante.
+async function inspiration(r: any) {
+  if (!r.photo || !/^inspi\/[0-9a-f-]{36}\.jpg$/.test(r.photo)) return [];
+  try {
+    const { data, error } = await db().storage.from("inspirations").download(r.photo);
+    if (error || !data) { console.log("photo introuvable :", error?.message); return []; }
+    const bytes = new Uint8Array(await data.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return [{ filename: "inspiration.jpg", contentType: "image/jpeg", encoding: "base64" as const, content: btoa(bin) }];
+  } catch (e) {
+    console.log("photo illisible :", String(e));
+    return [];
+  }
+}
+
 async function sendRequest(r: any) {
   const { dayLabel, hourLabel } = labels(r);
   const from = `Chez Mimi nails <${USER}>`, email = one(r.client_email);
+  const photo = await inspiration(r);
   const c = smtp();
   try {
     await c.send({
@@ -313,9 +340,11 @@ async function sendRequest(r: any) {
         `Téléphone : ${one(r.client_contact)}`,
         `E-mail : ${email}`,
         r.message ? `Message : ${one(r.message)}` : "",
+        photo.length ? `Photo d'inspiration : en pièce jointe` : "",
         ``, `Valider ou refuser : ${SITE}/espace-2ny389nhapcgkal4t79r.html`,
       ].join("\n"),
       html: ownerHtml(r, dayLabel, rangeLabel(r), true),
+      ...(photo.length ? { attachments: photo } : {}),
     });
     if (validEmail(email)) {
       await c.send({
@@ -461,13 +490,85 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
   }
 }
 
+// Encaissement : remerciement + demande d'avis Google, une seule fois par rendez-vous.
+// On attend un peu : le bouton « Annuler » de l'espace personnel peut retirer l'encaissement juste après.
+async function thank(ledgerId: string, slotId: string) {
+  await new Promise((ok) => setTimeout(ok, 30000));
+  const d = db();
+  const { data: op, error: opErr } = await d.from("ledger").select("id").eq("id", ledgerId).maybeSingle();
+  if (opErr) { console.log("lecture impossible :", opErr.message); return; }
+  if (!op) { console.log("encaissement annulé : pas de remerciement"); return; }
+  const { data: claimed } = await d.from("slots").update({ thanked_at: new Date().toISOString() })
+    .eq("id", slotId).is("thanked_at", null).select("*");
+  const r = claimed?.[0];
+  if (!r) { console.log("déjà remerciée ou rendez-vous introuvable"); return; }
+  const email = one(r.client_email);
+  if (!validEmail(email)) return;
+  const c = smtp();
+  try {
+    await c.send({
+      from: `Chez Mimi nails <${USER}>`, to: email, replyTo: USER,
+      subject: mimeSubject(`Merci pour votre visite chez Mimi nails`),
+      content: [
+        `Bonjour ${one(r.client_name)},`, ``,
+        `Merci pour votre visite chez Mimi nails ! J'espère que vos ongles vous plaisent.`, ``,
+        `Votre avis m'aide beaucoup : il ne prend qu'une minute.`,
+        `Laisser un avis Google : ${REVIEWS}`, ``,
+        `Retrouvez les dernières créations sur Instagram : ${INSTAGRAM}`,
+        `Prochain rendez-vous : ${SITE}/#reserver`, ``,
+        `À bientôt,`, `Chez Mimi nails`,
+      ].join("\n"),
+      html: thanksHtml(r),
+    });
+    console.log("remerciement envoyé");
+  } catch (e) {
+    console.log("remerciement non envoyé :", String(e));
+    await d.from("slots").update({ thanked_at: null }).eq("id", slotId);
+  } finally {
+    await c.close();
+  }
+}
+
+function thanksHtml(r: any) {
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light"><title>Merci pour votre visite</title></head>
+<body style="margin:0;padding:0;background:#F0E8DD">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0E8DD"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
+<tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
+<h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Merci pour votre visite&nbsp;!</h1>
+<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci d'être venue chez Mimi nails. J'espère que vos ongles vous plaisent&nbsp;!</p>
+<p style="margin:0 0 12px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Votre avis m'aide énormément à me faire connaître. Il ne prend qu'une minute&nbsp;:</p>
+${button(REVIEWS, "★ Laisser un avis Google", true)}
+</td></tr>
+<tr><td align="center" style="padding:22px 10px 6px">
+<p style="margin:0 0 10px;font:16px/1.5 Georgia,'Times New Roman',serif;color:#6B432F">Envie de voir les dernières créations ou de revenir&nbsp;?</p>
+${button(INSTAGRAM, "Instagram", false)}${button(`${SITE}/#reserver`, "Reprendre rendez-vous", false)}
+</td></tr>
+<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.com</a>
+</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 Deno.serve(async (req) => {
   const got = (req.headers.get("x-webhook-secret") ?? "").trim();
   if (!SECRET || got !== SECRET.trim()) {
     console.log(`secret refusé : reçu ${got.length} caractères, attendu ${(SECRET ?? "").trim().length}`);
     return new Response("forbidden", { status: 403 });
   }
-  const { record, old_record } = await req.json();
+  const body = await req.json();
+  const { record, old_record } = body;
+  // Encaissement d'un rendez-vous (table ledger) : remerciement en arrière-plan.
+  if (body.table === "ledger") {
+    if (body.type === "INSERT" && record?.kind === "recette" && record?.slot_id) {
+      // @ts-ignore EdgeRuntime est fourni par Supabase
+      EdgeRuntime.waitUntil(thank(record.id, record.slot_id));
+      return new Response("thanks scheduled");
+    }
+    return new Response("ignored");
+  }
   const was = old_record?.status, now = record?.status;
 
   // Rendez-vous validé puis annulé depuis l'Espace personnel.

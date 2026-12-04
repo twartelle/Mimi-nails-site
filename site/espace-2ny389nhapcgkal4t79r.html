@@ -127,6 +127,29 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 .sum div{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0}
 .sum b{font-variant-numeric:tabular-nums;color:var(--brown)}
 details.set{margin-top:1rem}details.set summary{cursor:pointer;color:var(--muted);font-size:.92rem;min-height:2.5rem;display:flex;align-items:center}
+dialog#ed{border:0;border-radius:1.2rem;padding:1.1rem 1.1rem 1rem;background:var(--bg);color:var(--text);width:min(32rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto}
+dialog#ed::backdrop{background:rgba(39,26,21,.55)}
+dialog#ed h3{margin:0 0 .2rem;font:600 1.3rem var(--serif);color:var(--brown)}
+dialog#ed form{gap:.8rem}
+.ck{display:flex!important;flex-direction:row;align-items:center;gap:.6rem;font-weight:600;min-height:2.6rem;cursor:pointer}
+.ck input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--brown);margin:0}
+fieldset.opts2{border:1px solid var(--line2);border-radius:1rem;padding:.4rem .9rem .6rem;margin:0;min-width:0}
+fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-size:.92rem}
+.danger{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;border-top:1px solid var(--line2);margin-top:.4rem;padding-top:.4rem}
+.lnk{border:0;background:none;color:var(--brown);text-decoration:underline;font:600 .92rem var(--sans);cursor:pointer;min-height:2.6rem;padding:0}
+.lnk.bad{color:var(--bad)}
+.op .lbtn{flex:1;min-width:0;border:0;background:none;text-align:left;color:inherit;font:inherit;padding:0;cursor:pointer;line-height:1.3}
+.op .lbtn b{display:block;font-size:.97rem}.op .lbtn small{display:block;color:var(--muted);font-size:.84rem}
+.op .clip{border:0;background:transparent;color:var(--brown);cursor:pointer;width:2.2rem;height:2.2rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.inv-t{display:block;font-weight:600;color:var(--muted);font-size:.9rem;margin:.4rem 0 .4rem}
+.inv .duo{margin:0}
+.inv .btn2{gap:.45rem}
+.insp{width:100%;max-width:15rem;border-radius:.8rem;margin-top:.5rem;display:block;border:1px solid var(--line2)}
+.tc .tools{display:flex;gap:.2rem 1.1rem;flex-wrap:wrap;margin-top:.35rem}
+.tc .tools button{border:0;background:none;color:var(--brown);text-decoration:underline;font:600 .86rem var(--sans);cursor:pointer;min-height:2.4rem;padding:0}
+.tc .tools .bad{color:var(--bad)}
+.ag .more .row2{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.ag .more .row2 .btn2{margin-top:0}
 .ok-msg{background:var(--okbg);color:var(--ok);border-radius:.9rem;padding:.6rem .9rem;font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem}
 .ok-msg span{flex:1}.ok-msg button{border:0;background:none;color:inherit;font:700 .9rem var(--sans);text-decoration:underline;cursor:pointer;min-height:2.2rem}
 </style>
@@ -249,6 +272,17 @@ details.set{margin-top:1rem}details.set summary{cursor:pointer;color:var(--muted
       <button class="btn2" type="button" id="expbtn" aria-expanded="false" aria-controls="exppanel">Exporter</button>
     </div>
 
+    <div class="inv">
+      <span class="inv-t">Ajouter une facture (lue automatiquement)</span>
+      <div class="duo">
+        <button class="btn2" type="button" id="invcam"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Photo</button>
+        <button class="btn2" type="button" id="invfile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Fichier ou PDF</button>
+      </div>
+      <input type="file" id="invc" accept="image/*" capture="environment" hidden>
+      <input type="file" id="invf" accept="image/*,application/pdf" hidden>
+      <p class="note" id="invmsg" role="status"></p>
+    </div>
+
     <div class="panel" id="oppanel" hidden>
       <h3>Ajouter une opération</h3>
       <form id="opf">
@@ -257,6 +291,7 @@ details.set{margin-top:1rem}details.set summary{cursor:pointer;color:var(--muted
         <label>Libellé<input id="olabel" required maxlength="200" placeholder="Ex. : vernis, limes, pose hors site…"></label>
         <div class="row"><label>Montant (€)<input type="number" id="oamount" required min="0" step="0.01" inputmode="decimal"></label>
           <label>Mode de paiement<select id="omethod"></select></label></div>
+        <p class="note" id="oinv" hidden></p>
         <button class="btn" type="submit">Ajouter</button>
       </form>
       <p class="note" id="omsg" role="status"></p>
@@ -278,6 +313,34 @@ details.set{margin-top:1rem}details.set summary{cursor:pointer;color:var(--muted
 
   <p style="text-align:center;margin-top:2rem"><button class="btn2" id="out" type="button">Se déconnecter</button></p>
 </section>
+
+<dialog id="ed" aria-labelledby="edt">
+  <form id="edf">
+    <h3 id="edt">Modifier la prestation</h3>
+    <p class="note" id="edsub" style="margin:0"></p>
+    <div id="ed-svc" style="display:grid;gap:.8rem">
+      <label>Prestation<select id="edbase"></select></label>
+      <fieldset class="opts2"><legend>Options</legend>
+        <label class="ck"><input type="checkbox" id="edpatch">Patch acrygel (+ 1 €)</label>
+        <label class="ck"><input type="checkbox" id="edfrench">French chrome (+ 5 €)</label>
+        <label class="ck"><input type="checkbox" id="ednail">Nail art</label>
+        <label id="ednailp" hidden>Prix du nail art (€)<input type="number" id="ednailv" min="0" step="0.5" inputmode="decimal" placeholder="Laisser vide si sur devis"></label>
+      </fieldset>
+    </div>
+    <div id="ed-op" style="display:grid;gap:.8rem">
+      <label id="edlabelw">Libellé<input id="edlabel" maxlength="200"></label>
+      <div class="row"><label>Date<input type="date" id="eddate"></label><label>Mode de paiement<select id="edmethod"></select></label></div>
+      <label>Montant (€)<input type="number" id="edamount" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <p class="note" id="edtot" style="margin:0"></p>
+    <p class="note" id="edmsg" role="status" style="margin:0"></p>
+    <div class="duo" style="margin:.2rem 0 0"><button class="btn" type="submit" id="edsave">Enregistrer</button><button class="btn2" type="button" id="edclose">Fermer</button></div>
+    <div class="danger" id="eddanger">
+      <button type="button" class="lnk" id="edunpay">Remettre dans « À encaisser »</button>
+      <button type="button" class="lnk bad" id="eddel">Supprimer définitivement</button>
+    </div>
+  </form>
+</dialog>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -318,7 +381,7 @@ function showSub(name) {
 Object.keys(SUBS).forEach(function (k) { $("s-" + k).onclick = function () { showSub(k); }; });
 
 // Libère le moment (e-mails envoyés grâce au passage à « libre »), puis efface la ligne.
-var CLEAR = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null };
+var CLEAR = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null, photo: null };
 async function release(x) {
   var u = await sb.from("slots").update(CLEAR).eq("id", x.id).eq("status", x.status);
   if (u.error) { alert("Erreur : " + u.error.message); return false; }
@@ -351,6 +414,21 @@ function buildItem(x, open) {
   more.appendChild(p);
   if (x.client_email) { var pe = el("p", ""), ae = el("a", x.client_email); ae.href = "mailto:" + x.client_email; pe.appendChild(ae); more.appendChild(pe); }
   if (x.message) more.appendChild(el("p", "« " + x.message + " »", "note"));
+  if (x.photo) {
+    var pb = el("button", "Voir la photo d’inspiration", "lnk"); pb.type = "button";
+    pb.onclick = async function () {
+      pb.disabled = true;
+      var u = await sb.storage.from("inspirations").createSignedUrl(x.photo, 3600);
+      if (u.error) { pb.textContent = "Photo indisponible"; return; }
+      var im = el("img", "", "insp"); im.src = u.data.signedUrl; im.alt = "Modèle souhaité par " + (x.client_name || "la cliente");
+      pb.replaceWith(im);
+    };
+    more.appendChild(pb);
+  }
+  var row2 = el("div", "", "row2");
+  var mb = el("button", "Modifier la prestation", "btn2"); mb.type = "button";
+  mb.onclick = function () { editSlot(x, refresh); };
+  row2.appendChild(mb);
   if (!wait) {
     var b = el("button", "Annuler le rendez-vous", "btn2"); b.type = "button";
     b.onclick = async function () {
@@ -358,8 +436,9 @@ function buildItem(x, open) {
       b.disabled = true;
       if (await release(x)) refresh(); else b.disabled = false;
     };
-    more.appendChild(b);
+    row2.appendChild(b);
   }
+  more.appendChild(row2);
   det.appendChild(more); box.appendChild(det);
   if (wait) {
     var acts = el("div", "", "acts");
@@ -497,11 +576,11 @@ function renderProp() {
   });
   $("psave").hidden = !proposals.length;
 }
-function toJpeg(file) {
+function toJpeg(file, max) {
   return new Promise(function (ok, ko) {
     var img = new Image(), u = URL.createObjectURL(file);
     img.onload = function () {
-      var r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      var r = Math.min(1, (max || 1600) / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
       ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
@@ -638,18 +717,21 @@ function renderCompta() {
   if (!month.length) box.appendChild(el("p", "Aucune opération ce mois-ci.", "note"));
   list.forEach(function (o) {
     var row = el("div", "", "op");
-    var l = el("div", "", "l");
+    var l = el("button", "", "lbtn"); l.type = "button";
+    l.setAttribute("aria-label", "Modifier : " + (o.client ? o.client + ", " : "") + svcName(o.label) + ", " + eur(Number(o.amount)));
     l.appendChild(el("b", (o.client ? o.client + " · " : "") + svcName(o.label)));
     l.appendChild(el("small", shortDate(o.op_date) + " · " + (o.kind === "depense" ? "Dépense · " : "") + (MLAB[o.method] || o.method)));
+    l.onclick = function () { editOp(o); };
     row.appendChild(l);
+    if (o.invoice_path) {
+      var clip = el("button", "", "clip"); clip.type = "button"; clip.setAttribute("aria-label", "Voir la facture");
+      clip.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
+      clip.onclick = function () { openInvoice(o.invoice_path); };
+      row.appendChild(clip);
+    }
     row.appendChild(el("span", (o.kind === "depense" ? "− " : "+ ") + eur(Number(o.amount)), "a" + (o.kind === "depense" ? " dep" : "")));
     var del = el("button", "✕", "x"); del.type = "button"; del.setAttribute("aria-label", "Supprimer " + o.label + ", " + eur(Number(o.amount)));
-    del.onclick = async function () {
-      if (!confirm("Supprimer cette opération (" + o.label + ", " + eur(Number(o.amount)) + ") ?" + (o.slot_id ? " Le rendez-vous repassera dans « À encaisser »." : ""))) return;
-      var d = await sb.from("ledger").delete().eq("id", o.id);
-      if (d.error) { alert("Erreur : " + d.error.message); return; }
-      loadCompta();
-    };
+    del.onclick = function () { deleteOp(o); };
     row.appendChild(del);
     box.appendChild(row);
   });
@@ -693,7 +775,7 @@ async function loadToCash() {
     amtBox.appendChild(amt); amtBox.appendChild(document.createTextNode("€"));
     top.appendChild(amtBox);
     c.appendChild(top);
-    if (x.nail_art) c.appendChild(el("p", "Nail art sur devis : ajoutez son prix au montant.", "note"));
+    if (x.nail_art && !/nail art \(\d/i.test(x.service || "")) c.appendChild(el("p", "Nail art sur devis : indiquez son prix avec « Modifier la prestation ».", "note"));
     var pays = el("div", "", "pays");
     async function pay(method, btnEl) {
       var v = parseFloat(String(amt.value).replace(",", "."));
@@ -701,15 +783,21 @@ async function loadToCash() {
       Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = true; });
       var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service, client: x.client_name, amount: v, method: method, slot_id: x.id }).select("id").single();
       if (ins.error) { alert("Erreur : " + ins.error.message); Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = false; }); return; }
-      lastCash = { id: ins.data.id, text: (x.client_name || "Cliente") + " : " + eur(v) + " en " + MLAB[method].toLowerCase() };
+      lastCash = { id: ins.data.id, text: (x.client_name || "Cliente") + " : " + eur(v) + " en " + MLAB[method].toLowerCase() + (x.client_email && !x.thanked_at ? ". Un e-mail de remerciement avec le lien d’avis Google part dans 30 s." : "") };
       showCashMsg();
       loadCompta();
     }
     ["carte", "especes", "virement"].forEach(function (k) { var pb = el("button", MLAB[k]); pb.type = "button"; pb.onclick = function () { pay(k, pb); }; pays.appendChild(pb); });
     c.appendChild(pays);
-    var other = el("div", "", "other"), ob = el("button", "Chèque ou autre"); ob.type = "button";
+    var tools = el("div", "", "tools");
+    var ob = el("button", "Chèque ou autre"); ob.type = "button";
     ob.onclick = function () { var w = prompt("Moyen de paiement : tapez « chèque » ou « autre »", "chèque"); if (w == null) return; pay(/ch/i.test(w) ? "cheque" : "autre"); };
-    other.appendChild(ob); c.appendChild(other);
+    var eb = el("button", "Modifier la prestation"); eb.type = "button";
+    eb.onclick = function () { editSlot(x, loadToCash); };
+    var db = el("button", "Supprimer", "bad"); db.type = "button";
+    db.setAttribute("aria-label", "Supprimer définitivement le rendez-vous de " + (x.client_name || "la cliente"));
+    db.onclick = function () { wipe(x.id, null); };
+    tools.appendChild(ob); tools.appendChild(eb); tools.appendChild(db); c.appendChild(tools);
     box.appendChild(c);
   });
 }
@@ -729,10 +817,198 @@ function showCashMsg() {
 $("opf").addEventListener("submit", async function (e) {
   e.preventDefault();
   var v = parseFloat(String($("oamount").value).replace(",", "."));
-  var r = await sb.from("ledger").insert({ op_date: $("odate").value, kind: $("okind").value, label: $("olabel").value.trim(), amount: v, method: $("omethod").value });
+  var r = await sb.from("ledger").insert({ op_date: $("odate").value, kind: $("okind").value, label: $("olabel").value.trim(), amount: v, method: $("omethod").value, invoice_path: pendingInvoice });
   $("omsg").textContent = r.error ? "Erreur : " + r.error.message : "Opération ajoutée.";
-  if (!r.error) { $("olabel").value = ""; $("oamount").value = ""; if ($("odate").value.slice(0, 7) !== $("cmonth").value) $("cmonth").value = $("odate").value.slice(0, 7); loadCompta(); }
+  if (!r.error) { setInvoice(null); $("invmsg").textContent = ""; $("olabel").value = ""; $("oamount").value = ""; if ($("odate").value.slice(0, 7) !== $("cmonth").value) $("cmonth").value = $("odate").value.slice(0, 7); loadCompta(); }
 });
+
+// ---- Modifier une prestation (avant ou après encaissement) ----
+var SERVICES = [
+  ["Vernis semi-permanent (28€)", 45], ["Dépose + repose vernis semi-permanent (30€)", 60],
+  ["Vernis semi-permanent renforcé (33€)", 75], ["Dépose + repose vernis renforcé (35€)", 90],
+  ["Gel / Remplissage gel (40€)", 120], ["Rallongement demi-capsule, Popit (45€)", 135],
+  ["Dépose complète + soin des ongles (15€)", 30]
+];
+(function () {
+  var sel = $("edbase");
+  SERVICES.forEach(function (b) { var o = document.createElement("option"); o.value = b[0]; o.textContent = b[0].replace(/\s*\((\d+)€\)/, " — $1 €"); sel.appendChild(o); });
+  fillMethods($("edmethod"));
+})();
+function parseSvc(s) {
+  s = String(s || "");
+  var base = SERVICES.filter(function (b) { return s.indexOf(b[0]) === 0; })[0];
+  var m = /nail art \((\d+(?:[.,]\d+)?)\s*€\)/i.exec(s);
+  return { base: base ? base[0] : "", patch: /patch acrygel/i.test(s), french: /french chrome/i.test(s),
+           nail: /nail art/i.test(s), nailPrice: m ? m[1].replace(",", ".") : "" };
+}
+function buildSvc(o) {
+  var b = SERVICES.filter(function (x) { return x[0] === o.base; })[0];
+  if (!b) return null;
+  var np = String(o.nailPrice || "").replace(",", ".");
+  var service = b[0] + (o.patch ? " + patch acrygel (1€)" : "") + (o.french ? " + french chrome (5€)" : "") +
+    (o.nail ? (np !== "" && +np >= 0 ? " + nail art (" + (Math.round(+np * 100) / 100) + "€)" : " + nail art (prix sur devis)") : "");
+  return { service: service, duration: b[1] + (o.nail ? 15 : 0) + (o.patch ? 10 : 0) + (o.french ? 10 : 0), nail_art: !!o.nail };
+}
+function readEd() {
+  return { base: $("edbase").value, patch: $("edpatch").checked, french: $("edfrench").checked, nail: $("ednail").checked, nailPrice: $("ednailv").value };
+}
+function fillEd(p) {
+  $("edbase").value = p.base || SERVICES[0][0];
+  $("edpatch").checked = p.patch; $("edfrench").checked = p.french; $("ednail").checked = p.nail;
+  $("ednailv").value = p.nailPrice; $("ednailp").hidden = !p.nail;
+}
+var ED = null; // { mode: "slot"|"op", x, after, svc: bool }
+function edRecalc() {
+  $("ednailp").hidden = !$("ednail").checked;
+  if (!ED || !ED.svc) return;
+  var b = buildSvc(readEd()); if (!b) return;
+  var p = priceOf(b.service);
+  $("edtot").textContent = "Prix : " + eur(p) + (/sur devis/.test(b.service) ? " + nail art sur devis" : "") + " · Durée : " + Math.floor(b.duration / 60) + " h " + String(b.duration % 60).padStart(2, "0");
+  if (ED.mode === "op" && ED.autoAmount) $("edamount").value = p;
+}
+["edbase", "edpatch", "edfrench", "ednail", "ednailv"].forEach(function (id) { $(id).addEventListener(id === "ednailv" ? "input" : "change", edRecalc); });
+$("edamount").addEventListener("input", function () { if (ED) ED.autoAmount = false; });
+$("edclose").onclick = function () { $("ed").close(); };
+function openEd() { $("edmsg").textContent = ""; if ($("ed").showModal) $("ed").showModal(); else $("ed").setAttribute("open", ""); }
+
+function editSlot(x, after) {
+  ED = { mode: "slot", x: x, after: after, svc: true };
+  $("edt").textContent = "Modifier la prestation";
+  $("edsub").textContent = (x.client_name || "Cliente") + " · " + label(x.day) + " · " + hm(x.hour);
+  $("ed-svc").hidden = false; $("ed-op").hidden = true; $("eddanger").hidden = true;
+  fillEd(parseSvc(x.service)); edRecalc(); openEd();
+}
+function editOp(o) {
+  var p = o.kind === "recette" ? parseSvc(o.label) : { base: "" };
+  ED = { mode: "op", x: o, svc: !!p.base, autoAmount: false };
+  $("edt").textContent = o.kind === "depense" ? "Modifier la dépense" : "Modifier l’encaissement";
+  $("edsub").textContent = (o.client ? o.client + " · " : "") + shortDate(o.op_date);
+  $("ed-svc").hidden = !p.base; $("ed-op").hidden = false; $("edlabelw").hidden = !!p.base;
+  if (p.base) fillEd(p);
+  $("edlabel").value = o.label; $("eddate").value = o.op_date; $("edmethod").value = o.method; $("edamount").value = Number(o.amount);
+  $("eddanger").hidden = false; $("edunpay").hidden = !o.slot_id;
+  $("edtot").textContent = ""; if (p.base) edRecalc();
+  ED.autoAmount = !!p.base && Math.abs(priceOf(o.label) - Number(o.amount)) < 0.005;
+  openEd();
+}
+$("edf").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!ED) return;
+  var x = ED.x, btn = $("edsave"); btn.disabled = true;
+  try {
+    if (ED.mode === "slot") {
+      var b = buildSvc(readEd());
+      var u = await sb.from("slots").update(b).eq("id", x.id);
+      if (u.error) throw u.error;
+      $("ed").close(); (ED.after || refresh)();
+    } else {
+      var v = parseFloat(String($("edamount").value).replace(",", "."));
+      if (!(v >= 0)) { $("edamount").focus(); throw { message: "montant invalide" }; }
+      var row = { op_date: $("eddate").value || x.op_date, method: $("edmethod").value, amount: v };
+      var nb = ED.svc ? buildSvc(readEd()) : null;
+      row.label = nb ? nb.service : ($("edlabel").value.trim() || x.label);
+      var r = await sb.from("ledger").update(row).eq("id", x.id);
+      if (r.error) throw r.error;
+      if (nb && x.slot_id) await sb.from("slots").update(nb).eq("id", x.slot_id);
+      $("ed").close(); loadCompta();
+    }
+  } catch (err) {
+    $("edmsg").textContent = "Erreur : " + (err && err.message || err);
+  } finally { btn.disabled = false; }
+});
+$("edunpay").onclick = async function () {
+  if (!ED || ED.mode !== "op") return;
+  if (!confirm("Retirer cet encaissement ? Le rendez-vous repassera dans « À encaisser ».")) return;
+  var d = await sb.from("ledger").delete().eq("id", ED.x.id);
+  if (d.error) { $("edmsg").textContent = "Erreur : " + d.error.message; return; }
+  $("ed").close(); loadCompta();
+};
+$("eddel").onclick = function () { if (ED && ED.mode === "op") { $("ed").close(); deleteOp(ED.x); } };
+
+// Suppression définitive : l'opération, le rendez-vous passé qui y est lié et la facture jointe.
+async function wipe(slotId, op) {
+  var msg = slotId
+    ? "Supprimer définitivement cette prestation ?\n\nElle disparaîtra de votre comptabilité et ne reviendra pas dans « À encaisser ». Aucun e-mail n’est envoyé à la cliente.\n\nCette action est irréversible."
+    : "Supprimer définitivement cette opération (" + op.label + ", " + eur(Number(op.amount)) + ") ?" + (op.invoice_path ? " La facture jointe sera aussi supprimée." : "") + "\n\nCette action est irréversible.";
+  if (!confirm(msg)) return;
+  var ops = op ? [op] : [];
+  if (slotId) { var l = await sb.from("ledger").select("*").eq("slot_id", slotId); ops = ops.concat((l.data || []).filter(function (z) { return !op || z.id !== op.id; })); }
+  var files = ops.map(function (z) { return z.invoice_path; }).filter(Boolean);
+  var ids = ops.map(function (z) { return z.id; });
+  if (ids.length) { var d = await sb.from("ledger").delete().in("id", ids); if (d.error) { alert("Erreur : " + d.error.message); return; } }
+  if (files.length) await sb.storage.from("factures").remove(files);
+  if (slotId) {
+    var s = await sb.from("slots").select("photo,day").eq("id", slotId).maybeSingle();
+    if (s.data && s.data.day <= today()) {
+      await sb.from("slots").delete().eq("id", slotId).eq("status", "booked");
+      if (s.data.photo) await sb.storage.from("inspirations").remove([s.data.photo]);
+    }
+  }
+  lastCash = null; showCashMsg(); loadCompta();
+}
+function deleteOp(o) { wipe(o.slot_id || null, o); }
+
+// ---- Factures lues par l'API Claude ----
+var INVOICE_FN = "read-invoice";
+var pendingInvoice = null;
+function setInvoice(path) {
+  pendingInvoice = path;
+  var n = $("oinv"); n.textContent = ""; n.hidden = !path;
+  if (!path) return;
+  n.appendChild(document.createTextNode("Facture jointe. "));
+  var v = el("button", "Voir", "lnk"); v.type = "button"; v.onclick = function () { openInvoice(path); };
+  var r = el("button", "Retirer", "lnk"); r.type = "button"; r.style.marginLeft = ".8rem";
+  r.onclick = function () { sb.storage.from("factures").remove([path]); setInvoice(null); };
+  n.appendChild(v); n.appendChild(r);
+}
+function openInvoice(path) {
+  var w = window.open("", "_blank");
+  sb.storage.from("factures").createSignedUrl(path, 600).then(function (u) {
+    if (u.error) { if (w) w.close(); alert("Facture introuvable."); return; }
+    if (w) w.location = u.data.signedUrl; else location.href = u.data.signedUrl;
+  });
+}
+function fileB64(file) {
+  return new Promise(function (ok, ko) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1]); }; fr.onerror = ko; fr.readAsDataURL(file); });
+}
+function b64Blob(b64, type) { var bin = atob(b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: type }); }
+function uuid() { return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
+$("invcam").onclick = function () { $("invc").click(); };
+$("invfile").onclick = function () { $("invf").click(); };
+["invc", "invf"].forEach(function (id) { $(id).addEventListener("change", readInvoice); });
+async function readInvoice() {
+  var f = this.files && this.files[0]; if (!f) return; this.value = "";
+  var msg = $("invmsg");
+  var pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+  if (pdf && f.size > 9.5e6) { msg.textContent = "Ce PDF est trop lourd (10 Mo maximum)."; return; }
+  msg.textContent = "Lecture de la facture…";
+  try {
+    var type = pdf ? "application/pdf" : "image/jpeg";
+    var b64 = pdf ? await fileB64(f) : await toJpeg(f, 2000);
+    var path = today().slice(0, 7) + "/" + uuid() + (pdf ? ".pdf" : ".jpg");
+    var up = await sb.storage.from("factures").upload(path, pdf ? f : b64Blob(b64, type), { contentType: type, upsert: false });
+    if (up.error) throw new Error("envoi du fichier : " + up.error.message);
+    var r = await sb.functions.invoke(INVOICE_FN, { body: { file: b64, type: type } });
+    var d = r.data || {};
+    if (r.error || d.error) {
+      var why = d.error || (r.error && r.error.message) || "réponse vide";
+      try { if (r.error && r.error.context) { var j = await r.error.context.json(); why = j.error || why; } } catch (x) {}
+      setInvoice(path); openOpPanel();
+      msg.textContent = "La facture est jointe, mais n’a pas pu être lue (" + why + "). Remplissez les champs à la main.";
+      return;
+    }
+    $("okind").value = "depense";
+    $("odate").value = d.date || today();
+    $("olabel").value = [d.supplier, d.object].filter(Boolean).join(" – ") || "Facture";
+    $("oamount").value = d.amount != null ? d.amount : "";
+    $("omethod").value = d.method || "carte";
+    setInvoice(path); openOpPanel();
+    msg.textContent = "Facture lue : vérifiez les informations ci-dessous, puis touchez « Ajouter »." + (d.notes ? " Remarque : " + d.notes : "");
+  } catch (e) {
+    msg.textContent = "Impossible de lire la facture (" + ((e && e.message) || "erreur") + ").";
+  }
+}
+function openOpPanel() { $("oppanel").hidden = false; $("opadd").setAttribute("aria-expanded", "true"); $("oppanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 
 function csvCell(v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function exportOps(list, name) {

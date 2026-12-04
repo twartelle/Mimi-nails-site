@@ -95,6 +95,12 @@ textarea{min-height:5rem;resize:vertical}
 .svc[aria-checked="true"] i{border:6px solid var(--brown);background:var(--field)}
 .svc:focus-visible,.edit:focus-visible,.btn2:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .opts{border:0;margin:0;padding:0;display:grid;gap:.5rem;min-width:0}.opts legend{padding:0;margin:0 0 .5rem}
+.pic-add{display:flex;align-items:center;gap:.7rem;width:100%;min-height:3.2rem;border:1px dashed var(--line);border-radius:1rem;background:transparent;color:var(--brown);font:600 1rem var(--sans);padding:.7rem .9rem;text-align:left;cursor:pointer}
+.pic-add small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.pic-add:hover{background:var(--field)}
+.pic-prev{display:flex;align-items:center;gap:.9rem}
+.pic-add[hidden],.pic-prev[hidden]{display:none}
+.pic-prev img{width:5.5rem;height:5.5rem;object-fit:cover;border-radius:.8rem;border:1px solid var(--line)}
 .wiz .check{margin:0;width:100%;justify-content:flex-start;border-style:dashed;border-radius:1rem;padding:.8rem .9rem;min-height:3.2rem}
 .st-err{margin:0;color:var(--rose);font-weight:600}.st-err:empty{display:none}
 .nav{display:flex;gap:.6rem;margin-top:.4rem}
@@ -236,6 +242,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
       <label>Votre numéro de téléphone *<input id="ct" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +.]{10,20}" title="Numéro de téléphone, ex. 06 12 34 56 78"></label>
       <label>Votre e-mail * <small>pour recevoir la confirmation</small><input type="email" id="em" autocomplete="email" required maxlength="120"></label>
       <label>Précisions <small>facultatif</small><textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
+      <div class="pic">
+        <button type="button" class="pic-add" id="picbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Ajouter une photo du modèle souhaité <small>facultatif</small></span></button>
+        <input type="file" id="pic" accept="image/*" hidden>
+        <div class="pic-prev" id="picprev" hidden><img id="picimg" alt="Photo du modèle souhaité"><button type="button" class="btn2" id="picdel">Retirer la photo</button></div>
+      </div>
       <p class="note">Le moment est bloqué pour vous dès l’envoi. Vous recevez un e-mail de confirmation dès que la demande est validée.</p>
       <div class="nav"><button class="btn2" type="button" data-go="2">Retour</button><button class="btn wide" type="submit" id="send">Envoyer ma demande</button></div>
     </div>
@@ -383,6 +394,38 @@ async function loadSlots() {
 [nail, patch, french].forEach(function (c) { c.addEventListener("change", loadSlots); });
 go(1); loadSlots();
 
+// Photo d'inspiration (facultative) : réduite dans le navigateur, puis jointe à la demande.
+var picFile = null;
+$id("picbtn").onclick = function () { $id("pic").click(); };
+$id("pic").addEventListener("change", function () {
+  var f = this.files && this.files[0]; this.value = "";
+  if (!f || !/^image\//.test(f.type || "image/")) return;
+  picFile = f; $id("picimg").src = URL.createObjectURL(f);
+  $id("picprev").hidden = false; $id("picbtn").hidden = true;
+});
+$id("picdel").onclick = function () { picFile = null; $id("picprev").hidden = true; $id("picbtn").hidden = false; };
+function shrink(file) {
+  return new Promise(function (ok, ko) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(function (b) { b ? ok(b) : ko(new Error("conversion")); }, "image/jpeg", 0.85);
+    };
+    img.onerror = ko; img.src = u;
+  });
+}
+async function uploadPic() {
+  if (!picFile) return null;
+  try {
+    var blob = await shrink(picFile);
+    var path = "inspi/" + (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); })) + ".jpg";
+    var up = await sb.storage.from("inspirations").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    return up.error ? null : path;
+  } catch (x) { return null; }
+}
+
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
   ["nm", "ct", "em"].forEach(function (id) { var x = $id(id); x.value = x.value.trim(); });
@@ -392,6 +435,7 @@ form.addEventListener("submit", async function (e) {
   if (bad) { bad.reportValidity(); return; }
   if (!sb) return;
   send.disabled = true;
+  var photoPath = await uploadPic();
   var r = await sb.rpc("book_slot", {
     p_day: chosen.day,
     p_hour: chosen.hour,
@@ -402,13 +446,14 @@ form.addEventListener("submit", async function (e) {
     p_email: $id("em").value,
     p_message: $id("msg").value,
     p_patch: patch.checked,
-    p_french: french.checked
+    p_french: french.checked,
+    p_photo: photoPath
   });
   send.disabled = false;
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
   if (r.data === true) {
-    say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès qu’elle aura été validée.");
-    form.reset(); svc.value = ""; svcsBox.querySelectorAll(".svc").forEach(function (x) { x.setAttribute("aria-checked", "false"); });
+    say("Demande envoyée pour le " + chosenText + " ! Ce moment est bloqué pour vous. Vous recevrez un e-mail de confirmation dès qu’elle aura été validée." + (picFile && !photoPath ? " La photo n’a pas pu être jointe : vous pourrez la montrer le jour du rendez-vous." : ""));
+    form.reset(); $id("picdel").click(); svc.value = ""; svcsBox.querySelectorAll(".svc").forEach(function (x) { x.setAttribute("aria-checked", "false"); });
     chosen = null; go(1); loadSlots(); out.scrollIntoView({ behavior: "smooth", block: "center" });
   } else {
     say("Cette heure vient d’être prise. Choisissez-en une autre."); await loadSlots(); go(2);
