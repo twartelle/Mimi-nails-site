@@ -511,8 +511,8 @@ async function thank(ledgerId: string, slotId: string) {
       subject: mimeSubject(`Merci pour votre visite chez Mimi nails`),
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
-        `Merci pour votre visite chez Mimi nails ! J'espère que vos ongles vous plaisent.`, ``,
-        `Votre avis m'aide beaucoup : il ne prend qu'une minute.`,
+        `Merci pour votre visite et pour votre confiance ! J'espère que vos nouveaux ongles vous plaisent.`, ``,
+        `Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute :`,
         `Laisser un avis Google : ${REVIEWS}`, ``,
         `Retrouvez les dernières créations sur Instagram : ${INSTAGRAM}`,
         `Prochain rendez-vous : ${SITE}/#reserver`, ``,
@@ -538,8 +538,8 @@ function thanksHtml(r: any) {
 <tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Merci pour votre visite&nbsp;!</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci d'être venue chez Mimi nails. J'espère que vos ongles vous plaisent&nbsp;!</p>
-<p style="margin:0 0 12px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Votre avis m'aide énormément à me faire connaître. Il ne prend qu'une minute&nbsp;:</p>
+<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci pour votre confiance&nbsp;! J'espère que vos nouveaux ongles vous plaisent.</p>
+<p style="margin:0 0 12px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute&nbsp;:</p>
 ${button(REVIEWS, "★ Laisser un avis Google", true)}
 </td></tr>
 <tr><td align="center" style="padding:22px 10px 6px">
