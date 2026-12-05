@@ -53,6 +53,7 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 /* Sous-onglets Rendez-vous */
 .sub{display:flex;gap:1.3rem;border-bottom:1px solid var(--line2);margin:0 0 .4rem;overflow-x:auto;scrollbar-width:none}
 .sub button{min-height:2.85rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:600 1rem var(--sans);display:inline-flex;align-items:center;gap:.4rem;padding:0;cursor:pointer;white-space:nowrap}
+#tab-compta .sub{gap:.7rem;justify-content:space-between}#tab-compta .sub button{font-size:.92rem}
 .sub button[aria-selected="true"]{color:var(--brown);border-bottom-color:var(--brown);font-weight:700}
 .badge{min-width:1.35rem;height:1.35rem;border-radius:999px;background:var(--brown);color:var(--bg);font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 .35rem}
 .dayh{margin:1.3rem 0 .5rem;font:700 .8rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -85,6 +86,7 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 
 /* Comptabilité */
 .mnav{display:flex;align-items:center;justify-content:space-between;margin:.2rem 0 .8rem}
+.mnav[hidden]{display:none}
 .mnav button{width:2.75rem;height:2.75rem;border:0;background:none;color:var(--brown);cursor:pointer;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 .mnav h2{margin:0;font:800 1.5rem/1.2 var(--serif)}
 .hero{background:var(--brown);color:var(--bg);border-radius:1.4rem;padding:1.1rem 1.15rem}
@@ -268,12 +270,19 @@ dialog.dlg form{gap:.8rem}
   <!-- ========== COMPTABILITÉ ========== -->
   <div id="tab-compta" role="tabpanel" aria-labelledby="t-compta" hidden>
     <input type="month" id="cmonth" hidden>
+    <div class="sub" role="tablist" aria-label="Comptabilité">
+      <button type="button" role="tab" id="c-res" aria-selected="true" aria-controls="pc-res">Résumé</button>
+      <button type="button" role="tab" id="c-ops" aria-selected="false" aria-controls="pc-ops">Journal</button>
+      <button type="button" role="tab" id="c-sc" aria-selected="false" aria-controls="pc-sc">Sous-comptes</button>
+      <button type="button" role="tab" id="c-par" aria-selected="false" aria-controls="pc-par">Parrainage <span class="badge" id="pnb" hidden></span></button>
+    </div>
     <div class="mnav">
       <button type="button" id="mprev" aria-label="Mois précédent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       <h2 id="mlabel" aria-live="polite"></h2>
       <button type="button" id="mnext" aria-label="Mois suivant"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
 
+    <div id="pc-res" role="tabpanel" aria-labelledby="c-res">
     <div id="urs"></div>
 
     <div class="hero">
@@ -298,13 +307,20 @@ dialog.dlg form{gap:.8rem}
     <div id="tocash" hidden></div>
 
     <div class="mt" id="mt"></div>
+    <div class="sum" id="csum"></div>
+    </div>
 
-    <h2>À mettre de côté</h2>
+    <div id="pc-sc" role="tabpanel" aria-labelledby="c-sc" hidden>
+    <h2 style="margin-top:.8rem">À mettre de côté</h2>
     <div id="envs"></div>
     <button type="button" class="addenv" id="envadd">+ Ajouter un sous-compte</button>
     <p class="note" style="margin:.4rem 0 0">Chaque encaissement est réparti selon ces pourcentages. Rattachez une dépense à un sous-compte pour voir ce qu'il reste dedans.</p>
+    </div>
 
-    <div class="hrow" style="margin-top:1.4rem"><h2 style="margin:0">Dernières opérations</h2><button type="button" id="opall" hidden>Tout voir</button></div>
+    <div id="pc-ops" role="tabpanel" aria-labelledby="c-ops" hidden>
+
+
+    <div class="hrow" style="margin-top:.8rem"><h2 style="margin:0">Opérations du mois</h2><button type="button" id="opall" hidden>Tout voir</button></div>
     <div class="ops" id="cops" style="margin-top:.5rem"></div>
 
     <div class="duo">
@@ -349,8 +365,28 @@ dialog.dlg form{gap:.8rem}
       <button class="btn" type="button" id="exgo" style="width:100%;margin-top:.8rem">Télécharger le fichier Excel</button>
       <p class="note" id="exmsg" role="status" style="margin-bottom:0"></p>
     </div>
+    </div>
 
-    <div class="sum" id="csum"></div>
+    <div id="pc-par" role="tabpanel" aria-labelledby="c-par" hidden>
+      <div class="mt" id="pstats" style="margin-top:.8rem"></div>
+      <h2>Récompenses à donner</h2>
+      <p class="note" style="margin-top:-.4rem">Déduites automatiquement au prochain encaissement de la marraine.</p>
+      <div class="ops" id="prew"></div>
+      <h2>Derniers parrainages</h2>
+      <div class="ops" id="plist"></div>
+      <div class="panel" style="margin-top:1.2rem">
+        <h3>Réglages du parrainage</h3>
+        <form id="pform">
+          <label class="ck"><input type="checkbox" id="pon">Parrainage activé</label>
+          <div class="row"><label>Remise pour l'amie (€)<input type="number" id="pnew" min="0" step="0.5" inputmode="decimal"></label>
+            <label>Récompense marraine (€)<input type="number" id="pspo" min="0" step="0.5" inputmode="decimal"></label></div>
+          <p class="note" style="margin:0">Le code ne marche que pour la première visite de l'amie. Les montants s'appliquent aux prochains parrainages.</p>
+          <button class="btn" type="submit">Enregistrer</button>
+        </form>
+        <p class="note" id="pmsg2" role="status"></p>
+      </div>
+    </div>
+
 
   </div>
 
@@ -762,6 +798,7 @@ async function loadCompta() {
   renderCompta();
   loadToCash();
   loadDecl();
+  loadPar();
 }
 
 function renderCompta() {
@@ -1124,7 +1161,63 @@ async function readInvoice() {
     msg.textContent = "Impossible de lire la facture (" + ((e && e.message) || "erreur") + ").";
   }
 }
-function openOpPanel() { $("oppanel").hidden = false; $("opadd").setAttribute("aria-expanded", "true"); $("oppanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+function openOpPanel() { showCSub("ops"); $("oppanel").hidden = false; $("opadd").setAttribute("aria-expanded", "true"); $("oppanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+
+// ---- Sous-onglets Comptabilité ----
+var CSUBS = ["res", "ops", "sc", "par"];
+function showCSub(name) {
+  CSUBS.forEach(function (k) { $("pc-" + k).hidden = k !== name; $("c-" + k).setAttribute("aria-selected", k === name ? "true" : "false"); });
+  document.querySelector("#tab-compta .mnav").hidden = name === "par";
+  try { $("c-" + name).scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+  lsSet("comptaSub", name);
+}
+CSUBS.forEach(function (k) { $("c-" + k).onclick = function () { showCSub(k); }; });
+if (CSUBS.indexOf(lsGet("comptaSub")) >= 0) showCSub(lsGet("comptaSub"));
+
+// ---- Parrainage : suivi et réglages ----
+async function loadPar() {
+  var res = await Promise.all([
+    sb.from("referral_rewards").select("*").order("created_at", { ascending: false }).limit(200),
+    sb.from("compta_settings").select("referral_on,referral_new,referral_sponsor").eq("id", 1).maybeSingle(),
+    sb.from("slots").select("id", { count: "exact", head: true }).not("referral_code", "is", null).in("status", ["pending", "booked"])
+  ]);
+  var rw = res[0].data || [], st = res[1].data || {};
+  $("pon").checked = !!st.referral_on; $("pnew").value = st.referral_new != null ? Number(st.referral_new) : 5; $("pspo").value = st.referral_sponsor != null ? Number(st.referral_sponsor) : 5;
+  var ids = rw.map(function (r) { return r.referee_slot; }), ca = 0;
+  if (ids.length) { var l = await sb.from("ledger").select("amount").eq("kind", "recette").in("slot_id", ids); (l.data || []).forEach(function (x) { ca += Number(x.amount); }); }
+  var pend = rw.filter(function (r) { return !r.used_slot; });
+  var stb = $("pstats"); stb.textContent = "";
+  [["Amies venues", String(rw.length)], ["CA apporté", eur0(ca)], ["À donner", String(pend.length)]].forEach(function (p) { var d = el("div"); d.appendChild(el("span", p[0])); d.appendChild(el("b", p[1])); stb.appendChild(d); });
+  $("pnb").hidden = !pend.length; $("pnb").textContent = pend.length;
+  var pb = $("prew"); pb.textContent = "";
+  if (!pend.length) pb.appendChild(el("p", "Aucune récompense en attente.", "note"));
+  pend.forEach(function (r) {
+    var row = el("div", "", "op"), l = el("div", "", "l");
+    l.appendChild(el("b", (r.sponsor_name || "Cliente") + " · a parrainé " + (r.referee_name || "une amie")));
+    l.appendChild(el("small", "Depuis le " + new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })));
+    row.appendChild(l); row.appendChild(el("span", "− " + eur(Number(r.amount)), "a"));
+    var x = el("button", "✕", "x"); x.type = "button"; x.setAttribute("aria-label", "Retirer la récompense de " + (r.sponsor_name || "la cliente"));
+    x.onclick = async function () { if (!confirm("Retirer cette récompense de " + eur(Number(r.amount)) + " pour " + (r.sponsor_name || "la cliente") + " ?")) return; await sb.from("referral_rewards").delete().eq("id", r.id); loadPar(); };
+    row.appendChild(x); pb.appendChild(row);
+  });
+  var lb = $("plist"); lb.textContent = "";
+  var upcoming = res[2].count || 0;
+  if (upcoming) lb.appendChild(el("p", upcoming + " amie" + (upcoming > 1 ? "s ont" : " a") + " réservé avec un code et n'" + (upcoming > 1 ? "ont" : "a") + " pas encore été encaissée" + (upcoming > 1 ? "s" : "") + ".", "note"));
+  if (!rw.length && !upcoming) lb.appendChild(el("p", "Pas encore de parrainage. Les codes partent dans l'e-mail de remerciement après chaque passage.", "note"));
+  rw.slice(0, 20).forEach(function (r) {
+    var row = el("div", "", "op"), l = el("div", "", "l");
+    l.appendChild(el("b", (r.referee_name || "Amie") + " · filleule de " + (r.sponsor_name || "?")));
+    l.appendChild(el("small", "Code " + r.code + " · " + (r.used_slot ? "récompense donnée le " + new Date(r.used_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "récompense en attente")));
+    row.appendChild(l); lb.appendChild(row);
+  });
+}
+$("pform").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var n = parseFloat(String($("pnew").value).replace(",", ".")), p = parseFloat(String($("pspo").value).replace(",", "."));
+  if (!(n >= 0) || !(p >= 0)) { $("pmsg2").textContent = "Indiquez des montants valides."; return; }
+  var r = await sb.from("compta_settings").update({ referral_on: $("pon").checked, referral_new: n, referral_sponsor: p }).eq("id", 1);
+  $("pmsg2").textContent = r.error ? "Erreur : " + r.error.message : "Réglages enregistrés.";
+});
 
 // ---- Sous-comptes (enveloppes) ----
 async function loadEnvs() {
