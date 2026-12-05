@@ -9,3 +9,7 @@
 -- Droits nécessaires à la fonction notify-booking (e-mail de remerciement) :
 grant select on public.compta_settings, public.referral_codes, public.referral_rewards to service_role;
 grant delete on public.referral_rewards to authenticated;
+
+-- 5 déc. 2026 : migration « parrainage_telephone » (historique Supabase) :
+--   norm_phone, paid_visits_phone, referral_codes.client_phone ; le code est refusé si le numéro
+--   est celui de la marraine ou a déjà un passage encaissé (check_referral, cash_info, referral_on_ledger).
