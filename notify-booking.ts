@@ -506,6 +506,7 @@ async function thank(ledgerId: string, slotId: string) {
   if (!validEmail(email)) return;
   const { data: lb } = await d.rpc("loyalty_before", { p_ids: [slotId] });
   const visit = (lb?.[0]?.visits ?? 0) + 1;
+  const ref = await referral(d, slotId);
   const c = smtp();
   try {
     await c.send({
@@ -517,11 +518,13 @@ async function thank(ledgerId: string, slotId: string) {
         loyaltyText(visit), ``,
         `Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute :`,
         `Laisser un avis Google : ${REVIEWS}`, ``,
+        ...(ref ? [`Parrainage : offrez −${euro(ref.forNew)} à une amie sur sa première visite, et recevez −${euro(ref.forSponsor)} sur votre prochain rendez-vous.`,
+          `Votre code : ${ref.code}`, `Lien à partager : ${ref.link}`, ``] : []),
         `Retrouvez les dernières créations sur Instagram : ${INSTAGRAM}`,
         `Prochain rendez-vous : ${SITE}/#reserver`, ``,
         `À bientôt,`, `Chez Mimi nails`,
       ].join("\n"),
-      html: thanksHtml(r, visit),
+      html: thanksHtml(r, visit, ref),
     });
     console.log("remerciement envoyé");
   } catch (e) {
@@ -555,7 +558,32 @@ function loyaltyHtml(visit: number) {
 </td></tr><tr><td style="height:14px"></td></tr>`;
 }
 
-function thanksHtml(r: any, visit: number) {
+// Parrainage : code personnel de la cliente (créé au besoin) et montants réglés dans l'espace perso.
+type Ref = { code: string; link: string; forNew: number; forSponsor: number };
+const euro = (n: number) => (n % 1 ? n.toFixed(2).replace(".", ",") : String(n)) + "\u00a0€";
+async function referral(d: any, slotId: string): Promise<Ref | null> {
+  try {
+    const { data: st } = await d.from("compta_settings").select("referral_on,referral_new,referral_sponsor").eq("id", 1).maybeSingle();
+    if (!st?.referral_on) return null;
+    const { data: code } = await d.rpc("ensure_referral_code", { p_slot: slotId });
+    if (!code) return null;
+    return { code, link: `${SITE}/?parrain=${encodeURIComponent(code)}#reserver`, forNew: Number(st.referral_new), forSponsor: Number(st.referral_sponsor) };
+  } catch (e) { console.log("parrainage indisponible :", String(e)); return null; }
+}
+function referralHtml(ref: Ref | null) {
+  if (!ref) return "";
+  const msg = `Je te conseille Chez Mimi nails ! Avec mon code ${ref.code}, tu as −${euro(ref.forNew)} sur ta première visite : ${ref.link}`;
+  return `<tr><td align="center" style="background:#FBF7F1;border:2px solid #B9807A;border-radius:18px;padding:24px 20px;text-align:center">
+<p style="margin:0 0 6px;font:700 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#B9807A">PARRAINAGE</p>
+<p style="margin:0 0 8px;font:700 22px Georgia,'Times New Roman',serif;color:#6B432F">Offrez −${euro(ref.forNew)} à une amie</p>
+<p style="margin:0 0 14px;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Elle a <b>−${euro(ref.forNew)}</b> sur sa première visite, et vous <b>−${euro(ref.forSponsor)}</b> sur votre prochain rendez-vous.</p>
+<div style="border:2px dashed #B9807A;border-radius:14px;padding:12px;margin:0 auto 14px;max-width:260px;background:#FFFFFF;font:700 24px Georgia,'Times New Roman',serif;letter-spacing:2px;color:#6B432F">${esc(ref.code)}</div>
+${button("https://wa.me/?text=" + encodeURIComponent(msg), "Partager sur WhatsApp", true)}${button("sms:?&body=" + encodeURIComponent(msg), "Partager par SMS", false)}
+<p style="margin:12px 0 0;font:13px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">Ou envoyez ce lien : <a href="${ref.link}" style="color:#6B432F">${esc(ref.link.replace("https://", ""))}</a><br>Valable pour une amie qui vient pour la première fois.</p>
+</td></tr><tr><td style="height:14px"></td></tr>`;
+}
+
+function thanksHtml(r: any, visit: number, ref: Ref | null = null) {
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light"><title>Merci pour votre visite</title></head>
 <body style="margin:0;padding:0;background:#F0E8DD">
@@ -570,6 +598,7 @@ ${button(REVIEWS, "★ Laisser un avis Google", true)}
 </td></tr>
 <tr><td style="height:14px"></td></tr>
 ${loyaltyHtml(visit)}
+${referralHtml(ref)}
 <tr><td align="center" style="padding:22px 10px 6px">
 <p style="margin:0 0 10px;font:16px/1.5 Georgia,'Times New Roman',serif;color:#6B432F">Envie de voir les dernières créations ou de revenir&nbsp;?</p>
 ${button(INSTAGRAM, "Instagram", false)}${button(`${SITE}/#reserver`, "Reprendre rendez-vous", false)}

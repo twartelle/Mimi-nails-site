@@ -1,0 +1,7 @@
+-- Parrainage : code personnel (e-mail de remerciement), remise pour la filleule à sa 1re visite,
+-- récompense pour la marraine à l'encaissement de la filleule. Appliqué sur le projet le 5 décembre 2026.
+-- Voir l'historique des migrations Supabase « parrainage » et « parrainage_code_prenom » pour le SQL complet :
+--   colonnes compta_settings.referral_on / referral_new / referral_sponsor
+--   tables referral_codes, referral_rewards ; colonne slots.referral_code
+--   fonctions paid_visits_of, check_referral (publique), ensure_referral_code (service_role),
+--             referral_on_ledger (déclencheur ledger_referral), cash_info, book_slot(..., p_referral)

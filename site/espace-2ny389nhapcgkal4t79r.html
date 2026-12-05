@@ -465,7 +465,7 @@ function showSub(name) {
 Object.keys(SUBS).forEach(function (k) { $("s-" + k).onclick = function () { showSub(k); }; });
 
 // Libère le moment (e-mails envoyés grâce au passage à « libre »), puis efface la ligne.
-var CLEAR = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null, photo: null };
+var CLEAR = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null, photo: null, referral_code: null };
 async function release(x) {
   var u = await sb.from("slots").update(CLEAR).eq("id", x.id).eq("status", x.status);
   if (u.error) { alert("Erreur : " + u.error.message); return false; }
@@ -844,9 +844,9 @@ async function loadToCash() {
   $("casht").textContent = rows.length ? (rows.length > 1 ? "Rendez-vous à encaisser" : "Rendez-vous à encaisser") : "Tout est encaissé";
   $("cashs").textContent = rows.length ? "Touchez le moyen de paiement" : "Aucun rendez-vous passé en attente";
   if (!rows.length) { box.appendChild(el("p", "Rien à encaisser : tous les rendez-vous passés sont notés.", "note")); return; }
-  var before = {};
-  var lb = await sb.rpc("loyalty_before", { p_ids: rows.map(function (x) { return x.id; }) });
-  (lb.data || []).forEach(function (z) { before[z.slot_id] = z.visits; });
+  var info = {};
+  var ci = await sb.rpc("cash_info", { p_ids: rows.map(function (x) { return x.id; }) });
+  (ci.data || []).forEach(function (z) { info[z.slot_id] = z; });
   rows.forEach(function (x) {
     var c = el("div", "", "tc");
     var top = el("div", "", "top");
@@ -855,8 +855,16 @@ async function loadToCash() {
     top.appendChild(who);
     var amtBox = el("label", "", "amt"), amt = document.createElement("input");
     amt.type = "number"; amt.min = "0"; amt.step = "0.01"; amt.inputMode = "decimal";
-    var base = priceOf(x.service), visit = (before[x.id] || 0) + 1, promo = visit % LOYALTY_EVERY === 0 && base > 0;
-    amt.value = promo ? Math.round(base * (100 - LOYALTY_PCT)) / 100 : (base || "");
+    var inf = info[x.id] || {}, base = priceOf(x.service), visit = (inf.visits || 0) + 1, promo = visit % LOYALTY_EVERY === 0 && base > 0;
+    // Parrainage : remise de la filleule (1re visite seulement) et récompenses de la marraine.
+    var refOn = !!inf.referral_ok && visit === 1 && base > 0, refAmt = refOn ? Number(inf.referral_amount) : 0;
+    var rewOn = Number(inf.reward_total) > 0 && base > 0, rewAmt = rewOn ? Number(inf.reward_total) : 0, rewIds = inf.reward_ids || [];
+    function calc() {
+      var v = promo ? Math.round(base * (100 - LOYALTY_PCT)) / 100 : base;
+      v -= (refOn ? refAmt : 0) + (rewOn ? rewAmt : 0);
+      return base ? Math.max(0, Math.round(v * 100) / 100) : "";
+    }
+    amt.value = calc();
     amt.setAttribute("aria-label", "Montant pour " + (x.client_name || "la cliente"));
     amtBox.appendChild(amt); amtBox.appendChild(document.createTextNode("€"));
     top.appendChild(amtBox);
@@ -864,20 +872,30 @@ async function loadToCash() {
     var lp = el("p", "", "loy" + (promo ? " on" : ""));
     if (promo) {
       lp.appendChild(el("b", LOYALTY_EVERY + "e passage : −" + LOYALTY_PCT + " % de fidélité"));
-      lp.appendChild(document.createTextNode(" " + eur(Number(amt.value)) + " au lieu de " + eur(base) + ". "));
+      lp.appendChild(document.createTextNode(" " + eur(Math.round(base * (100 - LOYALTY_PCT)) / 100) + " au lieu de " + eur(base) + ". "));
       var nb = el("button", "Ne pas appliquer"); nb.type = "button";
-      nb.onclick = function () { promo = false; amt.value = base; lp.className = "loy"; lp.textContent = "Fidélité : remise retirée pour ce passage."; };
+      nb.onclick = function () { promo = false; amt.value = calc(); lp.className = "loy"; lp.textContent = "Fidélité : remise retirée pour ce passage."; };
       lp.appendChild(nb);
-    } else lp.textContent = "Fidélité : " + (visit % LOYALTY_EVERY) + "e passage sur " + LOYALTY_EVERY + (visit % LOYALTY_EVERY === LOYALTY_EVERY - 1 ? " (le prochain sera à −" + LOYALTY_PCT + " %)" : "");
+    } else lp.textContent = "Fidélité : " + (visit % LOYALTY_EVERY === 1 ? "1er" : (visit % LOYALTY_EVERY) + "e") + " passage sur " + LOYALTY_EVERY + (visit % LOYALTY_EVERY === LOYALTY_EVERY - 1 ? " (le prochain sera à −" + LOYALTY_PCT + " %)" : "");
     c.appendChild(lp);
+    function refLine(on, text, off) {
+      var p = el("p", "", "loy on");
+      p.appendChild(el("b", text)); p.appendChild(document.createTextNode(" "));
+      var bt = el("button", "Ne pas appliquer"); bt.type = "button";
+      bt.onclick = function () { off(); amt.value = calc(); p.className = "loy"; p.textContent = text + " : retiré pour ce passage."; };
+      p.appendChild(bt); c.appendChild(p);
+    }
+    if (refOn) refLine(true, "Filleule de " + (inf.sponsor_name || "une cliente") + " : −" + eur(refAmt) + " (1re visite)", function () { refOn = false; });
+    if (rewOn) refLine(true, "Récompense parrainage : −" + eur(rewAmt) + (rewIds.length > 1 ? " (" + rewIds.length + " amies parrainées)" : " (une amie parrainée)"), function () { rewOn = false; });
     if (x.nail_art && !/nail art \(\d/i.test(x.service || "")) c.appendChild(el("p", "Nail art sur devis : indiquez son prix avec « Modifier la prestation ».", "note"));
     var pays = el("div", "", "pays");
     async function pay(method, btnEl) {
       var v = parseFloat(String(amt.value).replace(",", "."));
       if (!(v >= 0) || amt.value === "") { amt.focus(); return; }
       Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = true; });
-      var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service + (promo ? " · fidélité −" + LOYALTY_PCT + " %" : ""), client: x.client_name, amount: v, method: method, slot_id: x.id }).select("id").single();
+      var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service + (promo ? " · fidélité −" + LOYALTY_PCT + " %" : "") + (refOn ? " · parrainage −" + refAmt + " €" : "") + (rewOn ? " · récompense parrainage −" + rewAmt + " €" : ""), client: x.client_name, amount: v, method: method, slot_id: x.id }).select("id").single();
       if (ins.error) { alert("Erreur : " + ins.error.message); Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = false; }); return; }
+      if (rewOn && rewIds.length) await sb.from("referral_rewards").update({ used_slot: x.id, used_at: new Date().toISOString() }).in("id", rewIds);
       lastCash = { id: ins.data.id, text: (x.client_name || "Cliente") + " : " + eur(v) + " en " + MLAB[method].toLowerCase() + (x.client_email && !x.thanked_at ? ". Un e-mail de remerciement avec le lien d’avis Google part dans 30 s." : "") };
       showCashMsg();
       loadCompta();
