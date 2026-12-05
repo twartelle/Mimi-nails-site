@@ -4,7 +4,7 @@
 // - en attente -> libre  : demande refusée ; e-mail à la cliente
 // - validé -> libre      : annulation ; retrait de Google Agenda + e-mails à la cliente et à la gérante
 // Webhook sur la table ledger (encaissement d'un rendez-vous) : e-mail de remerciement + avis Google.
-// Chaque matin (pg_cron, {"job":"daily"}) : rappel la veille, relance remplissage, rappel URSSAF, sauvegarde mensuelle.
+// Chaque matin (pg_cron, {"job":"daily"}) : rappel la veille, rappel URSSAF, sauvegarde mensuelle.
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -134,7 +134,7 @@ function clientHtml(r: any, dayLabel: string, hourLabel: string, gLink: string, 
 <tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Votre rendez-vous est confirmé</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous est bien validé. À très vite&nbsp;!</p>
+<p style="margin:0 0 18px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous est bien validé. À très vite&nbsp;!</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2D2C2;border-bottom:1px solid #E2D2C2;margin:0 0 20px">
 ${row("Date", esc(dayLabel))}
 ${row("Heure", esc(hourLabel))}
@@ -143,13 +143,13 @@ ${row("Adresse", `<a href="${MAPS}" style="color:#6B432F">${esc(ADDRESS)}</a>`)}
 </table>
 <p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Ajoutez-le à votre agenda</p>
 <div>${button(gLink, "Google Agenda", true)}</div>
-<p style="margin:8px 0 0;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">Sur iPhone&nbsp;: touchez la pièce jointe <b>rendez-vous.ics</b> en bas de cet e-mail, puis «&nbsp;Ajouter au calendrier&nbsp;».</p>
+<p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:#7D6253">Sur iPhone&nbsp;: touchez la pièce jointe <b>rendez-vous.ics</b> en bas de cet e-mail, puis «&nbsp;Ajouter au calendrier&nbsp;».</p>
 </td></tr>
 <tr><td align="center" style="padding:22px 10px 6px">
-<p style="margin:0 0 10px;font:16px/1.5 Georgia,'Times New Roman',serif;color:#6B432F">Envie de partager votre avis ou de voir les dernières créations&nbsp;?</p>
+<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:#6B432F">Envie de partager votre avis ou de voir les dernières créations&nbsp;?</p>
 ${button(REVIEWS, "★ Laisser un avis Google", false)}${button(INSTAGRAM, "Instagram", false)}
 </td></tr>
-<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+<tr><td align="center" style="padding:18px 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#7D6253">
 ${cancelUrl ? `Un empêchement&nbsp;? <a href="${cancelUrl}" style="color:#6B432F;font-weight:600">Annuler mon rendez-vous</a> (jusqu'à 24&nbsp;h avant).<br>` : ""}Pour modifier, répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
 Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.com</a>
 </td></tr>
@@ -182,7 +182,7 @@ ${r.message ? row("Message", `<span style="font-weight:400;font-style:italic">«
 ${r.photo ? row("Photo d'inspiration", "En pièce jointe de cet e-mail") : ""}
 </table>
 ${button(`tel:${tel}`, "Appeler", true)}${button(`${SITE}/sms.html?n=${encodeURIComponent(tel)}`, "Envoyer un SMS", false)}
-<p style="margin:14px 0 0;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">${request
+<p style="margin:14px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:#7D6253">${request
     ? "Cette demande attend votre réponse. Le créneau est bloqué en attendant : validez-la ou refusez-la dans votre Espace personnel."
     : "Le rendez-vous est déjà dans votre agenda Google."}</p>
 </td></tr>
@@ -201,7 +201,7 @@ function cancelHtml(r: any, dayLabel: string, hourLabel: string, forClient: bool
     `<div style="color:#5A3A2A;font:600 16px Helvetica,Arial,sans-serif">${v}</div></td></tr>`;
   const top = forClient
     ? `<h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Votre rendez-vous est annulé</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous a bien été annulé.</p>`
+<p style="margin:0 0 18px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">Bonjour ${esc(r.client_name)}, votre rendez-vous a bien été annulé.</p>`
     : `<p style="margin:0 0 6px;font:600 13px Helvetica,Arial,sans-serif;color:#B9807A;letter-spacing:.08em">${r.client_cancel ? "ANNULÉ PAR LA CLIENTE" : "RENDEZ-VOUS ANNULÉ"}</p>
 <h1 style="margin:0;font:700 28px Georgia,'Times New Roman',serif;color:#6B432F;text-decoration:line-through">${esc(dayLabel)}</h1>
 <p style="margin:4px 0 18px;font:700 40px Georgia,'Times New Roman',serif;color:#6B432F;text-decoration:line-through">${esc(hourLabel)}</p>`;
@@ -213,10 +213,10 @@ function cancelHtml(r: any, dayLabel: string, hourLabel: string, forClient: bool
   const bottom = forClient
     ? `<p style="margin:0 0 8px;font:600 15px Helvetica,Arial,sans-serif;color:#5A3A2A">Envie de choisir un autre créneau ?</p>
 ${button(`${SITE}/#reserver`, "Reprendre rendez-vous", true)}`
-    : `<p style="margin:0 0 12px;font:14px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">La cliente a été prévenue par e-mail. Le rendez-vous est retiré de votre agenda Google et le créneau est de nouveau proposé sur le site.</p>
+    : `<p style="margin:0 0 12px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:#7D6253">La cliente a été prévenue par e-mail. Le rendez-vous est retiré de votre agenda Google et le créneau est de nouveau proposé sur le site.</p>
 ${button(`${SITE}/espace-2ny389nhapcgkal4t79r.html`, "Ouvrir mon Espace personnel", false)}`;
   const foot = forClient
-    ? `<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+    ? `<tr><td align="center" style="padding:18px 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#7D6253">
 Une question ? Répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
 Chez Mimi nails · ${esc(ADDRESS)}</td></tr>`
     : "";
@@ -310,13 +310,13 @@ function noticeHtml(r: any, dayLabel: string, hourLabel: string, title: string, 
 <tr><td align="center" style="padding:8px 0 16px"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">${title}</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">${intro}</p>
+<p style="margin:0 0 18px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">${intro}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E2D2C2;border-bottom:1px solid #E2D2C2;margin:0 0 20px">
 ${row("Date", esc(dayLabel))}${row("Heure", esc(hourLabel))}${row("Prestation", esc(r.service))}
 </table>
 ${bottom}
 </td></tr>
-<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+<tr><td align="center" style="padding:18px 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#7D6253">
 Une question ? Répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
 Chez Mimi nails · ${esc(ADDRESS)}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -375,7 +375,7 @@ async function sendRequest(r: any) {
         ].join("\n"),
         html: noticeHtml(r, dayLabel, rangeLabel(r), "Votre demande est envoyée",
           `Bonjour ${esc(r.client_name)}, votre demande de rendez-vous a bien été envoyée à Chez Mimi nails.`,
-          `<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Vous recevrez un <b>e-mail de confirmation</b> dès qu'elle aura été validée.<br>En attendant, ce créneau vous est réservé.</p>`),
+          `<p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">Vous recevrez un <b>e-mail de confirmation</b> dès qu'elle aura été validée.<br>En attendant, ce créneau vous est réservé.</p>`),
       });
     }
   } finally {
@@ -575,7 +575,7 @@ function loyaltyHtml(visit: number) {
   return `<tr><td align="center" style="background:#F6E9E4;border-radius:18px;padding:22px 18px;text-align:center">
 <p style="margin:0 0 12px;font:700 19px Georgia,'Times New Roman',serif;color:#6B432F">${esc(l.title)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 12px"><tr>${cells}</tr></table>
-<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">${esc(l.text)}</p>
+<p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">${esc(l.text)}</p>
 </td></tr><tr><td style="height:14px"></td></tr>`;
 }
 
@@ -597,10 +597,10 @@ function referralHtml(ref: Ref | null) {
   return `<tr><td align="center" style="background:#FBF7F1;border:2px solid #B9807A;border-radius:18px;padding:24px 20px;text-align:center">
 <p style="margin:0 0 6px;font:700 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#B9807A">PARRAINAGE</p>
 <p style="margin:0 0 8px;font:700 22px Georgia,'Times New Roman',serif;color:#6B432F">Offrez −${euro(ref.forNew)} à une amie</p>
-<p style="margin:0 0 14px;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Elle a <b>−${euro(ref.forNew)}</b> sur sa première visite, et vous <b>−${euro(ref.forSponsor)}</b> sur votre prochain rendez-vous.</p>
+<p style="margin:0 0 14px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">Elle a <b>−${euro(ref.forNew)}</b> sur sa première visite, et vous <b>−${euro(ref.forSponsor)}</b> sur votre prochain rendez-vous.</p>
 <div style="border:2px dashed #B9807A;border-radius:14px;padding:12px;margin:0 auto 14px;max-width:260px;background:#FFFFFF;font:700 24px Georgia,'Times New Roman',serif;letter-spacing:2px;color:#6B432F">${esc(ref.code)}</div>
 ${button("https://wa.me/?text=" + encodeURIComponent(msg), "Partager sur WhatsApp", true)}${button("sms:?&body=" + encodeURIComponent(msg), "Partager par SMS", false)}
-<p style="margin:12px 0 0;font:13px/1.5 Helvetica,Arial,sans-serif;color:#7D6253">Ou envoyez ce lien : <a href="${ref.link}" style="color:#6B432F">${esc(ref.link.replace("https://", ""))}</a><br>Valable pour une amie qui vient pour la première fois.</p>
+<p style="margin:12px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#7D6253">Ou envoyez ce lien : <a href="${ref.link}" style="color:#6B432F">${esc(ref.link.replace("https://", ""))}</a><br>Valable pour une amie qui vient pour la première fois.</p>
 </td></tr><tr><td style="height:14px"></td></tr>`;
 }
 
@@ -631,18 +631,18 @@ function thanksHtml(r: any, visit: number, ref: Ref | null = null, unsub = "") {
 <tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="170" height="170" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:170px;height:170px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 8px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">Merci pour votre visite&nbsp;!</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci pour votre confiance&nbsp;! J'espère que vos nouveaux ongles vous plaisent.</p>
-<p style="margin:0 0 12px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute&nbsp;:</p>
+<p style="margin:0 0 18px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">Bonjour ${esc(r.client_name)}, merci pour votre confiance&nbsp;! J'espère que vos nouveaux ongles vous plaisent.</p>
+<p style="margin:0 0 12px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute&nbsp;:</p>
 ${button(REVIEWS, "★ Laisser un avis Google", true)}
 </td></tr>
 <tr><td style="height:14px"></td></tr>
 ${loyaltyHtml(visit)}
 ${referralHtml(ref)}
 <tr><td align="center" style="padding:22px 10px 6px">
-<p style="margin:0 0 10px;font:16px/1.5 Georgia,'Times New Roman',serif;color:#6B432F">Envie de voir les dernières créations ou de revenir&nbsp;?</p>
+<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:#6B432F">Envie de voir les dernières créations ou de revenir&nbsp;?</p>
 ${button(INSTAGRAM, "Instagram", false)}${button(`${SITE}/#reserver`, "Reprendre rendez-vous", false)}
 </td></tr>
-<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+<tr><td align="center" style="padding:18px 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#7D6253">
 Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.com</a>
 ${unsub ? `<br><a href="${unsub}" style="color:#7D6253">Ne plus recevoir ces e-mails</a>` : ""}
 </td></tr>
@@ -651,10 +651,9 @@ ${unsub ? `<br><a href="${unsub}" style="color:#7D6253">Ne plus recevoir ces e-m
 
 // ---------------------------------------------------------------------------
 // Tâches automatiques, lancées chaque matin par pg_cron (body {"job":"daily"}).
-// 1. Rappel la veille du rendez-vous   2. Relance « remplissage » ~4 semaines après
-// 3. Rappel de déclaration URSSAF (7 jours et 1 jour avant)   4. Sauvegarde de la compta le 1er du mois
+// 1. Rappel la veille du rendez-vous   2. Rappel de déclaration URSSAF (7 jours et 1 jour avant)
+// 3. Sauvegarde de la compta le 1er du mois
 // ---------------------------------------------------------------------------
-const REFILL_DAYS = 25;
 const parisDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
 const addDays = (iso: string, n: number) => { const t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const ymAdd = (ym: string, n: number) => { const [y, m] = ym.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); };
@@ -670,7 +669,6 @@ async function daily(force?: string) {
     try { out[name] = await fn(); } catch (e) { out[name] = "erreur : " + String(e); console.log(name, "en erreur :", String(e)); }
   };
   await step("rappels", () => reminders(d, addDays(today, 1)));
-  await step("relances", () => followups(d, today));
   await step("urssaf", () => urssafReminder(d, today));
   await step("sauvegarde", () => monthlyBackup(d, today));
   console.log("tâches du jour :", JSON.stringify(out));
@@ -689,7 +687,7 @@ async function pushOwner(title: string, body: string) {
   } catch (e) { console.log("notification impossible :", String(e)); }
 }
 
-// Mise en page simple (rappel, relance, e-mails à la gérante).
+// Mise en page simple (e-mails à la gérante).
 function simpleHtml(title: string, intro: string, bottom: string, unsub = "") {
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
@@ -699,10 +697,10 @@ function simpleHtml(title: string, intro: string, bottom: string, unsub = "") {
 <tr><td align="center" style="padding:8px 0 16px"><a href="${SITE}"><img src="${LOGO}" width="140" height="140" alt="Chez Mimi nails" style="display:block;margin:0 auto;width:140px;height:140px;border:0"></a></td></tr>
 <tr><td align="center" style="background:#FBF7F1;border:1px solid #E2D2C2;border-radius:18px;padding:28px 26px;text-align:center">
 <h1 style="margin:0 0 10px;font:700 26px Georgia,'Times New Roman',serif;color:#6B432F">${esc(title)}</h1>
-<p style="margin:0 0 18px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">${intro}</p>
+<p style="margin:0 0 18px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#5A3A2A">${intro}</p>
 ${bottom}
 </td></tr>
-<tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
+<tr><td align="center" style="padding:18px 10px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#7D6253">
 Une question ? Répondez à cet e-mail ou appelez le <a href="tel:+33652789016" style="color:#6B432F">${PHONE}</a>.<br>
 Chez Mimi nails · ${esc(ADDRESS)}
 ${unsub ? `<br><a href="${unsub}" style="color:#7D6253">Ne plus recevoir ces e-mails</a>` : ""}
@@ -738,9 +736,9 @@ async function reminders(d: any, tomorrow: string) {
         ].join("\n"),
         html: noticeHtml(r, dayLabel, rangeLabel(r), "À demain&nbsp;!",
           `Bonjour ${esc(r.client_name)}, petit rappel de votre rendez-vous de demain chez Mimi nails.`,
-          `<p style="margin:0 0 10px;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">${esc(ADDRESS)}</p>
+          `<p style="margin:0 0 10px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">${esc(ADDRESS)}</p>
 ${button(MAPS, "Voir l'itinéraire", true)}
-<p style="margin:14px 0 0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Un empêchement&nbsp;? Prévenez-moi au plus vite au <a href="tel:+33652789016" style="color:#6B432F;font-weight:600">${PHONE}</a> pour libérer le créneau.</p>`),
+<p style="margin:14px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">Un empêchement&nbsp;? Prévenez-moi au plus vite au <a href="tel:+33652789016" style="color:#6B432F;font-weight:600">${PHONE}</a> pour libérer le créneau.</p>`),
       });
       sent++;
     } catch (e) {
@@ -753,56 +751,7 @@ ${button(MAPS, "Voir l'itinéraire", true)}
   return { demain: tomorrow, envoyes: sent };
 }
 
-// 2. Relance « remplissage » environ 4 semaines après une visite encaissée,
-// sauf dépose seule, cliente désinscrite, ou cliente qui a déjà un prochain rendez-vous.
-async function followups(d: any, today: string) {
-  const { data, error } = await d.from("ledger").select("id, slot_id, op_date")
-    .eq("kind", "recette").not("slot_id", "is", null).is("followup_at", null)
-    .gte("op_date", addDays(today, -(REFILL_DAYS + 7))).lte("op_date", addDays(today, -REFILL_DAYS));
-  if (error) throw error;
-  let sent = 0, skipped = 0;
-  for (const op of data ?? []) {
-    const { data: mark } = await d.from("ledger").update({ followup_at: new Date().toISOString() })
-      .eq("id", op.id).is("followup_at", null).select("id");
-    if (!mark?.length) continue;
-    const { data: r } = await d.from("slots").select("*").eq("id", op.slot_id).maybeSingle();
-    const email = one(r?.client_email).toLowerCase();
-    if (!r || !validEmail(email) || /^Dépose complète/i.test(one(r.service))) { skipped++; continue; }
-    const { data: out } = await d.from("email_optout").select("email").eq("email", email).maybeSingle();
-    if (out) { skipped++; continue; }
-    const { data: next } = await d.from("slots").select("id").in("status", ["pending", "booked"]).gte("day", today)
-      .ilike("client_email", email.replace(/[\\%_]/g, (m) => "\\" + m)).limit(1);
-    if (next?.length) { skipped++; continue; }
-    const unsub = await unsubLinks(email);
-    const c = smtp();
-    try {
-      await c.send({
-        from: FROM, to: email, replyTo: USER,
-        subject: mimeSubject(`Et si on refaisait vos ongles ?`),
-        content: [
-          `Bonjour ${one(r.client_name)},`, ``,
-          `Votre dernière pose (${one(r.service).replace(/ \(.*$/, "")}) date de près de 4 semaines : c'est le bon moment pour un remplissage ou une nouvelle pose.`, ``,
-          `Choisir un créneau : ${SITE}/#reserver`, ``,
-          `À bientôt,`, `Chez Mimi nails`, ``,
-          `Ne plus recevoir ces e-mails : ${unsub.page}`,
-        ].join("\n"),
-        html: simpleHtml("Et si on refaisait vos ongles ?",
-          `Bonjour ${esc(r.client_name)}, votre dernière pose (<b>${esc(one(r.service).replace(/ \(.*$/, ""))}</b>) date de près de 4&nbsp;semaines&nbsp;: c'est le bon moment pour un remplissage ou une nouvelle pose.`,
-          button(`${SITE}/#reserver`, "Choisir un créneau", true), unsub.page),
-        headers: { "List-Unsubscribe": `<${unsub.oneClick}>, <mailto:${USER}?subject=desinscription>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-      });
-      sent++;
-    } catch (e) {
-      console.log("relance non envoyée :", String(e));
-      await d.from("ledger").update({ followup_at: null }).eq("id", op.id);
-    } finally {
-      await c.close();
-    }
-  }
-  return { envoyees: sent, ignorees: skipped };
-}
-
-// 3. Rappel de déclaration URSSAF (mêmes périodes que l'espace perso : les 4 premiers mois ensemble, puis chaque mois).
+// 2. Rappel de déclaration URSSAF (mêmes périodes que l'espace perso : les 4 premiers mois ensemble, puis chaque mois).
 async function urssafReminder(d: any, today: string) {
   const { data: st } = await d.from("compta_settings").select("activity_start").eq("id", 1).maybeSingle();
   if (!st?.activity_start) return "date de début d'activité non renseignée";
@@ -858,7 +807,7 @@ async function urssafReminder(d: any, today: string) {
   return sent.length ? sent : "rien à rappeler";
 }
 
-// 4. Sauvegarde : le 1er du mois (ou les 2 jours suivants si l'envoi a échoué), la compta complète en CSV par e-mail.
+// 3. Sauvegarde : le 1er du mois (ou les 2 jours suivants si l'envoi a échoué), la compta complète en CSV par e-mail.
 async function monthlyBackup(d: any, today: string) {
   if (Number(today.slice(8)) > 3) return "pas aujourd'hui";
   const key = "sauvegarde-" + today.slice(0, 7);
