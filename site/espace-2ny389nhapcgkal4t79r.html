@@ -174,6 +174,8 @@ dialog.dlg form{gap:.8rem}
 .inv .duo{margin:0}
 .inv .btn2{gap:.45rem}
 .insp{width:100%;max-width:15rem;border-radius:.8rem;margin-top:.5rem;display:block;border:1px solid var(--line2)}
+.loy{margin:.45rem 0 0;font-size:.86rem;color:var(--muted)}.loy.on{background:var(--okbg);color:var(--ok);border-radius:.7rem;padding:.5rem .7rem}
+.loy button{border:0;background:none;color:inherit;text-decoration:underline;font:600 .86rem var(--sans);cursor:pointer;padding:0;min-height:2rem}
 .tc .tools{display:flex;gap:.2rem 1.1rem;flex-wrap:wrap;margin-top:.35rem}
 .tc .tools button{border:0;background:none;color:var(--brown);text-decoration:underline;font:600 .86rem var(--sans);cursor:pointer;min-height:2.4rem;padding:0}
 .tc .tools .bad{color:var(--bad)}
@@ -824,7 +826,7 @@ function renderCompta() {
    ["Recettes de l'année " + y, eur(recY)]].forEach(function (p) { var d = el("div"); d.appendChild(el("span", p[0])); d.appendChild(el("b", p[1])); cs.appendChild(d); });
 }
 
-var lastCash = null;
+var lastCash = null, LOYALTY_EVERY = 6, LOYALTY_PCT = 15;
 async function loadToCash() {
   var since = new Date(); since.setDate(since.getDate() - 120);
   var b = await sb.from("slots").select("*").eq("status", "booked").gte("day", isoOf(since)).lte("day", today()).order("day", { ascending: false }).order("hour", { ascending: false });
@@ -842,6 +844,9 @@ async function loadToCash() {
   $("casht").textContent = rows.length ? (rows.length > 1 ? "Rendez-vous à encaisser" : "Rendez-vous à encaisser") : "Tout est encaissé";
   $("cashs").textContent = rows.length ? "Touchez le moyen de paiement" : "Aucun rendez-vous passé en attente";
   if (!rows.length) { box.appendChild(el("p", "Rien à encaisser : tous les rendez-vous passés sont notés.", "note")); return; }
+  var before = {};
+  var lb = await sb.rpc("loyalty_before", { p_ids: rows.map(function (x) { return x.id; }) });
+  (lb.data || []).forEach(function (z) { before[z.slot_id] = z.visits; });
   rows.forEach(function (x) {
     var c = el("div", "", "tc");
     var top = el("div", "", "top");
@@ -849,18 +854,29 @@ async function loadToCash() {
     who.appendChild(el("small", (x.day === today() ? "Aujourd'hui" : shortDate(x.day)) + " · " + hm(x.hour)));
     top.appendChild(who);
     var amtBox = el("label", "", "amt"), amt = document.createElement("input");
-    amt.type = "number"; amt.min = "0"; amt.step = "0.01"; amt.inputMode = "decimal"; amt.value = priceOf(x.service) || "";
+    amt.type = "number"; amt.min = "0"; amt.step = "0.01"; amt.inputMode = "decimal";
+    var base = priceOf(x.service), visit = (before[x.id] || 0) + 1, promo = visit % LOYALTY_EVERY === 0 && base > 0;
+    amt.value = promo ? Math.round(base * (100 - LOYALTY_PCT)) / 100 : (base || "");
     amt.setAttribute("aria-label", "Montant pour " + (x.client_name || "la cliente"));
     amtBox.appendChild(amt); amtBox.appendChild(document.createTextNode("€"));
     top.appendChild(amtBox);
     c.appendChild(top);
+    var lp = el("p", "", "loy" + (promo ? " on" : ""));
+    if (promo) {
+      lp.appendChild(el("b", LOYALTY_EVERY + "e passage : −" + LOYALTY_PCT + " % de fidélité"));
+      lp.appendChild(document.createTextNode(" " + eur(Number(amt.value)) + " au lieu de " + eur(base) + ". "));
+      var nb = el("button", "Ne pas appliquer"); nb.type = "button";
+      nb.onclick = function () { promo = false; amt.value = base; lp.className = "loy"; lp.textContent = "Fidélité : remise retirée pour ce passage."; };
+      lp.appendChild(nb);
+    } else lp.textContent = "Fidélité : " + (visit % LOYALTY_EVERY) + "e passage sur " + LOYALTY_EVERY + (visit % LOYALTY_EVERY === LOYALTY_EVERY - 1 ? " (le prochain sera à −" + LOYALTY_PCT + " %)" : "");
+    c.appendChild(lp);
     if (x.nail_art && !/nail art \(\d/i.test(x.service || "")) c.appendChild(el("p", "Nail art sur devis : indiquez son prix avec « Modifier la prestation ».", "note"));
     var pays = el("div", "", "pays");
     async function pay(method, btnEl) {
       var v = parseFloat(String(amt.value).replace(",", "."));
       if (!(v >= 0) || amt.value === "") { amt.focus(); return; }
       Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = true; });
-      var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service, client: x.client_name, amount: v, method: method, slot_id: x.id }).select("id").single();
+      var ins = await sb.from("ledger").insert({ op_date: x.day, kind: "recette", label: x.service + (promo ? " · fidélité −" + LOYALTY_PCT + " %" : ""), client: x.client_name, amount: v, method: method, slot_id: x.id }).select("id").single();
       if (ins.error) { alert("Erreur : " + ins.error.message); Array.prototype.forEach.call(c.querySelectorAll("button"), function (z) { z.disabled = false; }); return; }
       lastCash = { id: ins.data.id, text: (x.client_name || "Cliente") + " : " + eur(v) + " en " + MLAB[method].toLowerCase() + (x.client_email && !x.thanked_at ? ". Un e-mail de remerciement avec le lien d’avis Google part dans 30 s." : "") };
       showCashMsg();

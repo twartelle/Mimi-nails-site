@@ -504,6 +504,8 @@ async function thank(ledgerId: string, slotId: string) {
   if (!r) { console.log("déjà remerciée ou rendez-vous introuvable"); return; }
   const email = one(r.client_email);
   if (!validEmail(email)) return;
+  const { data: lb } = await d.rpc("loyalty_before", { p_ids: [slotId] });
+  const visit = (lb?.[0]?.visits ?? 0) + 1;
   const c = smtp();
   try {
     await c.send({
@@ -512,13 +514,14 @@ async function thank(ledgerId: string, slotId: string) {
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
         `Merci pour votre visite et pour votre confiance ! J'espère que vos nouveaux ongles vous plaisent.`, ``,
+        loyaltyText(visit), ``,
         `Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute :`,
         `Laisser un avis Google : ${REVIEWS}`, ``,
         `Retrouvez les dernières créations sur Instagram : ${INSTAGRAM}`,
         `Prochain rendez-vous : ${SITE}/#reserver`, ``,
         `À bientôt,`, `Chez Mimi nails`,
       ].join("\n"),
-      html: thanksHtml(r),
+      html: thanksHtml(r, visit),
     });
     console.log("remerciement envoyé");
   } catch (e) {
@@ -529,7 +532,30 @@ async function thank(ledgerId: string, slotId: string) {
   }
 }
 
-function thanksHtml(r: any) {
+// Fidélité : −15 % tous les 6 passages (le 6e passage est remisé).
+const LOYALTY_EVERY = 6;
+function loyaltyInfo(visit: number) {
+  const k = visit % LOYALTY_EVERY, left = LOYALTY_EVERY - k;
+  if (k === 0) return { filled: LOYALTY_EVERY, title: "Carte de fidélité complétée", text: "C'était votre 6e passage : vous avez profité de −15\u00a0%. Votre carte repart à zéro, merci pour votre fidélité !" };
+  if (left === 1) return { filled: k, title: "Votre prochain passage est à −15\u00a0%", text: "Plus qu'une visite : la remise de 15\u00a0% sera appliquée automatiquement lors de votre prochain rendez-vous." };
+  return { filled: k, title: `Carte de fidélité : ${k}/${LOYALTY_EVERY}`, text: `Encore ${left} passages et votre 6e visite sera à −15\u00a0%.` };
+}
+function loyaltyText(visit: number) { const l = loyaltyInfo(visit); return `${l.title}. ${l.text}`; }
+function loyaltyHtml(visit: number) {
+  const l = loyaltyInfo(visit);
+  let cells = "";
+  for (let i = 1; i <= LOYALTY_EVERY; i++) {
+    const on = i <= l.filled, last = i === LOYALTY_EVERY;
+    cells += `<td align="center" style="padding:0 3px"><div style="width:38px;height:38px;border-radius:50%;text-align:center;font:700 ${last ? "10px" : "15px"} Helvetica,Arial,sans-serif;line-height:34px;letter-spacing:${last ? "-0.3px" : "0"};box-sizing:border-box;${on ? "background:#6B432F;color:#FBF7F1;border:2px solid #6B432F" : "background:#FBF7F1;color:#B9807A;border:2px dashed #C9B3A2"}">${last ? "−15%" : on ? "✓" : i}</div></td>`;
+  }
+  return `<tr><td align="center" style="background:#F6E9E4;border-radius:18px;padding:22px 18px;text-align:center">
+<p style="margin:0 0 12px;font:700 19px Georgia,'Times New Roman',serif;color:#6B432F">${esc(l.title)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 12px"><tr>${cells}</tr></table>
+<p style="margin:0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">${esc(l.text)}</p>
+</td></tr><tr><td style="height:14px"></td></tr>`;
+}
+
+function thanksHtml(r: any, visit: number) {
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light"><title>Merci pour votre visite</title></head>
 <body style="margin:0;padding:0;background:#F0E8DD">
@@ -542,6 +568,8 @@ function thanksHtml(r: any) {
 <p style="margin:0 0 12px;font:16px/1.5 Helvetica,Arial,sans-serif;color:#5A3A2A">Votre avis compte beaucoup pour moi et aide d'autres clientes à me découvrir. Cela ne prend qu'une minute&nbsp;:</p>
 ${button(REVIEWS, "★ Laisser un avis Google", true)}
 </td></tr>
+<tr><td style="height:14px"></td></tr>
+${loyaltyHtml(visit)}
 <tr><td align="center" style="padding:22px 10px 6px">
 <p style="margin:0 0 10px;font:16px/1.5 Georgia,'Times New Roman',serif;color:#6B432F">Envie de voir les dernières créations ou de revenir&nbsp;?</p>
 ${button(INSTAGRAM, "Instagram", false)}${button(`${SITE}/#reserver`, "Reprendre rendez-vous", false)}
