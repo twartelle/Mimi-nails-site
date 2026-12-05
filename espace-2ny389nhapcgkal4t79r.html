@@ -40,6 +40,7 @@ label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
 input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.7rem .9rem;width:100%}
 .row{display:grid;gap:.9rem;grid-template-columns:1fr 1fr}
 @media (max-width:30rem){.row{grid-template-columns:1fr}}
+.chip.full{background:transparent;border:1px dashed var(--line);color:var(--muted);text-decoration:line-through}
 .chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.55rem .95rem;font:600 .9rem var(--sans);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 [hidden]{display:none!important}
@@ -262,7 +263,7 @@ dialog.dlg form{gap:.8rem}
       <p class="note" id="afmsg" role="status"></p>
 
       <h2>Mes plages libres</h2>
-      <p class="note">Touchez une plage pour la retirer. Les rendez-vous déjà pris ne sont pas touchés.</p>
+      <p class="note">Les moments déjà réservés ou en attente (avec 15 min de nettoyage) sont retirés de la liste. Touchez une plage pour la supprimer : les rendez-vous déjà pris ne sont pas touchés.</p>
       <div id="free"></div>
     </div>
   </div>
@@ -604,9 +605,24 @@ async function refresh() {
   if (!all.length) $("agenda").appendChild(el("p", "Aucun rendez-vous à venir pour le moment.", "note"));
 
   var fr = $("free"); fr.textContent = "";
+  // Retire de chaque plage les rendez-vous pris (avec 15 min de nettoyage avant et après), comme sur le site.
+  function mins(t) { var p = String(t).slice(0, 5).split(":"); return +p[0] * 60 + +p[1]; }
+  function fmt(m) { return Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
   o.data.forEach(function (x) {
-    var chip = el("button", label(x.day) + " · " + hm(x.start_time) + "–" + hm(x.end_time) + "  ✕", "chip");
-    chip.type = "button"; chip.setAttribute("aria-label", "Retirer la plage du " + label(x.day) + " de " + hm(x.start_time) + " à " + hm(x.end_time));
+    var segs = [[mins(x.start_time), mins(x.end_time)]];
+    all.filter(function (b) { return b.day === x.day; }).forEach(function (b) {
+      var bs = mins(b.hour) - 15, be = mins(b.hour) + (Number(b.duration) || 90) + 15, out = [];
+      segs.forEach(function (g) {
+        if (be <= g[0] || bs >= g[1]) { out.push(g); return; }
+        if (bs > g[0]) out.push([g[0], bs]);
+        if (be < g[1]) out.push([be, g[1]]);
+      });
+      segs = out;
+    });
+    segs = segs.filter(function (g) { return g[1] - g[0] >= 30; });
+    var txt = segs.length ? segs.map(function (g) { return fmt(g[0]) + "–" + fmt(g[1]); }).join(", ") : hm(x.start_time) + "–" + hm(x.end_time) + " · complet";
+    var chip = el("button", label(x.day) + " · " + txt + "  ✕", "chip" + (segs.length ? "" : " full"));
+    chip.type = "button"; chip.setAttribute("aria-label", "Supprimer la plage du " + label(x.day) + " de " + hm(x.start_time) + " à " + hm(x.end_time) + (segs.length ? ", encore libre : " + txt : ", complète"));
     chip.onclick = async function () { await sb.from("openings").delete().eq("id", x.id); refresh(); };
     fr.appendChild(chip);
   });
