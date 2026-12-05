@@ -142,6 +142,13 @@ fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-si
 .danger{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;border-top:1px solid var(--line2);margin-top:.4rem;padding-top:.4rem}
 .lnk{border:0;background:none;color:var(--brown);text-decoration:underline;font:600 .92rem var(--sans);cursor:pointer;min-height:2.6rem;padding:0}
 .lnk.bad{color:var(--bad)}
+.notif{display:flex;align-items:center;gap:.7rem;background:var(--field);border:1px solid var(--line2);border-radius:1rem;padding:.7rem .8rem;margin:0 0 .8rem}
+.notif[hidden]{display:none}.notif.on{border-color:transparent}
+.notif .nic{width:2.2rem;height:2.2rem;border-radius:.7rem;background:var(--pill);color:var(--brown);display:flex;align-items:center;justify-content:center;flex:none}
+.notif .w{flex:1;line-height:1.35}.notif .w b{display:block;font-size:.95rem}.notif .w small{display:block;color:var(--muted);font-size:.84rem}
+.notif .nx button{border:0;background:none;padding:0;min-height:2rem;color:var(--brown);font:600 .84rem var(--sans);text-decoration:underline;cursor:pointer}
+.notif .nx{font-size:.84rem;color:var(--muted)}
+.nbtn{flex:none;min-height:2.6rem;padding:0 1.1rem;border:0;border-radius:999px;background:var(--brown);color:var(--bg);font:700 .9rem var(--sans);cursor:pointer}
 .hero .rest{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem}
 .hero .rest small{display:block;font-size:.8rem;opacity:.8}
 .hero .rest b{font:800 1.7rem/1.1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -192,7 +199,10 @@ dialog.dlg form{gap:.8rem}
 <link rel="icon" type="image/png" sizes="32x32" href="/mimi-icone-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/mimi-icone-180.png?v=2">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="manifest" href="/espace.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Espace Mimi">
 <meta name="theme-color" content="#F3EBE0">
 </head>
 <body>
@@ -218,6 +228,11 @@ dialog.dlg form{gap:.8rem}
 
   <!-- ========== RENDEZ-VOUS ========== -->
   <div id="tab-rdv" role="tabpanel" aria-labelledby="t-rdv">
+    <div class="notif" id="notif" hidden>
+      <span class="nic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+      <span class="w"><b id="ntit">Notifications</b><small id="nsub"></small><span class="nx" id="nx" hidden><button type="button" id="ntest">Envoyer un test</button> · <button type="button" id="noff">Désactiver</button></span></span>
+      <button type="button" class="nbtn" id="nbtn" hidden>Activer</button>
+    </div>
     <div class="sub" role="tablist" aria-label="Rendez-vous">
       <button type="button" role="tab" id="s-dem" aria-selected="false" aria-controls="p-dem">Demandes <span class="badge" id="nb" hidden></span></button>
       <button type="button" role="tab" id="s-ag" aria-selected="true" aria-controls="p-ag">Agenda</button>
@@ -484,11 +499,68 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 var firstLoad = true;
 function show(on) {
   $("login").hidden = on; $("panel").hidden = !on;
-  if (on) { firstLoad = true; refresh(); if (lsGet("adminTab") === "compta") showTab("compta"); }
+  if (on) { firstLoad = true; refresh(); notifInit(); if (lsGet("adminTab") === "compta") showTab("compta"); }
 }
 
 function hm(t) { return t.slice(0, 5).replace(":", "h"); }
 function plusMin(t, m) { var p = t.split(":"), x = +p[0] * 60 + +p[1] + m; return String(Math.floor(x / 60)).padStart(2, "0") + "h" + String(x % 60).padStart(2, "0"); }
+
+// ---- Notifications sur le téléphone à chaque nouvelle demande ----
+var VAPID = "BEC8vmTQim06SmqWaLfczKyCpnEupMiq_zynnx7iLDu9EFSvHvDimwXp1lcAKF8xw04Au-ft-rhKr3kiDlfrFXE";
+function b64u(s) { var p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function pushOK() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+async function currentSub() {
+  if (!pushOK()) return null;
+  var reg = await navigator.serviceWorker.getRegistration("/");
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+function nset(title, sub, btn, on) {
+  $("notif").hidden = false; $("notif").classList.toggle("on", !!on);
+  $("ntit").textContent = title; $("nsub").textContent = sub || "";
+  $("nbtn").hidden = !btn; if (btn) $("nbtn").textContent = btn;
+  $("nx").hidden = !on;
+}
+async function notifInit() {
+  if (!pushOK()) {
+    if (isIOS && !standalone) nset("Notifications sur l’iPhone", "Touchez Partager puis « Sur l’écran d’accueil ». Ouvrez ensuite l’espace depuis la nouvelle icône pour les activer.");
+    else nset("Notifications", "Ce navigateur ne permet pas les notifications. Essayez avec Chrome ou Safari à jour.");
+    return;
+  }
+  if (Notification.permission === "denied") { nset("Notifications bloquées", "Autorisez-les dans les réglages du téléphone pour ce site, puis rouvrez l’espace."); return; }
+  var s = null; try { s = await currentSub(); } catch (e) {}
+  if (s) { await saveSub(s); nset("Notifications activées", "Ce téléphone sonne à chaque nouvelle demande. ", null, true); }
+  else nset("Être prévenue à chaque demande", "Une alerte sur ce téléphone dès qu’une cliente demande un rendez-vous.", "Activer");
+}
+async function saveSub(s) {
+  var j = s.toJSON();
+  await sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, label: (isIOS ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "Ordinateur") });
+}
+$("nbtn").onclick = async function () {
+  var b = $("nbtn"); b.disabled = true;
+  try {
+    var perm = await Notification.requestPermission();
+    if (perm !== "granted") { notifInit(); return; }
+    var reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    await navigator.serviceWorker.ready;
+    var s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+    await saveSub(s);
+    await notifInit();
+    $("ntest").click();
+  } catch (e) { nset("Activation impossible", String((e && e.message) || e), "Réessayer"); }
+  finally { b.disabled = false; }
+};
+$("ntest").onclick = async function () {
+  $("nsub").textContent = "Envoi du test…";
+  var r = await sb.functions.invoke("push-notify", { body: {} });
+  $("nsub").textContent = r.error ? "Le test n’est pas parti : " + r.error.message : "Test envoyé : la notification arrive dans quelques secondes.";
+};
+$("noff").onclick = async function () {
+  var s = await currentSub();
+  if (s) { await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint); await s.unsubscribe(); }
+  notifInit();
+};
 
 // ---- Sous-onglets Rendez-vous ----
 var SUBS = { dem: "p-dem", ag: "p-ag", dispo: "p-dispo" };
