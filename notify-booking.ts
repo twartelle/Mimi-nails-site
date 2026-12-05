@@ -17,6 +17,10 @@ const db = () => createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth:
 const USER = Deno.env.get("GMAIL_USER") ?? "";
 const PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
 const SECRET = Deno.env.get("WEBHOOK_SECRET");
+// Envoi par Brevo (adresse contact@chezmiminails.com, domaine signé DKIM) dès que la clé SMTP est enregistrée ; sinon Gmail.
+const BREVO_KEY = Deno.env.get("BREVO_SMTP_KEY") ?? "";
+const BREVO_LOGIN = Deno.env.get("BREVO_SMTP_LOGIN") || "c6d96c001@smtp-brevo.com";
+const FROM = `Chez Mimi nails <${BREVO_KEY ? "contact@chezmiminails.com" : USER}>`;
 const OWNER = Deno.env.get("OWNER_EMAIL") ?? USER;
 const GCAL_URL = Deno.env.get("GCAL_SCRIPT_URL") ?? "";
 const GCAL_SECRET = Deno.env.get("GCAL_SECRET") ?? "";
@@ -227,11 +231,9 @@ async function sendCancel(r: any) {
     weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
   });
   const hourLabel = String(r.hour).slice(0, 5).replace(":", "h");
-  const from = `Chez Mimi nails <${USER}>`;
+  const from = FROM;
   const email = one(r.client_email);
-  const client = new SMTPClient({
-    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: USER, password: PASS } },
-  });
+  const client = smtp();
   try {
     await client.send({
       from, to: OWNER,
@@ -277,7 +279,9 @@ function labels(r: any) {
 }
 function smtp() {
   return new SMTPClient({
-    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: USER, password: PASS } },
+    connection: BREVO_KEY
+      ? { hostname: "smtp-relay.brevo.com", port: 465, tls: true, auth: { username: BREVO_LOGIN, password: BREVO_KEY } }
+      : { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: USER, password: PASS } },
   });
 }
 
@@ -325,7 +329,7 @@ async function inspiration(r: any) {
 
 async function sendRequest(r: any) {
   const { dayLabel, hourLabel } = labels(r);
-  const from = `Chez Mimi nails <${USER}>`, email = one(r.client_email);
+  const from = FROM, email = one(r.client_email);
   const photo = await inspiration(r);
   const c = smtp();
   try {
@@ -375,7 +379,7 @@ async function sendRefusal(r: any) {
   const c = smtp();
   try {
     await c.send({
-      from: `Chez Mimi nails <${USER}>`, to: email, replyTo: USER,
+      from: FROM, to: email, replyTo: USER,
       subject: mimeSubject(`Votre demande chez Mimi nails n'a pas pu être acceptée – ${dayLabel} à ${hourLabel}`),
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
@@ -426,7 +430,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
     weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
   });
   const hourLabel = String(record.hour).slice(0, 5).replace(":", "h");
-  const from = `Chez Mimi nails <${USER}>`;
+  const from = FROM;
   const email = one(record.client_email);
   const invite = ics(record, start, end);
 
@@ -446,9 +450,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
   });
 
   // 2. E-mails
-  const client = new SMTPClient({
-    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: USER, password: PASS } },
-  });
+  const client = smtp();
   try {
     if (notifyOwner) await client.send({
       from, to: OWNER,
@@ -513,7 +515,7 @@ async function thank(ledgerId: string, slotId: string) {
   const c = smtp();
   try {
     await c.send({
-      from: `Chez Mimi nails <${USER}>`, to: email, replyTo: USER,
+      from: FROM, to: email, replyTo: USER,
       subject: mimeSubject(`Merci pour votre visite chez Mimi nails`),
       content: [
         `Bonjour ${one(r.client_name)},`, ``,
