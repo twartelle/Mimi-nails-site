@@ -1,6 +1,6 @@
 // Supabase Edge Function : lit une facture (photo ou PDF) avec l'API Claude
 // et renvoie date, fournisseur, objet, montant TTC et mode de paiement.
-// Réservée à la personne connectée : la fonction vérifie elle-même la connexion.
+// Réservée au compte de la gérante : la fonction vérifie elle-même la connexion et le droit d'accès.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 let cors: Record<string, string> = {};
@@ -9,7 +9,7 @@ const json = (b: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   cors = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": "https://chezmiminails.com",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers":
       req.headers.get("access-control-request-headers") ?? "authorization, x-client-info, apikey, content-type",
@@ -43,6 +43,8 @@ async function handle(req: Request): Promise<Response> {
   });
   const { data: { user } } = await supa.auth.getUser();
   if (!user) return json({ error: "non connecté" }, 401);
+  const { data: admin } = await supa.rpc("is_admin");
+  if (admin !== true) return json({ error: "accès réservé" }, 403);
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ error: "clé API absente" }, 500);
 

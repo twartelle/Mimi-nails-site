@@ -48,6 +48,15 @@ Chaque réservation crée l'événement (prénom, prestation, téléphone) avec 
 ## 9. Mentions légales
 Ouvrez `mentions-legales.html` et remplacez les zones surlignées : nom, statut, SIRET, adresse de l'hébergeur, région Supabase. Je ne suis pas juriste : faites relire la page si besoin.
 
+## 10. Automatismes et sécurité (décembre 2026)
+- **Accès réservé** : seuls les comptes de la table `admin_users` voient les données (`migration-acces-admin.sql`). Même un compte créé par erreur ne voit rien.
+- **Anti-robots** : le formulaire de réservation utilise Cloudflare Turnstile (invisible la plupart du temps). La demande passe par la fonction `book` (`book.ts`), qui vérifie le jeton puis appelle `book_slot` ; `book_slot` n'est plus appelable directement (`migration-turnstile-fidelite-recus.sql`).
+- **Annulation par la cliente** : lien signé dans l'e-mail de confirmation, page `annuler.html`, fonction `cancel-booking` (`cancel-booking.ts`). Possible jusqu'à 24 h avant ; la gérante reçoit l'e-mail « Annulé par la cliente » et une notification.
+- **Tâches du matin** (pg_cron, 7 h UTC, `migration-rappels-annulation.sql`) via `notify-booking` : rappel la veille du rendez-vous, relance « remplissage » 25 jours après une visite encaissée (sauf dépose seule, désinscrites, ou prochain rendez-vous déjà pris), rappel URSSAF 7 jours et 1 jour avant l'échéance (push + e-mail), sauvegarde de la compta en CSV par e-mail le 1er du mois.
+- **Secrets** : adresse et secret Google Agenda, clé Turnstile et clé VAPID sont dans le coffre-fort Supabase (Vault), lisibles seulement côté serveur.
+- **Fidélité** : bouton « Ajuster » dans l'encaissement pour compter les passages faits avant le site.
+- **Reçus** : icône reçu sur chaque recette du Journal, PDF numéroté (R2026-0001…), avec SIRET et mention « TVA non applicable, art. 293 B du CGI ».
+
 ## À savoir
 - Gmail limite l'envoi à environ 500 e-mails par jour : largement suffisant ici.
 - Les mentions indiquent 12 mois de conservation : pensez à libérer les anciens rendez-vous dans l'Espace personnel, cela efface les données de la cliente.

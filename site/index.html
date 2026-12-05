@@ -156,6 +156,7 @@ dialog.done::backdrop{background:rgba(58,36,26,.55)}
 footer a{color:inherit}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.ts{margin:.4rem 0}.ts:empty{display:none}
 </style>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -164,6 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
 <link rel="apple-touch-icon" sizes="180x180" href="/mimi-icone-180.png?v=2">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#F3EBE0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "NailSalon", "name": "Chez Mimi nails", "url": "https://chezmiminails.com/", "image": "https://chezmiminails.com/logo-rond.png", "logo": "https://chezmiminails.com/logo-rond.png", "telephone": "+33652789016", "email": "chezmiminails@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "26 rue Henri Fourmanoir", "postalCode": "59310", "addressLocality": "Nomain", "addressCountry": "FR"}, "areaServed": "Nomain et alentours", "priceRange": "15 € – 45 €", "sameAs": ["https://www.instagram.com/chez.mimi.nails", "https://g.page/r/CbaGeW4ZalWOEAE"], "makesOffer": [{"@type": "Offer", "name": "Vernis semi-permanent", "price": "28", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Dépose + repose semi-permanent", "price": "30", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Semi-permanent renforcé", "price": "33", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Dépose + repose renforcé", "price": "35", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Gel / Remplissage gel", "price": "40", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Rallongement demi-capsule, Popit", "price": "45", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Dépose complète + soin des ongles", "price": "15", "priceCurrency": "EUR"}]}</script>
 </head>
 <body>
 <main>
@@ -273,6 +275,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
         <input type="file" id="pic" accept="image/*" hidden>
         <div class="pic-prev" id="picprev" hidden><img id="picimg" alt="Photo du modèle souhaité"><button type="button" class="btn2" id="picdel">Retirer la photo</button></div>
       </div>
+      <div class="ts" id="ts"></div>
       <p class="note">Le moment est bloqué pour vous dès l’envoi. Vous recevez un e-mail de confirmation dès que la demande est validée.</p>
       <div class="nav"><button class="btn2" type="button" data-go="2">Retour</button><button class="btn wide" type="submit" id="send">Envoyer ma demande</button></div>
     </div>
@@ -484,6 +487,29 @@ async function checkRf(silent) {
   }
 })();
 
+// Protection anti-robots (Cloudflare Turnstile) : invisible, sauf si une vérification est nécessaire.
+var tsId = null;
+window.tsReady = function () {
+  try { tsId = turnstile.render("#ts", { sitekey: "0x4AAAAAAGhIw8u06y8xSmwK", language: "fr", theme: "auto", size: "flexible", appearance: "interaction-only" }); } catch (x) { tsId = null; }
+};
+async function tsToken() {
+  for (var i = 0; i < 60; i++) {
+    if (window.turnstile && tsId !== null) { var t = turnstile.getResponse(tsId); if (t) return t; }
+    await new Promise(function (ok) { setTimeout(ok, 250); });
+  }
+  return "";
+}
+// La demande passe par la fonction « book », qui vérifie le jeton anti-robot avant de réserver.
+async function bookSlot(args) {
+  try {
+    var res = await fetch("https://jxwoodkzinmskagkjyce.supabase.co/functions/v1/book", {
+      method: "POST", headers: { "Content-Type": "application/json", "apikey": "sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV" },
+      body: JSON.stringify(args)
+    });
+    return await res.json();
+  } catch (x) { return { error: "reseau" }; }
+}
+
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
   ["nm", "ct", "em"].forEach(function (id) { var x = $id(id); x.value = x.value.trim(); });
@@ -495,7 +521,10 @@ form.addEventListener("submit", async function (e) {
   send.disabled = true;
   if ($id("rf").value.trim()) await checkRf(false);
   var photoPath = await uploadPic();
-  var r = await sb.rpc("book_slot", {
+  var token = await tsToken();
+  if (!token) { send.disabled = false; say("Vérification anti-robot : si une case « Vérifiez que vous êtes humain » apparaît au-dessus du bouton, cochez-la puis renvoyez la demande."); $id("ts").scrollIntoView({ block: "center" }); return; }
+  var r = await bookSlot({
+    token: token,
     p_day: chosen.day,
     p_hour: chosen.hour,
     p_service: svc.value,
@@ -510,6 +539,8 @@ form.addEventListener("submit", async function (e) {
     p_referral: rfOk ? $id("rf").value.trim() : null
   });
   send.disabled = false;
+  if (window.turnstile && tsId !== null) turnstile.reset(tsId);
+  if (r.error === "robot") { say("La vérification anti-robot n’a pas abouti. Réessayez dans un instant."); return; }
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
   if (r.data === true) {
     var opts = []; if (patch.checked) opts.push("patch acrygel"); if (french.checked) opts.push("french / chrome"); if (nail.checked) opts.push("nail art");
@@ -578,5 +609,6 @@ function route() {
 window.addEventListener("hashchange", route);
 route();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady" async defer></script>
 </body>
 </html>

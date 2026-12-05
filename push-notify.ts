@@ -47,7 +47,12 @@ Deno.serve(async (req) => {
     // 1. Déclencheur de la base (secret partagé).
     const got = (req.headers.get("x-webhook-secret") ?? "").trim();
     if (got && SECRET && got === SECRET.trim()) {
-      const { record: r, old_record: o } = await req.json();
+      const body = await req.json();
+      // Notification envoyée par une autre fonction (rappel URSSAF, annulation par une cliente…).
+      if (body.push?.title) {
+        return json(await pushAll({ title: one(body.push.title), body: String(body.push.body ?? "").slice(0, 300), url: ESPACE, tag: one(body.push.tag || "info") }));
+      }
+      const { record: r, old_record: o } = body;
       if (o?.status !== "free" || r?.status !== "pending") return json({ ignored: true });
       const day = new Date(r.day + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
       const hour = String(r.hour).slice(0, 5).replace(":", "h");
@@ -63,6 +68,8 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u } = await db().auth.getUser(token);
     if (!u?.user) return json({ error: "non autorisé" }, 401);
+    const { data: adm } = await db().from("admin_users").select("user_id").eq("user_id", u.user.id).maybeSingle();
+    if (!adm) return json({ error: "accès réservé" }, 403);
     const res = await pushAll({ title: "Chez Mimi nails", body: "Les notifications fonctionnent sur ce téléphone ✓", url: ESPACE, tag: "test" });
     return json(res);
   } catch (e) {
