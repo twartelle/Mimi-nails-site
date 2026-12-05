@@ -5,3 +5,7 @@
 --   tables referral_codes, referral_rewards ; colonne slots.referral_code
 --   fonctions paid_visits_of, check_referral (publique), ensure_referral_code (service_role),
 --             referral_on_ledger (déclencheur ledger_referral), cash_info, book_slot(..., p_referral)
+
+-- Droits nécessaires à la fonction notify-booking (e-mail de remerciement) :
+grant select on public.compta_settings, public.referral_codes, public.referral_rewards to service_role;
+grant delete on public.referral_rewards to authenticated;
