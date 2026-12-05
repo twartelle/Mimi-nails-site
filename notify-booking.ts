@@ -504,6 +504,9 @@ async function thank(ledgerId: string, slotId: string) {
   if (!r) { console.log("déjà remerciée ou rendez-vous introuvable"); return; }
   const email = one(r.client_email);
   if (!validEmail(email)) return;
+  const { data: out } = await d.from("email_optout").select("email").eq("email", email.toLowerCase()).maybeSingle();
+  if (out) { console.log("cliente désinscrite : pas de remerciement"); return; }
+  const unsub = await unsubLinks(email);
   const { data: lb } = await d.rpc("loyalty_before", { p_ids: [slotId] });
   const visit = (lb?.[0]?.visits ?? 0) + 1;
   const ref = await referral(d, slotId);
@@ -522,9 +525,11 @@ async function thank(ledgerId: string, slotId: string) {
           `Votre code : ${ref.code}`, `Lien à partager : ${ref.link}`, ``] : []),
         `Retrouvez les dernières créations sur Instagram : ${INSTAGRAM}`,
         `Prochain rendez-vous : ${SITE}/#reserver`, ``,
-        `À bientôt,`, `Chez Mimi nails`,
+        `À bientôt,`, `Chez Mimi nails`, ``,
+        `Ne plus recevoir ces e-mails : ${unsub.page}`,
       ].join("\n"),
-      html: thanksHtml(r, visit, ref),
+      html: thanksHtml(r, visit, ref, unsub.page),
+      headers: { "List-Unsubscribe": `<${unsub.oneClick}>, <mailto:${USER}?subject=desinscription>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     });
     console.log("remerciement envoyé");
   } catch (e) {
@@ -583,7 +588,17 @@ ${button("https://wa.me/?text=" + encodeURIComponent(msg), "Partager sur WhatsAp
 </td></tr><tr><td style="height:14px"></td></tr>`;
 }
 
-function thanksHtml(r: any, visit: number, ref: Ref | null = null) {
+// Désinscription : lien signé (même secret que le webhook), vérifié par la fonction « unsubscribe ».
+async function unsubLinks(email: string) {
+  const e = email.toLowerCase();
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SECRET ?? ""), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("desinscription:" + e)));
+  const t = btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "").slice(0, 32);
+  const q = `e=${encodeURIComponent(e)}&t=${t}`;
+  return { page: `${SITE}/desinscription?${q}`, oneClick: `https://jxwoodkzinmskagkjyce.supabase.co/functions/v1/unsubscribe?${q}` };
+}
+
+function thanksHtml(r: any, visit: number, ref: Ref | null = null, unsub = "") {
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light"><title>Merci pour votre visite</title></head>
 <body style="margin:0;padding:0;background:#F0E8DD">
@@ -605,6 +620,7 @@ ${button(INSTAGRAM, "Instagram", false)}${button(`${SITE}/#reserver`, "Reprendre
 </td></tr>
 <tr><td align="center" style="padding:18px 10px 0;font:13px/1.6 Helvetica,Arial,sans-serif;color:#7D6253">
 Chez Mimi nails · ${esc(ADDRESS)} · <a href="${SITE}" style="color:#6B432F">chezmiminails.com</a>
+${unsub ? `<br><a href="${unsub}" style="color:#7D6253">Ne plus recevoir ces e-mails</a>` : ""}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
