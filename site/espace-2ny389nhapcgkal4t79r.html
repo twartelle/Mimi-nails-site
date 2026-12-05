@@ -951,13 +951,25 @@ function renderCompta() {
     box.appendChild(row);
   });
 
-  // Trimestre et année (pour la déclaration)
-  var quarter = yearOps.filter(function (o) { return Math.floor((+o.op_date.slice(5, 7) - 1) / 3) === q; });
-  var recQ = sum(quarter, "recette"), recY = sum(yearOps, "recette");
+  renderDeclSum();
+}
+
+// Encadré du bas : la déclaration URSSAF qui contient le mois affiché (4 premiers mois ensemble, puis chaque mois) et l'année.
+var declSumSeq = 0;
+async function renderDeclSum() {
+  var seq = ++declSumSeq, ym = $("cmonth").value, y = +ym.slice(0, 4);
+  var rows = [], p = null;
+  if (START && ym >= START.slice(0, 7)) p = periodsFrom(START.slice(0, 7), ym).filter(function (x) { return x.from <= ym && ym <= x.to; })[0];
+  if (p) {
+    var r = await sb.from("ledger").select("amount").eq("kind", "recette").gte("op_date", p.from + "-01").lte("op_date", lastDay(p.to));
+    if (seq !== declSumSeq) return;
+    var ca = (r.data || []).reduce(function (s, o) { return s + Number(o.amount); }, 0);
+    rows.push(["Recettes à déclarer (" + periodName(p) + ")", eur(ca)]);
+    rows.push(["URSSAF estimée (" + String(RATE).replace(".", ",") + " %)", eur(ca * RATE / 100)]);
+  }
+  rows.push(["Recettes de l'année " + y, eur(sum(yearOps, "recette"))]);
   var cs = $("csum"); cs.textContent = "";
-  [["Recettes du " + (q + 1) + (q ? "e" : "er") + " trimestre " + y, eur(recQ)],
-   ["URSSAF estimée du trimestre (" + String(RATE).replace(".", ",") + " %)", eur(recQ * RATE / 100)],
-   ["Recettes de l'année " + y, eur(recY)]].forEach(function (p) { var d = el("div"); d.appendChild(el("span", p[0])); d.appendChild(el("b", p[1])); cs.appendChild(d); });
+  rows.forEach(function (x) { var d = el("div"); d.appendChild(el("span", x[0])); d.appendChild(el("b", x[1])); cs.appendChild(d); });
 }
 
 var lastCash = null, LOYALTY_EVERY = 6, LOYALTY_PCT = 15;
@@ -1468,6 +1480,7 @@ var DECL = null, START = null;
 async function loadDecl() {
   var st = await sb.from("compta_settings").select("activity_start").eq("id", 1).maybeSingle();
   START = st.data && st.data.activity_start;
+  renderDeclSum();
   var box = $("urs"); box.textContent = ""; box.className = "urs";
   var bell = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
   var w = el("span", "", "w"), btn = el("button", "Voir"); btn.type = "button";
