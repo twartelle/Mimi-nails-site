@@ -1897,21 +1897,22 @@ function renderFid() {
   var list = CLI.filter(function (c) { return !q || normTxt(c.name + " " + (c.email || "") + " " + (c.phone || "")).indexOf(q) >= 0; });
   list.sort(function (a, b) {
     if (cliOrder === "az") return normTxt(a.name).localeCompare(normTxt(b.name));
-    if (cliOrder === "rec") return String(b.last_visit).localeCompare(String(a.last_visit));
-    return (b.visits % LOY_N) - (a.visits % LOY_N) || String(b.last_visit).localeCompare(String(a.last_visit));
+    if (cliOrder === "rec") return String(b.last_visit || b.next_rdv || "").localeCompare(String(a.last_visit || a.next_rdv || ""));
+    return (b.visits % LOY_N) - (a.visits % LOY_N) || String(b.last_visit || b.next_rdv || "").localeCompare(String(a.last_visit || a.next_rdv || ""));
   });
   list.forEach(function (c) {
     var k = c.visits % LOY_N, b = el("button", "", "lcard" + (k === LOY_N - 1 ? " next" : "")); b.type = "button";
     b.appendChild(el("b", c.name || "Cliente"));
     var h = cliHint(c);
     if (h) { var hs = el("small", h); hs.style.margin = "0"; b.appendChild(hs); }
+    if (c.next_rdv) { var nr = el("small", "Prochain rendez-vous le " + fdate(c.next_rdv)); nr.style.margin = "0"; b.appendChild(nr); }
     b.appendChild(el("small", k === LOY_N - 1 ? "Prochain passage −15 %" : k + " passage" + (k > 1 ? "s" : "") + " sur " + LOY_N));
     b.appendChild(stamps(c.visits));
     b.setAttribute("aria-label", (c.name || "Cliente") + (h ? " (" + h + ")" : "") + ", " + k + " passages sur " + LOY_N + " sur la carte en cours. Ouvrir pour ajuster.");
     b.onclick = function () { openFid(c); };
     g.appendChild(b);
   });
-  $("fnote").textContent = !CLI.length ? "Les clientes apparaissent ici après leur premier passage encaissé." : list.length ? "Au " + LOY_N + "e passage : −15 % appliqués automatiquement à l'encaissement. Touchez une carte pour ajouter ou retirer un passage." : "Aucune cliente ne correspond à « " + $("fq").value + " ».";
+  $("fnote").textContent = !CLI.length ? "Les clientes apparaissent ici dès que leur rendez-vous est validé." : list.length ? "Au " + LOY_N + "e passage : −15 % appliqués automatiquement à l'encaissement. Touchez une carte pour ajouter ou retirer un passage." : "Aucune cliente ne correspond à « " + $("fq").value + " ».";
 }
 $("fq").addEventListener("input", renderFid);
 document.querySelectorAll("#pk-fid .fchips button").forEach(function (b) {
@@ -1921,7 +1922,7 @@ var fidCur = null, fidLastFocus = null;
 function paintFid() {
   var c = fidCur, k = c.visits % LOY_N;
   $("fsn").textContent = c.name || "Cliente";
-  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : "") + " au total", "dernier le " + fdate(c.last_visit)];
+  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : "") + " au total", c.last_visit ? "dernier le " + fdate(c.last_visit) : (c.next_rdv ? "prochain rendez-vous le " + fdate(c.next_rdv) : "pas encore de passage")];
   if (c.phone) bits.push(c.phone.replace(/(\d{2})(?=\d)/g, "$1 ")); else if (c.email) bits.push(c.email);
   $("fsi").textContent = bits.join(" · ");
   var s0 = $("fss"); s0.replaceWith(stamps(c.visits)); document.querySelector("#fsheet .stamps").id = "fss";
@@ -1960,7 +1961,7 @@ function renderStrip() {
     b.onclick = function () { suiKey = c.client_key; renderStrip(); loadNotes(); };
     w.appendChild(b);
   });
-  if (!list.length) w.appendChild(el("p", CLI.length ? "Aucune cliente ne correspond." : "Les clientes apparaissent ici après leur premier passage encaissé.", "note"));
+  if (!list.length) w.appendChild(el("p", CLI.length ? "Aucune cliente ne correspond." : "Les clientes apparaissent ici dès que leur rendez-vous est validé.", "note"));
 }
 $("sq").addEventListener("input", function () {
   renderStrip();
@@ -1976,10 +1977,32 @@ async function loadNotes() {
   var hd = el("div"); hd.style.cssText = "display:flex;gap:.8rem;align-items:center;margin-bottom:.9rem";
   hd.appendChild(el("span", initials(c.name), "av"));
   var t = el("div"); t.style.flex = "1"; t.appendChild(el("b", c.name || "Cliente")); t.lastChild.style.cssText = "display:block;font:600 1.2rem/1.2 var(--serif);color:var(--brown)";
-  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : ""), "dernier le " + fdate(c.last_visit)];
+  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : ""), c.last_visit ? "dernier le " + fdate(c.last_visit) : (c.next_rdv ? "prochain rendez-vous le " + fdate(c.next_rdv) : "")].filter(Boolean);
   if (c.phone) bits.push(c.phone.replace(/(\d{2})(?=\d)/g, "$1 "));
   t.appendChild(el("small", bits.join(" · "))); t.lastChild.style.cssText = "display:block;color:var(--muted);font-size:.85rem";
-  hd.appendChild(t); card.appendChild(hd);
+  hd.appendChild(t);
+  var eb = el("button", "Modifier", "btn2"); eb.type = "button"; eb.style.cssText = "min-height:2.4rem;padding:.3rem .9rem;flex:none";
+  hd.appendChild(eb); card.appendChild(hd);
+  // Modifier les infos personnelles
+  var ef = el("form"); ef.hidden = true; ef.style.cssText = "gap:.6rem;margin:0 0 1rem";
+  function fld(lbl, type, val) { var l = el("label", lbl), i = el("input"); i.type = type; i.value = val || ""; i.autocomplete = "off"; i.maxLength = 120; l.appendChild(i); ef.appendChild(l); return i; }
+  var nI = fld("Prénom et nom", "text", c.name), pI = fld("Téléphone", "tel", c.phone), mI = fld("E-mail", "email", c.email);
+  nI.required = true; pI.inputMode = "tel";
+  var eRow = el("div"); eRow.style.cssText = "display:flex;gap:.5rem";
+  var eSave = el("button", "Enregistrer", "btn"); eSave.type = "submit"; eSave.style.flex = "1";
+  var eCancel = el("button", "Annuler", "btn2"); eCancel.type = "button"; eCancel.style.flex = "1";
+  eRow.appendChild(eCancel); eRow.appendChild(eSave); ef.appendChild(eRow);
+  var eMsg = el("p", "", "note"); eMsg.setAttribute("role", "status"); eMsg.style.margin = "0"; ef.appendChild(eMsg);
+  eb.onclick = function () { ef.hidden = !ef.hidden; if (!ef.hidden) nI.focus(); };
+  eCancel.onclick = function () { ef.hidden = true; };
+  ef.onsubmit = async function (e) {
+    e.preventDefault(); eSave.disabled = true; eMsg.textContent = "Enregistrement…";
+    var r = await sb.rpc("update_client", { p_key: c.client_key, p_name: nI.value, p_phone: pI.value, p_email: mI.value });
+    eSave.disabled = false;
+    if (r.error) { eMsg.textContent = "Erreur : " + r.error.message.replace(/^.*?:\s*/, ""); return; }
+    suiKey = r.data; await loadClients();
+  };
+  card.appendChild(ef);
   // Nouvelle note
   var f = el("form"); f.style.cssText = "gap:.6rem;margin:0 0 1rem";
   var ta = el("textarea"); ta.rows = 3; ta.placeholder = "Couleur, forme, état des ongles, préférences…"; ta.setAttribute("aria-label", "Note");
