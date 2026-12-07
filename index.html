@@ -56,6 +56,13 @@ textarea{min-height:5rem;resize:vertical}
 .pk-step{margin:.2rem 0 .5rem;color:var(--muted);font-size:.9rem}
 .days>:first-child{margin-left:auto}.days>:last-child{margin-right:auto}
 .days{display:flex;gap:.6rem;overflow-x:auto;padding:.2rem .1rem .6rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+/* Barre de défilement des jours : fine, arrondie, aux couleurs du site (clair et sombre) */
+.days{scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:.8rem}
+.days::-webkit-scrollbar{height:6px}
+.days::-webkit-scrollbar-track{background:transparent}
+.days::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.days::-webkit-scrollbar-thumb:hover{background:var(--rose)}
+.days::-webkit-scrollbar-button{display:none;width:0;height:0}
 .day{flex:0 0 auto;scroll-snap-align:start;width:4.6rem;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:1rem;padding:.6rem .2rem;text-align:center;cursor:pointer;font:400 .8rem/1.2 var(--sans)}
 .day b{display:block;font:800 1.6rem/1.1 var(--serif);color:var(--brown);margin:.15rem 0}
 .day[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
