@@ -401,7 +401,10 @@ dialog.dlg form{gap:.8rem}
     <div id="pc-ops" role="tabpanel" aria-labelledby="c-ops" hidden>
 
 
-    <div class="hrow" style="margin-top:.8rem"><h2 style="margin:0">Opérations du mois</h2><button type="button" id="opall" hidden>Tout voir</button></div>
+    <div class="hper dk" id="oper" role="group" aria-label="Période du journal" style="margin-top:.8rem">
+      <button type="button" data-p="all" aria-pressed="false">Depuis toujours</button><button type="button" data-p="y" aria-pressed="false">Année</button><button type="button" data-p="q" aria-pressed="false">Trimestre</button><button type="button" data-p="m" aria-pressed="true">Mois</button>
+    </div>
+    <div class="hrow" style="margin-top:.2rem"><h2 style="margin:0" id="opsh">Opérations du mois</h2><button type="button" id="opall" hidden>Tout voir</button></div>
     <div class="ops" id="cops" style="margin-top:.5rem"></div>
 
     <div class="duo">
@@ -989,8 +992,9 @@ async function loadCompta() {
   allOps = r.data || [];
   yearOps = allOps.filter(function (o) { return +o.op_date.slice(0, 4) === y; });
   renderCompta();
-  everOps = null;
+  everOps = null; everFull = null;
   if (heroPer === "all") renderHero();
+  if (opsPer === "all") renderOpsPer();
   if (envPer === "all") renderEnvsPer();
   loadToCash();
   loadDecl();
@@ -1023,12 +1027,20 @@ function renderCompta() {
   mt.style.gridTemplateColumns = "repeat(" + Math.min(keys.length, 3) + ",1fr)";
   keys.forEach(function (k) { var d = el("div"); d.appendChild(el("span", MLAB[k])); d.appendChild(el("b", eur0(by[k] || 0))); mt.appendChild(d); });
 
-  // Dernières opérations
+  renderOpsPer();
+
+  renderDeclSum();
+  loadReleves();
+}
+
+
+// Journal : liste des opérations de la période choisie.
+function renderOpsList(month, short) {
   var box = $("cops"); box.textContent = "";
   var LIMIT = 5, list = showAllOps ? month : month.slice(0, LIMIT);
   $("opall").hidden = month.length <= LIMIT;
   $("opall").textContent = showAllOps ? "Voir moins" : "Tout voir (" + month.length + ")";
-  if (!month.length) box.appendChild(el("p", "Aucune opération ce mois-ci.", "note"));
+  if (!month.length) box.appendChild(el("p", "Aucune opération " + (short || "ce mois-ci") + ".", "note"));
   list.forEach(function (o) {
     var row = el("div", "", "op");
     var l = el("button", "", "lbtn"); l.type = "button";
@@ -1059,15 +1071,19 @@ function renderCompta() {
     box.appendChild(row);
   });
 
-  renderDeclSum();
-  loadReleves();
 }
-
-
+async function renderOpsPer() {
+  var seq = ++opsSeq, p;
+  if (opsPer === "all" && !everOps) $("cops").textContent = "Chargement…";
+  try { p = await periodOpsFull(opsPer); } catch (e) { if (seq === opsSeq) $("cops").textContent = "Erreur de chargement : " + e.message; return; }
+  if (seq !== opsSeq) return;
+  $("opsh").textContent = { m: "Opérations du mois", q: "Opérations du trimestre", y: "Opérations de l'année", all: "Toutes les opérations" }[opsPer];
+  renderOpsList(p.ops, p.short);
+}
 // ---- Période affichée (encadré beige et sous-comptes) : mois, trimestre, année, depuis toujours ----
 var heroMonthSub = "", everOps = null, heroSeq = 0, envSeq = 0;
 function perGet(k) { var v = lsGet(k); return ["m", "q", "y", "all"].indexOf(v) >= 0 ? v : "m"; }
-var heroPer = perGet("heroPer"), envPer = perGet("envPer");
+var heroPer = perGet("heroPer"), envPer = perGet("envPer"), opsPer = perGet("opsPer"), opsSeq = 0, everFull = null;
 function perButtons(gid, cur, onPick) {
   var bs = document.querySelectorAll("#" + gid + " button");
   bs.forEach(function (b) {
@@ -1077,6 +1093,18 @@ function perButtons(gid, cur, onPick) {
 }
 perButtons("hperg", heroPer, function (p) { heroPer = p; lsSet("heroPer", p); renderHero(); });
 perButtons("eper", envPer, function (p) { envPer = p; lsSet("envPer", p); renderEnvsPer(); });
+perButtons("oper", opsPer, function (p) { opsPer = p; lsSet("opsPer", p); showAllOps = false; renderOpsPer(); });
+// Comme periodOps, mais avec toutes les colonnes (libellé, cliente, facture…) pour le journal « depuis toujours ».
+async function periodOpsFull(per) {
+  if (per !== "all") return periodOps(per);
+  if (!everFull) {
+    var r = await sb.from("ledger").select("*").order("op_date", { ascending: false }).order("created_at", { ascending: false });
+    if (r.error) throw r.error;
+    everFull = r.data || [];
+  }
+  var p = await periodOps("all");
+  return { ops: everFull, lab: p.lab, short: p.short };
+}
 // Opérations de la période (autour du mois affiché) + libellé lisible.
 async function periodOps(per) {
   var ym = $("cmonth").value, y = ym.slice(0, 4), m = +ym.slice(5, 7), q = Math.floor((m - 1) / 3);
