@@ -71,7 +71,8 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 .ag .w b{display:block}
 .ag .w small{display:block;font-size:.86rem;color:var(--muted)}
 .st{font-size:.78rem;font-weight:700;white-space:nowrap}
-.st.ok{color:var(--ok)}.st.wait{color:var(--bad)}
+.st.ok{color:var(--ok)}.st.wait{color:var(--bad)}.st.done{color:var(--muted)}.st.todo{color:#E0A458}
+.ag.done{opacity:.55}
 .ag .more{padding:0 .9rem .85rem 5.1rem;font-size:.95rem}
 .ag .more p{margin:.15rem 0}
 .ag .more a{color:var(--brown);font-weight:600}
@@ -694,6 +695,9 @@ function showSub(name) {
 }
 Object.keys(SUBS).forEach(function (k) { $("s-" + k).onclick = function () { showSub(k); }; });
 
+// L'agenda se remet à jour toutes les 5 minutes (un rendez-vous qui se termine passe en « Encaissé » / « À encaisser »).
+setInterval(function () { if (!document.hidden && !$("panel").hidden) refresh(); }, 300000);
+
 // Libère le moment (e-mails envoyés grâce au passage à « libre »), puis efface la ligne.
 var CLEAR = { status: "free", service: null, client_name: null, client_contact: null, client_email: null, message: null, booked_at: null, photo: null, referral_code: null };
 async function release(x) {
@@ -711,15 +715,23 @@ function dayTitle(d) {
   return short;
 }
 
+// Rendez-vous terminé (heure de fin dépassée) : grisé « Encaissé », ou « À encaisser » s'il ne l'est pas encore.
+var PAID = {};
+function isPast(x) {
+  if (x.status !== "booked") return false;
+  var end = new Date(x.day + "T" + String(x.hour).slice(0, 5) + ":00");
+  end.setMinutes(end.getMinutes() + (Number(x.duration) || 90));
+  return end < new Date();
+}
 function buildItem(x, open) {
-  var wait = x.status === "pending";
-  var box = el("div", "", "ag" + (wait ? " wait" : ""));
+  var wait = x.status === "pending", past = isPast(x), paid = !!PAID[x.id];
+  var box = el("div", "", "ag" + (wait ? " wait" : "") + (past && paid ? " done" : ""));
   var det = document.createElement("details"); if (open) det.open = true;
   var sm = document.createElement("summary");
   var t = el("div", "", "t"); t.appendChild(el("b", hm(x.hour))); t.appendChild(el("small", plusMin(x.hour, x.duration || 90)));
   var w = el("div", "", "w"); w.appendChild(el("b", x.client_name || "Cliente"));
   w.appendChild(el("small", svcName(x.service) + (x.nail_art && !/nail art/i.test(x.service || "") ? " + nail art (sur devis)" : "")));
-  sm.appendChild(t); sm.appendChild(w); sm.appendChild(el("span", wait ? "À valider" : "Validé", "st " + (wait ? "wait" : "ok")));
+  sm.appendChild(t); sm.appendChild(w); sm.appendChild(past ? el("span", paid ? "Encaissé ✓" : "À encaisser", "st " + (paid ? "done" : "todo")) : el("span", wait ? "À valider" : "Validé", "st " + (wait ? "wait" : "ok")));
   det.appendChild(sm);
   var more = el("div", "", "more");
   var p = el("p", "");
@@ -743,7 +755,12 @@ function buildItem(x, open) {
   var mb = el("button", "Modifier la prestation", "btn2"); mb.type = "button";
   mb.onclick = function () { editSlot(x, refresh); };
   row2.appendChild(mb);
-  if (!wait) {
+  if (past && !paid) {
+    var cb = el("button", "Encaisser", "btn"); cb.type = "button";
+    cb.onclick = function () { showTab("compta"); };
+    row2.insertBefore(cb, row2.firstChild);
+  }
+  if (!wait && !past) {
     var b = el("button", "Annuler le rendez-vous", "btn2"); b.type = "button";
     b.onclick = async function () {
       if (!confirm("Annuler ce rendez-vous ? La cliente recevra un e-mail d’annulation, il sera retiré de votre agenda et ce moment redeviendra réservable.")) return;
@@ -789,6 +806,12 @@ async function refresh() {
   if (r.error || o.error) { $("amsg").textContent = "Erreur de chargement : " + (r.error || o.error).message; return; }
   $("amsg").textContent = "";
   var all = r.data || [], pend = all.filter(function (x) { return x.status === "pending"; });
+  PAID = {};
+  var pastIds = all.filter(isPast).map(function (x) { return x.id; });
+  if (pastIds.length) {
+    var lg = await sb.from("ledger").select("slot_id").eq("kind", "recette").in("slot_id", pastIds);
+    (lg.data || []).forEach(function (l) { PAID[l.slot_id] = true; });
+  }
   $("nb").textContent = pend.length; $("nb").hidden = !pend.length;
   $("s-dem").setAttribute("aria-label", "Demandes" + (pend.length ? ", " + pend.length + " à valider" : ""));
 
