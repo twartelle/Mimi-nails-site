@@ -147,6 +147,7 @@ dialog#ed{border:0;border-radius:1.2rem;padding:1.1rem 1.1rem 1rem;background:va
 dialog#ed::backdrop{background:rgba(39,26,21,.55)}
 dialog#ed h3{margin:0 0 .2rem;font:600 1.3rem var(--serif);color:var(--brown)}
 dialog#ed form{gap:.8rem}
+.sumb{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:var(--field);border-radius:.8rem;padding:.7rem .9rem;font-weight:600}.sumb span{color:var(--muted);font-weight:600;font-size:.92rem}.sumb b{margin-right:.6rem}
 .ck{display:flex!important;flex-direction:row;align-items:center;gap:.6rem;font-weight:600;min-height:2.6rem;cursor:pointer}
 .ck input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--brown);margin:0}
 fieldset.opts2{border:1px solid var(--line2);border-radius:1rem;padding:.4rem .9rem .6rem;margin:0;min-width:0}
@@ -312,6 +313,7 @@ dialog.dlg form{gap:.8rem}
       <button type="button" role="tab" id="s-dem" aria-selected="false" aria-controls="p-dem">Demandes <span class="badge" id="nb" hidden></span></button>
       <button type="button" role="tab" id="s-ag" aria-selected="true" aria-controls="p-ag">Agenda</button>
       <button type="button" role="tab" id="s-dispo" aria-selected="false" aria-controls="p-dispo">Disponibilités</button>
+      <button type="button" role="tab" id="s-add" aria-selected="false" aria-controls="p-add">Ajouter</button>
     </div>
     <p class="note" id="amsg" role="status"></p>
 
@@ -322,6 +324,28 @@ dialog.dlg form{gap:.8rem}
     <div id="p-ag" role="tabpanel" aria-labelledby="s-ag">
       <div id="agenda"></div>
       <p class="note" style="text-align:center;margin-top:1rem">Touchez un rendez-vous pour voir le téléphone, l'e-mail et le message, ou pour l'annuler.</p>
+    </div>
+
+    <div id="p-add" role="tabpanel" aria-labelledby="s-add" hidden>
+      <h2>Ajouter un rendez-vous</h2>
+      <p class="note">Pour une cliente qui vous a contactée directement (SMS, Instagram…). Le rendez-vous est validé tout de suite : le créneau est bloqué sur le site et ajouté à l'agenda.</p>
+      <form id="nf">
+        <label>Prénom et nom<input id="nname" maxlength="80" autocomplete="off" required placeholder="Ex. : Kimberley"></label>
+        <label>Téléphone<input type="tel" id="nphone" maxlength="120" inputmode="tel" autocomplete="off" required placeholder="06 00 00 00 00"></label>
+        <label>E-mail (facultatif)<input type="email" id="nmail" maxlength="120" autocomplete="off" placeholder="Pour envoyer la confirmation"></label>
+        <label>Prestation<select id="nbase"></select></label>
+        <fieldset class="opts2"><legend>Options</legend>
+          <label class="ck"><input type="checkbox" id="npatch">Patch acrygel (+ 1 €)</label>
+          <label class="ck"><input type="checkbox" id="nfrench">French / chrome (+ 5 €)</label>
+          <label class="ck"><input type="checkbox" id="nnail">Nail art</label>
+          <label id="nnailp" hidden>Prix du nail art (€)<input type="number" id="nnailv" min="0" step="0.5" inputmode="decimal" placeholder="Laisser vide si sur devis"></label>
+        </fieldset>
+        <div class="row"><label>Jour<input type="date" id="nday" required></label><label>Heure<input type="time" id="nhour" step="900" required></label></div>
+        <label>Note (facultatif)<input id="nmsg" maxlength="500" autocomplete="off" placeholder="Couleur, forme, remarque…"></label>
+        <div class="sumb" id="nsum" aria-live="polite"></div>
+        <button class="btn" type="submit" id="nsubmit">Ajouter le rendez-vous</button>
+      </form>
+      <p class="note" id="nmsgout" role="status"></p>
     </div>
 
     <div id="p-dispo" role="tabpanel" aria-labelledby="s-dispo" hidden>
@@ -687,13 +711,13 @@ $("noff").onclick = async function () {
 };
 
 // ---- Sous-onglets Rendez-vous ----
-var SUBS = { dem: "p-dem", ag: "p-ag", dispo: "p-dispo" };
+var SUBS = { dem: "p-dem", ag: "p-ag", dispo: "p-dispo", add: "p-add" };
 function showSub(name) {
   Object.keys(SUBS).forEach(function (k) {
     $(SUBS[k]).hidden = k !== name;
     $("s-" + k).setAttribute("aria-selected", k === name ? "true" : "false");
   });
-  lsSet("rdvSub", name);
+  if (name !== "add") lsSet("rdvSub", name);
 }
 Object.keys(SUBS).forEach(function (k) { $("s-" + k).onclick = function () { showSub(k); }; });
 
@@ -1507,6 +1531,53 @@ function edRecalc() {
   if (ED.mode === "op" && ED.autoAmount) $("edamount").value = p;
 }
 ["edbase", "edpatch", "edfrench", "ednail", "ednailv"].forEach(function (id) { $(id).addEventListener(id === "ednailv" ? "input" : "change", edRecalc); });
+
+// ---- Ajouter un rendez-vous à la main (validé tout de suite) ----
+(function () {
+  var sel = $("nbase");
+  SERVICES.forEach(function (b) { var o = document.createElement("option"); o.value = b[0]; o.textContent = b[0].replace(/\s*\((\d+)€\)/, " — $1 €"); sel.appendChild(o); });
+  $("nday").value = today();
+  function cur() { return buildSvc({ base: $("nbase").value, patch: $("npatch").checked, french: $("nfrench").checked, nail: $("nnail").checked, nailPrice: $("nnailv").value }); }
+  function hm(m) { return Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); }
+  function recalc() {
+    $("nnailp").hidden = !$("nnail").checked;
+    var b = cur(), box = $("nsum"); box.textContent = ""; if (!b) return;
+    var p = priceOf(b.service);
+    var t = $("nhour").value, end = "";
+    if (t) { var q = t.split(":"), e = +q[0] * 60 + +q[1] + b.duration; end = String(Math.floor(e / 60) % 24).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0"); }
+    [["Prix", eur(p) + (/sur devis/.test(b.service) ? " + nail art sur devis" : "")], ["Durée", hm(b.duration)]].concat(end ? [["Fin", end]] : []).forEach(function (r) {
+      var sp = el("span", r[0] + " "), bb = el("b", r[1]); box.appendChild(sp); box.appendChild(bb);
+    });
+  }
+  ["nbase", "npatch", "nfrench", "nnail", "nnailv", "nhour"].forEach(function (id) { $(id).addEventListener(id === "nnailv" || id === "nhour" ? "input" : "change", recalc); });
+  recalc();
+  $("nf").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var out = $("nmsgout"), btn = $("nsubmit"), b = cur();
+    var name = $("nname").value.trim(), phone = $("nphone").value.trim(), mail = $("nmail").value.trim(), day = $("nday").value, hour = $("nhour").value;
+    if (!b || !name || !phone || !day || !hour) { out.textContent = "Remplissez le nom, le téléphone, le jour et l'heure."; return; }
+    btn.disabled = true; out.textContent = "Ajout en cours…";
+    var st = hour.split(":"), start = +st[0] * 60 + +st[1];
+    var ex = await sb.from("slots").select("hour,duration,client_name").eq("day", day).in("status", ["pending", "booked"]);
+    if (ex.error) { out.textContent = "Erreur : " + ex.error.message; btn.disabled = false; return; }
+    var clash = (ex.data || []).filter(function (x) {
+      var p = String(x.hour).split(":"), s2 = +p[0] * 60 + +p[1], e2 = s2 + (x.duration || 90);
+      return start < e2 + 15 && s2 < start + b.duration + 15;
+    })[0];
+    if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Ajouter quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
+    var ins = await sb.from("slots").insert({ day: day, hour: hour, status: "pending", service: b.service, nail_art: b.nail_art, duration: b.duration,
+      client_name: name, client_contact: phone, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
+    if (ins.error) { out.textContent = /duplicate|unique/i.test(ins.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + ins.error.message; btn.disabled = false; return; }
+    var up = await sb.from("slots").update({ status: "booked" }).eq("id", ins.data.id).eq("status", "pending");
+    if (up.error) { out.textContent = "Erreur : " + up.error.message; btn.disabled = false; return; }
+    out.textContent = "";
+    $("nf").reset(); $("nday").value = today(); recalc();
+    btn.disabled = false;
+    await refresh();
+    $("amsg").textContent = "Rendez-vous ajouté pour " + name + (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? " : confirmation envoyée par e-mail." : ".");
+    showSub("ag");
+  });
+})();
 $("edamount").addEventListener("input", function () { if (ED) ED.autoAmount = false; });
 $("edclose").onclick = function () { $("ed").close(); };
 function openEd() { $("edmsg").textContent = ""; if ($("ed").showModal) $("ed").showModal(); else $("ed").setAttribute("open", ""); }
