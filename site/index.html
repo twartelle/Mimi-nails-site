@@ -89,6 +89,10 @@ textarea{min-height:5rem;resize:vertical}
 .steps li span{height:5px;border-radius:9px;background:var(--line);opacity:.35}
 .steps li.on{color:var(--brown)}.steps li.on span{background:var(--brown);opacity:1}
 .steps li[aria-current="step"]{font-weight:700}
+/* Étape en cours : la barre « respire » doucement (pas d'animation si l'appareil demande moins de mouvement) */
+@keyframes stepPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.steps li[aria-current="step"] span{animation:stepPulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.steps li[aria-current="step"] span{animation:none}}
 .step{display:grid;gap:1rem}
 .step[hidden]{display:none}
 .wiz .picker legend.st-t{font:600 1.3rem/1.2 var(--serif);margin:0 0 .6rem}
