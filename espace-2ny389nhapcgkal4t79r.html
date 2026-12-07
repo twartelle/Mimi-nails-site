@@ -130,6 +130,11 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 .sum{background:var(--field);border-radius:1.1rem;padding:.9rem 1rem;margin-top:1.2rem;font-size:.95rem}
 .sum div{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0}
 .sum b{font-variant-numeric:tabular-nums;color:var(--brown)}
+.rel h3{margin:0 0 .2rem;font:600 1.05rem var(--serif);color:var(--brown)}
+.rel .note{margin:.1rem 0 .6rem}
+.rel a.doc{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem;padding:.3rem 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.rel a.doc span:last-child{color:var(--brown);font-weight:600}
+.rel .btn{margin-top:.8rem}
 details.set{margin-top:1rem}details.set summary{cursor:pointer;color:var(--muted);font-size:.92rem;min-height:2.5rem;display:flex;align-items:center}
 dialog#ed{border:0;border-radius:1.2rem;padding:1.1rem 1.1rem 1rem;background:var(--bg);color:var(--text);width:min(32rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto}
 dialog#ed::backdrop{background:rgba(39,26,21,.55)}
@@ -252,7 +257,7 @@ dialog.dlg form{gap:.8rem}
 
     <div id="p-dispo" role="tabpanel" aria-labelledby="s-dispo" hidden>
       <h2>Lire mon planning</h2>
-      <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres, en dehors de vos heures de travail. Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous.</p>
+      <p class="note">Prenez votre planning de travail en photo : le site propose vos plages libres, en dehors de vos heures de travail. Les clientes réservent ensuite dans ces plages, selon la durée de leur prestation, avec 15 min de nettoyage entre deux rendez-vous et 1 h 30 de battement avant votre travail (aucun rendez-vous le matin si vous commencez avant 10 h 30).</p>
       <label>Semaine du (lundi)<input type="date" id="wk"></label>
       <div class="pbtns" style="margin-top:.8rem">
         <button class="btn" type="button" id="cam" aria-label="Prendre le planning en photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Photo</span></button>
@@ -262,7 +267,8 @@ dialog.dlg form{gap:.8rem}
       <input type="file" id="photoG" accept="image/*" hidden>
       <details class="set"><summary>Réglages du planning</summary>
         <div class="row"><label>Début de journée<input type="time" id="s1"></label><label>Fin de journée<input type="time" id="s2"></label></div>
-        <div class="row" style="margin-top:.9rem"><label>Marge autour du travail (min)<input type="number" id="s4" min="0" step="15"></label></div>
+        <div class="row" style="margin-top:.9rem"><label>Marge avant le travail (min)<input type="number" id="s4" min="0" step="15"></label><label>Marge après le travail (min)<input type="number" id="s5" min="0" step="15"></label></div>
+        <div class="row" style="margin-top:.9rem"><label>Pas de rendez-vous le matin si le travail commence avant<input type="time" id="s6" step="900"></label></div>
         <p id="dayz"></p>
       </details>
       <p class="note" id="pmsg" role="status"></p>
@@ -325,6 +331,14 @@ dialog.dlg form{gap:.8rem}
 
     <div class="mt" id="mt"></div>
     <div class="sum" id="csum"></div>
+
+    <section class="sum rel" aria-labelledby="relh">
+      <h3 id="relh">Relevés mensuels (PDF)</h3>
+      <p class="note">Créé automatiquement le 1er de chaque mois, rangé ici et envoyé par e-mail.</p>
+      <div id="rellist"></div>
+      <button class="btn soft" type="button" id="relgo">Créer le relevé du mois affiché</button>
+      <p class="note" id="relmsg" role="status"></p>
+    </section>
     </div>
 
     <div id="pc-sc" role="tabpanel" aria-labelledby="c-sc" hidden>
@@ -722,8 +736,13 @@ $("out").addEventListener("click", async function () { await sb.auth.signOut(); 
 if (sb) sb.auth.getSession().then(function (r) { if (r.data && r.data.session) show(true); });
 
 // ---- Planning par photo ----
-var CFG = { s1: "08:00", s2: "19:00", s4: 60, days: [1, 2, 3, 4, 5, 6] };
-try { var sv = JSON.parse(lsGet("planCfg2") || "null"); if (sv) CFG = sv; } catch (e) {}
+// s4 = marge entre le dernier rendez-vous et le début du travail, s5 = marge après la fin du travail.
+var CFG = { s1: "08:00", s2: "19:00", s4: 90, s5: 60, s6: "10:30", days: [1, 2, 3, 4, 5, 6] };
+try {
+  var sv = JSON.parse(lsGet("planCfg3") || "null");
+  if (sv) CFG = sv;
+  else { var old = JSON.parse(lsGet("planCfg2") || "null"); if (old) CFG = { s1: old.s1, s2: old.s2, s4: 90, s5: old.s4 != null ? old.s4 : 60, s6: "10:30", days: old.days }; }
+} catch (e) {}
 var DN = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 var proposals = [];
 function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
@@ -731,7 +750,7 @@ function hhmm(n) { return String(Math.floor(n / 60)).padStart(2, "0") + ":" + St
 function nextMonday() { var d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return isoOf(d); }
 
 $("wk").value = nextMonday();
-$("s1").value = CFG.s1; $("s2").value = CFG.s2; $("s4").value = CFG.s4;
+$("s1").value = CFG.s1; $("s2").value = CFG.s2; $("s4").value = CFG.s4; $("s5").value = CFG.s5 != null ? CFG.s5 : 60; $("s6").value = CFG.s6 || "10:30";
 var dz = $("dayz");
 [1, 2, 3, 4, 5, 6, 0].forEach(function (n) {
   var l = document.createElement("label"); l.style.cssText = "display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;margin-right:.8rem";
@@ -740,14 +759,14 @@ var dz = $("dayz");
 });
 function readCfg() {
   CFG = {
-    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s4: +$("s4").value || 0,
+    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s4: +$("s4").value || 0, s5: +$("s5").value || 0, s6: $("s6").value || "",
     days: Array.prototype.filter.call(dz.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return +c.value; })
   };
-  lsSet("planCfg2", JSON.stringify(CFG));
+  lsSet("planCfg3", JSON.stringify(CFG));
 }
 
 // Plages libres = journée moins la période de travail (du premier début à la dernière fin,
-// pauses comprises : rien n'est proposé pendant une pause), avec la marge autour.
+// pauses comprises : rien n'est proposé pendant une pause), avec une marge avant (1 h 30 par défaut) et après (1 h).
 function compute(days, shifts) {
   readCfg();
   var out = [], t0 = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
@@ -756,9 +775,11 @@ function compute(days, shifts) {
     var dayShifts = shifts.filter(function (s) { return s.date === d; });
     var busy = dayShifts.length ? [[
       Math.min.apply(null, dayShifts.map(function (s) { return mins(s.start); })) - CFG.s4,
-      Math.max.apply(null, dayShifts.map(function (s) { return mins(s.end); })) + CFG.s4
+      Math.max.apply(null, dayShifts.map(function (s) { return mins(s.end); })) + (CFG.s5 != null ? CFG.s5 : CFG.s4)
     ]] : [];
     var free = [[mins(CFG.s1), mins(CFG.s2)]];
+    // Travail qui commence tôt (avant 10 h 30 par défaut) : aucun rendez-vous avant le travail.
+    if (busy.length && CFG.s6 && busy[0][0] + CFG.s4 < mins(CFG.s6)) free[0][0] = Math.max(free[0][0], busy[0][0] + CFG.s4);
     busy.forEach(function (b) {
       var nf = [];
       free.forEach(function (f) {
@@ -952,10 +973,43 @@ function renderCompta() {
   });
 
   renderDeclSum();
+  loadReleves();
 }
 
 // Encadré du bas : la déclaration URSSAF qui contient le mois affiché (4 premiers mois ensemble, puis chaque mois) et l'année.
 var declSumSeq = 0;
+// Relevés mensuels : dossier privé « releves » (lisible seulement par ce compte), liens de téléchargement temporaires.
+async function loadReleves() {
+  var box = $("rellist"); if (!box || !sb) return;
+  var y = $("cmonth").value.slice(0, 4), years = [y, String(+y - 1)], files = [];
+  for (var i = 0; i < years.length; i++) {
+    var r = await sb.storage.from("releves").list(years[i], { sortBy: { column: "name", order: "desc" } });
+    (r.data || []).forEach(function (f) { if (/^releve-\d{4}-\d{2}\.pdf$/.test(f.name)) files.push(years[i] + "/" + f.name); });
+  }
+  box.textContent = "";
+  if (!files.length) { box.appendChild(el("p", "Aucun relevé pour le moment.", "note")); return; }
+  files.slice(0, 12).forEach(function (path) {
+    var ym = path.match(/(\d{4})-(\d{2})/), lab = new Date(+ym[1], +ym[2] - 1, 15).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    var a = el("a", "", "doc"); a.href = "#"; a.setAttribute("aria-label", "Télécharger le relevé de " + lab);
+    a.appendChild(el("span", lab.charAt(0).toUpperCase() + lab.slice(1))); a.appendChild(el("span", "PDF ↓"));
+    a.onclick = async function (e) {
+      e.preventDefault();
+      var r = await sb.storage.from("releves").createSignedUrl(path, 120, { download: "releve-chez-mimi-nails-" + ym[1] + "-" + ym[2] + ".pdf" });
+      if (r.error) { alert("Téléchargement impossible : " + r.error.message); return; }
+      location.href = r.data.signedUrl;
+    };
+    box.appendChild(a);
+  });
+}
+$("relgo").onclick = async function () {
+  var b = this, m = $("relmsg"), ym = $("cmonth").value;
+  b.disabled = true; m.textContent = "Création du relevé…";
+  var r = await sb.functions.invoke("monthly-export", { body: { month: ym } });
+  b.disabled = false;
+  m.textContent = (r.error || (r.data && r.data.error)) ? "Le relevé n’a pas pu être créé. Réessayez dans un instant." : "Relevé créé : il apparaît dans la liste.";
+  loadReleves();
+};
+
 async function renderDeclSum() {
   var seq = ++declSumSeq, ym = $("cmonth").value, y = +ym.slice(0, 4);
   var rows = [], p = null;
@@ -1104,7 +1158,7 @@ $("opf").addEventListener("submit", async function (e) {
 var SERVICES = [
   ["Vernis semi-permanent (28€)", 45], ["Dépose + repose vernis semi-permanent (30€)", 60],
   ["Vernis semi-permanent renforcé (33€)", 75], ["Dépose + repose vernis renforcé (35€)", 90],
-  ["Gel / Remplissage gel (40€)", 120], ["Rallongement demi-capsule, Popit (45€)", 135],
+  ["Gel / remplissage gel (40€)", 120], ["Rallongement demi-capsule, Popit (45€)", 135],
   ["Dépose complète + soin des ongles (15€)", 30]
 ];
 (function () {
