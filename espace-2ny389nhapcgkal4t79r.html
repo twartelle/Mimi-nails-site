@@ -95,6 +95,7 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 .hper{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:.2rem;background:rgba(0,0,0,.08);border-radius:999px;padding:.2rem;margin:0 0 .9rem}
 .hper button{border:0;background:transparent;color:inherit;font:600 .8rem var(--sans);border-radius:999px;min-height:2.2rem;padding:0 .3rem;cursor:pointer;opacity:.75}
 .hper button[aria-pressed="true"]{background:var(--bg);color:var(--brown);opacity:1;font-weight:700}
+.hper.dk{background:var(--seg)}.hper.dk button{color:var(--brown)}.hper.dk button[aria-pressed="true"]{background:var(--brown);color:var(--bg)}
 .hero .big{font:800 2.7rem/1.1 var(--serif);font-variant-numeric:tabular-nums;margin:.1rem 0}
 .hero hr{border:0;height:1px;background:currentColor;opacity:.25;margin:.9rem 0}
 .hero .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;font-size:.88rem}
@@ -351,7 +352,7 @@ dialog.dlg form{gap:.8rem}
     <div id="urs"></div>
 
     <div class="hero">
-      <div class="hper" role="group" aria-label="Période affichée">
+      <div class="hper" id="hperg" role="group" aria-label="Période affichée">
         <button type="button" data-p="m" aria-pressed="true">Mois</button><button type="button" data-p="q" aria-pressed="false">Trimestre</button><button type="button" data-p="y" aria-pressed="false">Année</button><button type="button" data-p="all" aria-pressed="false">Depuis toujours</button>
       </div>
       <div class="k" id="hk">Chiffre d'affaires encaissé</div>
@@ -387,7 +388,11 @@ dialog.dlg form{gap:.8rem}
     </div>
 
     <div id="pc-sc" role="tabpanel" aria-labelledby="c-sc" hidden>
-    <h2 style="margin-top:.8rem">À mettre de côté</h2>
+    <div class="hper dk" id="eper" role="group" aria-label="Période des sous-comptes" style="margin-top:.8rem">
+      <button type="button" data-p="m" aria-pressed="true">Mois</button><button type="button" data-p="q" aria-pressed="false">Trimestre</button><button type="button" data-p="y" aria-pressed="false">Année</button><button type="button" data-p="all" aria-pressed="false">Depuis toujours</button>
+    </div>
+    <h2 style="margin-top:.2rem;margin-bottom:.2rem">À mettre de côté</h2>
+    <p class="note" id="envlab" style="margin:0 0 .7rem"></p>
     <div id="envs"></div>
     <button type="button" class="addenv" id="envadd">+ Ajouter un sous-compte</button>
     <p class="note" style="margin:.4rem 0 0">Chaque encaissement est réparti selon ces pourcentages. Rattachez une dépense à un sous-compte pour voir ce qu'il reste dedans.</p>
@@ -986,6 +991,7 @@ async function loadCompta() {
   renderCompta();
   everOps = null;
   if (heroPer === "all") renderHero();
+  if (envPer === "all") renderEnvsPer();
   loadToCash();
   loadDecl();
   loadPar();
@@ -1007,7 +1013,7 @@ function renderCompta() {
   }
   $("hsub").textContent = heroMonthSub = sub;
   $("hdep").textContent = eur(depM);
-  renderEnvs(recM, month);
+  renderEnvsPer();
   renderHero();
 
   // Recettes par mode de paiement
@@ -1058,48 +1064,55 @@ function renderCompta() {
 }
 
 
-// ---- Encadré beige : période affichée (mois, trimestre, année, depuis toujours) ----
-var heroMonthSub = "", heroPer = ["m", "q", "y", "all"].indexOf(lsGet("heroPer")) >= 0 ? lsGet("heroPer") : "m", everOps = null, heroSeq = 0;
-document.querySelectorAll(".hper button").forEach(function (b) {
-  b.setAttribute("aria-pressed", b.dataset.p === heroPer ? "true" : "false");
-  b.onclick = function () {
-    heroPer = b.dataset.p; lsSet("heroPer", heroPer);
-    document.querySelectorAll(".hper button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-    renderHero();
-  };
-});
-async function renderHero() {
-  var ym = $("cmonth").value, y = ym.slice(0, 4), m = +ym.slice(5, 7), q = Math.floor((m - 1) / 3), seq = ++heroSeq;
-  if (heroPer === "m") {
-    $("hk").textContent = "Chiffre d'affaires encaissé";
-    var month = allOps.filter(function (o) { return o.op_date.slice(0, 7) === ym; });
-    heroFill(month); $("hsub").textContent = heroMonthSub;
-    return;
-  }
-  var ops, lab;
-  if (heroPer === "q") {
+// ---- Période affichée (encadré beige et sous-comptes) : mois, trimestre, année, depuis toujours ----
+var heroMonthSub = "", everOps = null, heroSeq = 0, envSeq = 0;
+function perGet(k) { var v = lsGet(k); return ["m", "q", "y", "all"].indexOf(v) >= 0 ? v : "m"; }
+var heroPer = perGet("heroPer"), envPer = perGet("envPer");
+function perButtons(gid, cur, onPick) {
+  var bs = document.querySelectorAll("#" + gid + " button");
+  bs.forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.p === cur ? "true" : "false");
+    b.onclick = function () { bs.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); onPick(b.dataset.p); };
+  });
+}
+perButtons("hperg", heroPer, function (p) { heroPer = p; lsSet("heroPer", p); renderHero(); });
+perButtons("eper", envPer, function (p) { envPer = p; lsSet("envPer", p); renderEnvsPer(); });
+// Opérations de la période (autour du mois affiché) + libellé lisible.
+async function periodOps(per) {
+  var ym = $("cmonth").value, y = ym.slice(0, 4), m = +ym.slice(5, 7), q = Math.floor((m - 1) / 3);
+  if (per === "m") return { ops: allOps.filter(function (o) { return o.op_date.slice(0, 7) === ym; }), lab: monthName(ym) + " " + y, short: "ce mois-ci" };
+  if (per === "q") {
     var q0 = y + "-" + String(q * 3 + 1).padStart(2, "0"), q1 = y + "-" + String(q * 3 + 3).padStart(2, "0");
-    ops = allOps.filter(function (o) { var k = o.op_date.slice(0, 7); return k >= q0 && k <= q1; });
-    lab = (q + 1) + (q ? "e" : "er") + " trimestre " + y + " (" + monthName(q0) + " → " + monthName(q1) + ")";
-  } else if (heroPer === "y") {
-    ops = yearOps.slice(); lab = "année " + y;
-  } else {
-    if (!everOps) {
-      $("hk").textContent = "Chiffre d'affaires encaissé · chargement…";
-      var r = await sb.from("ledger").select("op_date,kind,amount,envelope_id").order("op_date", { ascending: true });
-      if (seq !== heroSeq) return;
-      if (r.error) { $("hk").textContent = "Erreur de chargement : " + r.error.message; return; }
-      everOps = r.data || [];
-    }
-    ops = everOps;
-    var first = ops.reduce(function (a, o) { return !a || o.op_date < a ? o.op_date : a; }, null);
-    lab = first ? "depuis le " + new Date(first + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "depuis le début";
+    return { ops: allOps.filter(function (o) { var k = o.op_date.slice(0, 7); return k >= q0 && k <= q1; }), lab: (q + 1) + (q ? "e" : "er") + " trimestre " + y + " (" + monthName(q0) + " → " + monthName(q1) + ")", short: "ce trimestre" };
   }
+  if (per === "y") return { ops: yearOps.slice(), lab: "année " + y, short: "sur l'année " + y };
+  if (!everOps) {
+    var r = await sb.from("ledger").select("op_date,kind,amount,envelope_id").order("op_date", { ascending: true });
+    if (r.error) throw r.error;
+    everOps = r.data || [];
+  }
+  var first = everOps.reduce(function (a, o) { return !a || o.op_date < a ? o.op_date : a; }, null);
+  return { ops: everOps, lab: first ? "depuis le " + new Date(first + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "depuis le début", short: "depuis le début" };
+}
+async function renderHero() {
+  var seq = ++heroSeq, p;
+  if (heroPer === "all" && !everOps) $("hk").textContent = "Chiffre d'affaires encaissé · chargement…";
+  try { p = await periodOps(heroPer); } catch (e) { if (seq === heroSeq) $("hk").textContent = "Erreur de chargement : " + e.message; return; }
   if (seq !== heroSeq) return;
   $("hk").textContent = "Chiffre d'affaires encaissé";
-  var n = ops.filter(function (o) { return o.kind === "recette"; }).length;
-  heroFill(ops);
-  $("hsub").textContent = (n ? "sur " + n + " encaissement" + (n > 1 ? "s" : "") + " · " : "Aucun encaissement · ") + lab;
+  heroFill(p.ops);
+  if (heroPer === "m") { $("hsub").textContent = heroMonthSub; return; }
+  var n = p.ops.filter(function (o) { return o.kind === "recette"; }).length;
+  $("hsub").textContent = (n ? "sur " + n + " encaissement" + (n > 1 ? "s" : "") + " · " : "Aucun encaissement · ") + p.lab;
+}
+async function renderEnvsPer() {
+  var seq = ++envSeq, p;
+  if (envPer === "all" && !everOps) $("envlab").textContent = "Chargement…";
+  try { p = await periodOps(envPer); } catch (e) { if (seq === envSeq) $("envlab").textContent = "Erreur de chargement : " + e.message; return; }
+  if (seq !== envSeq) return;
+  var rec = sum(p.ops, "recette");
+  $("envlab").textContent = eur0(rec) + " encaissés · " + p.lab.replace(/^./, function (c) { return c.toUpperCase(); });
+  renderEnvs(rec, p.ops, p.short);
 }
 // Remplit l'encadré : CA, mis de côté (sous-comptes), dépenses et reste, pour les opérations données.
 function heroFill(ops) {
@@ -1799,7 +1812,7 @@ function pctTxt(p) { return String(Number(p)).replace(".", ",") + " %"; }
 function syncKind() { $("oenvw").hidden = $("okind").value !== "depense" || !ENVS.length; }
 $("okind").addEventListener("change", syncKind);
 
-function renderEnvs(recM, month) {
+function renderEnvs(recM, month, plab) {
   var box = $("envs"); box.textContent = "";
   var total = 0, inEnv = 0;
   ENVS.forEach(function (e) {
@@ -1808,7 +1821,7 @@ function renderEnvs(recM, month) {
     inEnv += spent;
     var card = el("div", "", "env");
     var b = el("button", "", "main"); b.type = "button";
-    b.setAttribute("aria-label", "Modifier le sous-compte " + e.name + ", " + pctTxt(e.pct) + ", " + eur(amt) + " ce mois-ci");
+    b.setAttribute("aria-label", "Modifier le sous-compte " + e.name + ", " + pctTxt(e.pct) + ", " + eur(amt) + " " + (plab || "ce mois-ci"));
     var p = el("span", String(Number(e.pct)).replace(".", ",") + "%", "p"); p.style.background = e.color; b.appendChild(p);
     var w = el("span", "", "w"); w.appendChild(el("b", e.name));
     var info = pctTxt(e.pct) + (e.kind === "urssaf" ? " · obligatoire" : "");
@@ -1833,11 +1846,6 @@ function renderEnvs(recM, month) {
     }
     box.appendChild(card);
   });
-  var depM = sum(month, "depense"), outside = depM - inEnv;
-  $("hurs").textContent = eur(total);
-  $("hrest").textContent = eur(recM - total - outside);
-  var n = ENVS.length;
-  $("hrests").textContent = "après " + (n ? "vos " + n + " sous-compte" + (n > 1 ? "s" : "") : "mise de côté") + (outside > 0.005 ? " et " + eur(outside) + " de dépenses hors sous-compte" : "");
 }
 
 var ENV = null;
