@@ -36,9 +36,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 h2{font:600 1.35rem/1.2 var(--serif);color:var(--brown);margin:1.8rem 0 .8rem}
 .note{color:var(--muted);font-size:.92rem}
 form{display:grid;gap:.9rem;margin-top:.4rem}
-label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
-input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.7rem .9rem;width:100%}
-.row{display:grid;gap:.9rem;grid-template-columns:1fr 1fr}
+label{display:grid;gap:.3rem;font-weight:600;font-size:.95rem;min-width:0}
+input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.7rem .9rem;width:100%;min-width:0;max-width:100%}
+input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;min-height:3rem;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.row{display:grid;gap:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:30rem){.row{grid-template-columns:1fr}}
 .chip.full{background:transparent;border:1px dashed var(--line);color:var(--muted);text-decoration:line-through}
 .chip{display:inline-block;margin:0 .5rem .5rem 0;background:var(--pill);color:var(--brown);border:0;border-radius:999px;padding:.55rem .95rem;font:600 .9rem var(--sans);cursor:pointer}
