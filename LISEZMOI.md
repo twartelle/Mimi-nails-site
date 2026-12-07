@@ -34,7 +34,7 @@ Le site est hébergé sur Cloudflare Pages (projet « chezmiminails », adresse 
 1. Créez un compte sur console.anthropic.com, ajoutez un peu de crédit et créez une **clé API** (facturation à l'usage : le coût d'une photo par semaine est très faible).
 2. Supabase > Edge Functions : créez `read-planning`, collez `read-planning.ts`, déployez (laissez **Verify JWT** activé).
 3. Edge Functions > Secrets : ajoutez `ANTHROPIC_API_KEY` = votre clé.
-4. Dans l'Espace personnel : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 9h à 20h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
+4. Dans l'Espace personnel : choisissez la semaine, touchez l'icône appareil photo, photographiez le planning. Le site propose les créneaux libres (journée de 8h30 à 19h, marge d'1h autour du travail, créneaux de 1h30, du lundi au samedi : modifiable dans « Réglages des créneaux »). Retirez ceux qui ne conviennent pas, puis « Enregistrer ». On peut toujours ajouter ou supprimer un créneau à la main.
 
 ## 8. Rendez-vous dans Google Agenda (et sur l'iPhone)
 1. Sur un ordinateur, connecté au compte chezmiminails@gmail.com : ouvrez script.google.com > **Nouveau projet**.

@@ -914,12 +914,14 @@ if (sb) sb.auth.getSession().then(function (r) { if (r.data && r.data.session) s
 
 // ---- Planning par photo ----
 // s4 = marge entre le dernier rendez-vous et le début du travail, s5 = marge après la fin du travail.
-var CFG = { s1: "08:00", s2: "19:00", s4: 90, s5: 60, s6: "10:30", days: [1, 2, 3, 4, 5, 6] };
+var CFG = { s1: "08:30", s2: "19:00", s4: 90, s5: 60, s6: "10:30", days: [1, 2, 3, 4, 5, 6] };
 try {
   var sv = JSON.parse(lsGet("planCfg3") || "null");
   if (sv) CFG = sv;
   else { var old = JSON.parse(lsGet("planCfg2") || "null"); if (old) CFG = { s1: old.s1, s2: old.s2, s4: 90, s5: old.s4 != null ? old.s4 : 60, s6: "10:30", days: old.days }; }
 } catch (e) {}
+// Nouveau début de journée : 8 h 30 (appliqué une fois sur cet appareil, modifiable ensuite dans les réglages).
+if (lsGet("planS1v") !== "0830") { CFG.s1 = "08:30"; lsSet("planS1v", "0830"); lsSet("planCfg3", JSON.stringify(CFG)); }
 var DN = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 var proposals = [];
 function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
@@ -936,7 +938,7 @@ var dz = $("dayz");
 });
 function readCfg() {
   CFG = {
-    s1: $("s1").value || "08:00", s2: $("s2").value || "19:00", s4: +$("s4").value || 0, s5: +$("s5").value || 0, s6: $("s6").value || "",
+    s1: $("s1").value || "08:30", s2: $("s2").value || "19:00", s4: +$("s4").value || 0, s5: +$("s5").value || 0, s6: $("s6").value || "",
     days: Array.prototype.filter.call(dz.querySelectorAll("input"), function (c) { return c.checked; }).map(function (c) { return +c.value; })
   };
   lsSet("planCfg3", JSON.stringify(CFG));
