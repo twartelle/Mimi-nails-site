@@ -47,8 +47,8 @@ input,select,textarea{font:400 1rem var(--sans);color:var(--text);background:var
 
 /* Onglets principaux */
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:.5rem 0 .7rem}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;background:var(--seg);border-radius:999px;padding:.3rem}
-.seg button{min-height:2.75rem;border:0;border-radius:999px;background:transparent;color:var(--brown);font:600 1rem var(--sans);cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.3rem;background:var(--seg);border-radius:999px;padding:.3rem}
+.seg button{min-height:2.75rem;border:0;border-radius:999px;background:transparent;color:var(--brown);font:600 .95rem var(--sans);cursor:pointer;padding:0 .2rem;display:inline-flex;align-items:center;justify-content:center;gap:.3rem}
 .seg button[aria-selected="true"]{background:var(--brown);color:var(--bg);font-weight:700}
 
 /* Sous-onglets Rendez-vous */
@@ -199,6 +199,45 @@ dialog.dlg form{gap:.8rem}
 .ag .more .row2 .btn2{margin-top:0}
 .ok-msg{background:var(--okbg);color:var(--ok);border-radius:.9rem;padding:.6rem .9rem;font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:.6rem;margin:0 0 .5rem}
 .ok-msg span{flex:1}.ok-msg button{border:0;background:none;color:inherit;font:700 .9rem var(--sans);text-decoration:underline;cursor:pointer;min-height:2.2rem}
+/* Clientèle */
+.srch{position:relative;margin:.3rem 0 .7rem}.srch input{padding-left:2.4rem}.srch svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.fchips{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .8rem}
+.fchips button{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:.4rem .85rem;font:600 .85rem var(--sans);cursor:pointer;min-height:2.3rem}
+.fchips button[aria-pressed="true"]{background:var(--pill);border-color:var(--pill);color:var(--brown)}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.lcard{position:relative;overflow:hidden;text-align:left;font:inherit;color:var(--text);background:linear-gradient(135deg,var(--seg),var(--field));border:1px solid var(--line2);border-radius:1rem;padding:.75rem .8rem;cursor:pointer;min-height:7rem}
+.lcard::before{content:"";position:absolute;right:-1.7rem;top:-1.7rem;width:5rem;height:5rem;border-radius:50%;background:var(--pill)}
+.lcard b{position:relative;display:block;font:600 1rem/1.2 var(--serif);color:var(--brown);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcard small{position:relative;display:block;font-size:.75rem;color:var(--muted);margin:.1rem 0 .55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stamps{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:.25rem}
+.stamps i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.5rem;font-weight:800;color:var(--brown)}
+.stamps i.f{background:var(--rose);border-color:var(--rose);color:var(--bg);font-size:.6rem}
+.stamps i.g{border-style:dashed;border-color:var(--brown)}
+.lcard.next{border-color:var(--rose)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:36rem;border-radius:1.4rem 1.4rem 0 0;padding:1.1rem 1.1rem 1.6rem;max-height:90vh;overflow:auto}
+.sheet h3{font:600 1.35rem/1.2 var(--serif);color:var(--brown);margin:0}
+.sheet .stamps{margin:1rem 0 .5rem;max-width:20rem}
+.sheet .two{display:flex;gap:.5rem;margin-top:.9rem}.sheet .two .btn2{flex:1}
+.strip{display:flex;gap:.6rem;overflow-x:auto;padding:.2rem .1rem .6rem;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.strip button{flex:none;width:4rem;border:0;background:none;color:var(--muted);font:600 .72rem/1.2 var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0}
+.av{width:3rem;height:3rem;border-radius:50%;background:var(--pill);color:var(--brown);font:700 .95rem var(--sans);display:flex;align-items:center;justify-content:center;flex:none}
+.strip button[aria-pressed="true"]{color:var(--text)}.strip button[aria-pressed="true"] .av{outline:2px solid var(--rose);outline-offset:2px}
+.strip span.n{max-width:4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{display:flex;gap:.7rem}.tl .rail{display:flex;flex-direction:column;align-items:center}.tl .rail i{width:.7rem;height:.7rem;border-radius:50%;background:var(--rose);margin-top:.35rem}.tl .rail u{flex:1;width:2px;background:var(--line2);text-decoration:none}
+.tl .c{flex:1;min-width:0;padding-bottom:1rem}.tl .c p{margin:.15rem 0 .5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl .h{display:flex;align-items:baseline;gap:.4rem}.tl .h b{color:var(--brown)}.tl .h small{color:var(--muted);flex:1}
+.pics{display:flex;gap:.4rem;flex-wrap:wrap}.pics a,.pics span{width:5.2rem;height:5.2rem;border-radius:.7rem;overflow:hidden;background:var(--seg);display:block;position:relative}.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics span button{position:absolute;right:.2rem;top:.2rem;width:1.6rem;height:1.6rem;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+.flow{background:var(--field);border-radius:1rem;padding:.8rem .9rem;margin:0 0 .5rem}
+.flow .top{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.7rem}.flow .top div{flex:1;line-height:1.3}.flow .top span{color:var(--muted);font-weight:400}
+.flow .top b.a{font:800 1.05rem var(--serif);color:var(--brown);white-space:nowrap}
+.steps4{position:relative;display:flex}.steps4::before{content:"";position:absolute;left:12.5%;right:12.5%;top:.4rem;height:2px;background:var(--line2)}
+.steps4 .pr{position:absolute;left:12.5%;top:.4rem;height:2px;background:var(--rose)}
+.steps4 div{flex:1;display:flex;flex-direction:column;align-items:center;gap:.2rem;position:relative}
+.steps4 i{width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--rose);background:var(--bg)}.steps4 .on i{background:var(--rose)}
+.steps4 small{font-size:.68rem;line-height:1.2;text-align:center;color:var(--muted)}.steps4 .on small{color:var(--text)}
+.flow small.d{display:block;color:var(--muted);font-size:.8rem;margin-top:.55rem}
 </style>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -229,6 +268,7 @@ dialog.dlg form{gap:.8rem}
     <div class="seg" role="tablist">
       <button type="button" role="tab" id="t-rdv" aria-selected="true" aria-controls="tab-rdv">Rendez-vous</button>
       <button type="button" role="tab" id="t-compta" aria-selected="false" aria-controls="tab-compta">Comptabilité</button>
+      <button type="button" role="tab" id="t-cli" aria-selected="false" aria-controls="tab-cli">Clientèle <span class="badge" id="cnb" hidden></span></button>
     </div>
   </nav>
 
@@ -297,7 +337,6 @@ dialog.dlg form{gap:.8rem}
       <button type="button" role="tab" id="c-res" aria-selected="true" aria-controls="pc-res">Résumé</button>
       <button type="button" role="tab" id="c-ops" aria-selected="false" aria-controls="pc-ops">Journal</button>
       <button type="button" role="tab" id="c-sc" aria-selected="false" aria-controls="pc-sc">Sous-comptes</button>
-      <button type="button" role="tab" id="c-par" aria-selected="false" aria-controls="pc-par">Parrainage <span class="badge" id="pnb" hidden></span></button>
     </div>
     <div class="mnav">
       <button type="button" id="mprev" aria-label="Mois précédent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -398,13 +437,38 @@ dialog.dlg form{gap:.8rem}
     </div>
     </div>
 
-    <div id="pc-par" role="tabpanel" aria-labelledby="c-par" hidden>
-      <div class="mt" id="pstats" style="margin-top:.8rem"></div>
-      <h2>Récompenses à donner</h2>
-      <p class="note" style="margin-top:-.4rem">Déduites automatiquement au prochain encaissement de la marraine.</p>
-      <div class="ops" id="prew"></div>
-      <h2>Derniers parrainages</h2>
-      <div class="ops" id="plist"></div>
+  </div>
+
+  <!-- ========== CLIENTÈLE ========== -->
+  <div id="tab-cli" role="tabpanel" aria-labelledby="t-cli" hidden>
+    <div class="sub" role="tablist" aria-label="Clientèle">
+      <button type="button" role="tab" id="k-fid" aria-selected="true" aria-controls="pk-fid">Fidélité</button>
+      <button type="button" role="tab" id="k-sui" aria-selected="false" aria-controls="pk-sui">Suivi</button>
+      <button type="button" role="tab" id="k-par" aria-selected="false" aria-controls="pk-par">Parrainage <span class="badge" id="pnb" hidden></span></button>
+    </div>
+    <p class="note" id="kmsg" role="status"></p>
+
+    <div id="pk-fid" role="tabpanel" aria-labelledby="k-fid">
+      <label class="srch"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher une cliente</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="fq" placeholder="Rechercher une cliente" autocomplete="off"></label>
+      <div class="fchips" role="group" aria-label="Trier les cartes">
+        <button type="button" data-o="near" aria-pressed="true">Proches de la remise</button><button type="button" data-o="az" aria-pressed="false">A → Z</button><button type="button" data-o="rec" aria-pressed="false">Récentes</button>
+      </div>
+      <div class="lgrid" id="fgrid"></div>
+      <p class="note" id="fnote" style="margin-top:.8rem"></p>
+    </div>
+
+    <div id="pk-sui" role="tabpanel" aria-labelledby="k-sui" hidden>
+      <label class="srch"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher une cliente</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="sq" placeholder="Rechercher une cliente" autocomplete="off"></label>
+      <div class="strip" id="sstrip" role="group" aria-label="Clientes"></div>
+      <div id="sbody"></div>
+    </div>
+
+    <div id="pk-par" role="tabpanel" aria-labelledby="k-par" hidden>
+      <label class="srch"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher une marraine ou une amie</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pq" placeholder="Rechercher une marraine ou une amie" autocomplete="off"></label>
+      <div class="fchips" role="group" aria-label="Filtrer les parrainages">
+        <button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="fini" aria-pressed="false">Terminés</button><button type="button" data-f="tous" aria-pressed="false">Tous</button>
+      </div>
+      <div id="pflow"></div>
       <div class="panel" style="margin-top:1.2rem">
         <h3>Réglages du parrainage</h3>
         <form id="pform">
@@ -417,9 +481,15 @@ dialog.dlg form{gap:.8rem}
         <p class="note" id="pmsg2" role="status"></p>
       </div>
     </div>
-
-
   </div>
+
+  <div class="sheet" id="fsheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="fsn">
+    <div style="display:flex;align-items:flex-start;gap:.8rem"><div style="flex:1"><h3 id="fsn"></h3><p class="note" id="fsi" style="margin:.2rem 0 0"></p></div><button class="btn2" type="button" id="fsx" aria-label="Fermer" style="min-height:2.5rem;width:2.5rem;padding:0">✕</button></div>
+    <div class="stamps" id="fss"></div>
+    <p id="fst" style="margin:.4rem 0 0;font-weight:600"></p>
+    <div class="two"><button class="btn2" type="button" id="fsm">− 1 passage</button><button class="btn2" type="button" id="fsp">+ 1 passage</button></div>
+    <p class="note" id="fsmsg" role="status" style="margin-bottom:0"></p>
+  </div></div>
 
   <p style="text-align:center;margin-top:2rem"><button class="btn2" id="out" type="button">Se déconnecter</button></p>
 </section>
@@ -514,7 +584,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 var firstLoad = true;
 function show(on) {
   $("login").hidden = on; $("panel").hidden = !on;
-  if (on) { firstLoad = true; refresh(); notifInit(); if (lsGet("adminTab") === "compta") showTab("compta"); }
+  if (on) { firstLoad = true; refresh(); notifInit(); var lt = lsGet("adminTab"); if (lt === "compta" || lt === "cli") showTab(lt); else loadPar(); }
 }
 
 function hm(t) { return t.slice(0, 5).replace(":", "h"); }
@@ -858,15 +928,17 @@ $("psave").onclick = async function () {
 
 // ---- Onglets principaux ----
 function showTab(name) {
-  ["rdv", "compta"].forEach(function (n) {
+  ["rdv", "compta", "cli"].forEach(function (n) {
     $("tab-" + n).hidden = n !== name;
     $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
   });
   lsSet("adminTab", name);
   if (name === "compta") loadCompta();
+  if (name === "cli") loadClients();
 }
 $("t-rdv").onclick = function () { showTab("rdv"); };
 $("t-compta").onclick = function () { showTab("compta"); };
+$("t-cli").onclick = function () { showTab("cli"); };
 
 // ---- Comptabilité ----
 var MLAB = { carte: "Carte", especes: "Espèces", virement: "Virement", cheque: "Chèque", autre: "Autre" };
@@ -1345,53 +1417,291 @@ async function readInvoice() {
 function openOpPanel() { showCSub("ops"); $("oppanel").hidden = false; $("opadd").setAttribute("aria-expanded", "true"); $("oppanel").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 
 // ---- Sous-onglets Comptabilité ----
-var CSUBS = ["res", "ops", "sc", "par"];
+var CSUBS = ["res", "ops", "sc"];
 function showCSub(name) {
   CSUBS.forEach(function (k) { $("pc-" + k).hidden = k !== name; $("c-" + k).setAttribute("aria-selected", k === name ? "true" : "false"); });
-  document.querySelector("#tab-compta .mnav").hidden = name === "par";
   try { $("c-" + name).scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
   lsSet("comptaSub", name);
 }
 CSUBS.forEach(function (k) { $("c-" + k).onclick = function () { showCSub(k); }; });
 if (CSUBS.indexOf(lsGet("comptaSub")) >= 0) showCSub(lsGet("comptaSub"));
 
-// ---- Parrainage : suivi et réglages ----
+// ---- Parrainage : suivi étape par étape ----
+var PAR = [], parFilter = "cours";
 async function loadPar() {
   var res = await Promise.all([
-    sb.from("referral_rewards").select("*").order("created_at", { ascending: false }).limit(200),
+    sb.from("referral_rewards").select("*").order("created_at", { ascending: false }).limit(300),
     sb.from("compta_settings").select("referral_on,referral_new,referral_sponsor").eq("id", 1).maybeSingle(),
-    sb.from("slots").select("id", { count: "exact", head: true }).not("referral_code", "is", null).in("status", ["pending", "booked"])
+    sb.from("slots").select("id,day,client_name,referral_code,status").not("referral_code", "is", null).in("status", ["pending", "booked"]),
+    sb.from("referral_codes").select("code,client_name")
   ]);
-  var rw = res[0].data || [], st = res[1].data || {};
+  var rw = res[0].data || [], st = res[1].data || {}, bk = res[2].data || [], codes = {};
+  (res[3].data || []).forEach(function (c) { codes[String(c.code).toUpperCase()] = c.client_name; });
   $("pon").checked = !!st.referral_on; $("pnew").value = st.referral_new != null ? Number(st.referral_new) : 5; $("pspo").value = st.referral_sponsor != null ? Number(st.referral_sponsor) : 5;
-  var ids = rw.map(function (r) { return r.referee_slot; }), ca = 0;
-  if (ids.length) { var l = await sb.from("ledger").select("amount").eq("kind", "recette").in("slot_id", ids); (l.data || []).forEach(function (x) { ca += Number(x.amount); }); }
-  var pend = rw.filter(function (r) { return !r.used_slot; });
-  var stb = $("pstats"); stb.textContent = "";
-  [["Amies venues", String(rw.length)], ["CA apporté", eur0(ca)], ["À donner", String(pend.length)]].forEach(function (p) { var d = el("div"); d.appendChild(el("span", p[0])); d.appendChild(el("b", p[1])); stb.appendChild(d); });
-  $("pnb").hidden = !pend.length; $("pnb").textContent = pend.length;
-  var pb = $("prew"); pb.textContent = "";
-  if (!pend.length) pb.appendChild(el("p", "Aucune récompense en attente.", "note"));
-  pend.forEach(function (r) {
-    var row = el("div", "", "op"), l = el("div", "", "l");
-    l.appendChild(el("b", (r.sponsor_name || "Cliente") + " · a parrainé " + (r.referee_name || "une amie")));
-    l.appendChild(el("small", "Depuis le " + new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })));
-    row.appendChild(l); row.appendChild(el("span", "− " + eur(Number(r.amount)), "a"));
-    var x = el("button", "✕", "x"); x.type = "button"; x.setAttribute("aria-label", "Retirer la récompense de " + (r.sponsor_name || "la cliente"));
-    x.onclick = async function () { if (!confirm("Retirer cette récompense de " + eur(Number(r.amount)) + " pour " + (r.sponsor_name || "la cliente") + " ?")) return; await sb.from("referral_rewards").delete().eq("id", r.id); loadPar(); };
-    row.appendChild(x); pb.appendChild(row);
+  var done = {}; rw.forEach(function (r) { done[r.referee_slot] = 1; });
+  PAR = [];
+  bk.forEach(function (x) { if (done[x.id] || !x.referral_code) return; PAR.push({ step: 2, sponsor: codes[String(x.referral_code).toUpperCase()] || "?", referee: x.client_name || "Amie", code: x.referral_code, when: x.day, info: (x.status === "pending" ? "Demande" : "Rendez-vous") + " le " + fdate(x.day) }); });
+  rw.forEach(function (r) {
+    var given = !!r.used_slot;
+    PAR.push({ step: given ? 4 : 3, sponsor: r.sponsor_name || "Cliente", referee: r.referee_name || "Amie", code: r.code, amount: Number(r.amount), id: r.id, when: (r.used_at || r.created_at || "").slice(0, 10),
+      info: given ? "Récompense donnée le " + fdate(r.used_at) : "Venue le " + fdate(r.created_at) + " · −" + eur0(Number(r.amount)) + " au prochain passage de " + (r.sponsor_name || "la marraine") });
   });
-  var lb = $("plist"); lb.textContent = "";
-  var upcoming = res[2].count || 0;
-  if (upcoming) lb.appendChild(el("p", upcoming + " amie" + (upcoming > 1 ? "s ont" : " a") + " réservé avec un code et n'" + (upcoming > 1 ? "ont" : "a") + " pas encore été encaissée" + (upcoming > 1 ? "s" : "") + ".", "note"));
-  if (!rw.length && !upcoming) lb.appendChild(el("p", "Pas encore de parrainage. Les codes partent dans l'e-mail de remerciement après chaque passage.", "note"));
-  rw.slice(0, 20).forEach(function (r) {
-    var row = el("div", "", "op"), l = el("div", "", "l");
-    l.appendChild(el("b", (r.referee_name || "Amie") + " · filleule de " + (r.sponsor_name || "?")));
-    l.appendChild(el("small", "Code " + r.code + " · " + (r.used_slot ? "récompense donnée le " + new Date(r.used_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "récompense en attente")));
-    row.appendChild(l); lb.appendChild(row);
+  var pend = rw.filter(function (r) { return !r.used_slot; }).length;
+  ["pnb", "cnb"].forEach(function (id) { $(id).hidden = !pend; $(id).textContent = pend; });
+  renderPar();
+}
+function fdate(d) { return d ? new Date(String(d).length > 10 ? d : d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""; }
+function normTxt(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function renderPar() {
+  var q = normTxt($("pq").value), box = $("pflow"); box.textContent = "";
+  var list = PAR.filter(function (p) {
+    if (parFilter === "cours" && p.step === 4) return false;
+    if (parFilter === "fini" && p.step !== 4) return false;
+    return !q || normTxt(p.sponsor + " " + p.referee + " " + p.code).indexOf(q) >= 0;
+  }).sort(function (a, b) { return a.step === b.step ? String(b.when).localeCompare(String(a.when)) : (a.step === 4) - (b.step === 4) || b.step - a.step; });
+  if (!list.length) box.appendChild(el("p", q ? "Aucun parrainage pour « " + $("pq").value + " »." : parFilter === "fini" ? "Aucun parrainage terminé pour l'instant." : "Aucun parrainage en cours. Les codes partent dans l'e-mail de remerciement après chaque passage.", "note"));
+  var LAB = ["Code reçu", "Réservation", "Amie venue", "Récompense donnée"];
+  list.forEach(function (p) {
+    var c = el("div", "", "flow"), top = el("div", "", "top"), t = el("div");
+    t.appendChild(el("b", p.referee)); t.appendChild(el("span", " filleule de ")); t.appendChild(el("b", p.sponsor));
+    top.appendChild(t);
+    if (p.step === 3) {
+      top.appendChild(el("b", "− " + eur0(p.amount), "a"));
+      var x = el("button", "✕"); x.type = "button"; x.className = "btn2"; x.style.cssText = "min-height:2rem;width:2rem;padding:0;border:0";
+      x.setAttribute("aria-label", "Retirer la récompense de " + p.sponsor);
+      x.onclick = async function () { if (!confirm("Retirer cette récompense de " + eur(p.amount) + " pour " + p.sponsor + " ?")) return; await sb.from("referral_rewards").delete().eq("id", p.id); loadPar(); };
+      top.appendChild(x);
+    }
+    c.appendChild(top);
+    var sp = el("div", "", "steps4"), pr = el("i", "", "pr"); pr.style.width = (Math.max(0, p.step - 1) * 25) + "%"; sp.appendChild(pr);
+    LAB.forEach(function (l, i) { var d = el("div", "", i < p.step ? "on" : ""); d.appendChild(el("i")); d.appendChild(el("small", l)); sp.appendChild(d); });
+    c.appendChild(sp); c.appendChild(el("small", "Code " + p.code + " · " + p.info, "d"));
+    box.appendChild(c);
   });
 }
+$("pq").addEventListener("input", renderPar);
+document.querySelectorAll("#pk-par .fchips button").forEach(function (b) {
+  b.onclick = function () { parFilter = b.dataset.f; document.querySelectorAll("#pk-par .fchips button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); renderPar(); };
+});
+
+// ---- Clientèle : sous-onglets ----
+var KSUBS = ["fid", "sui", "par"];
+function showKSub(name) {
+  KSUBS.forEach(function (k) { $("pk-" + k).hidden = k !== name; $("k-" + k).setAttribute("aria-selected", k === name ? "true" : "false"); });
+  lsSet("cliSub", name);
+}
+KSUBS.forEach(function (k) { $("k-" + k).onclick = function () { showKSub(k); }; });
+if (KSUBS.indexOf(lsGet("cliSub")) >= 0) showKSub(lsGet("cliSub"));
+
+// ---- Clientèle : liste des clientes déjà venues ----
+var CLI = [], cliOrder = "near", suiKey = null;
+var LOY_N = 6;
+function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+// Deux clientes avec le même prénom : on ajoute la fin du téléphone (ou le début de l'e-mail) pour les distinguer.
+function cliHint(c) {
+  var same = CLI.filter(function (o) { return normTxt(o.name) === normTxt(c.name); }).length > 1;
+  if (!same) return "";
+  if (c.phone) return "tél. …" + c.phone.slice(-4);
+  if (c.email) return c.email.split("@")[0];
+  return "";
+}
+async function loadClients() {
+  var r = await sb.rpc("clients_overview");
+  if (r.error) { $("kmsg").textContent = "Erreur de chargement : " + r.error.message; return; }
+  $("kmsg").textContent = "";
+  CLI = r.data || [];
+  renderFid(); renderStrip(); loadPar();
+  if (suiKey) loadNotes();
+}
+function stamps(n, big) {
+  var w = el("div", "", "stamps"), k = n % LOY_N;
+  for (var i = 0; i < LOY_N; i++) { var d = el("i", i === LOY_N - 1 ? (i < k ? "♥" : "−15%") : (i < k ? "♥" : ""), i < k ? "f" : (i === LOY_N - 1 ? "g" : "")); w.appendChild(d); }
+  return w;
+}
+function renderFid() {
+  var q = normTxt($("fq").value), g = $("fgrid"); g.textContent = "";
+  var list = CLI.filter(function (c) { return !q || normTxt(c.name + " " + (c.email || "") + " " + (c.phone || "")).indexOf(q) >= 0; });
+  list.sort(function (a, b) {
+    if (cliOrder === "az") return normTxt(a.name).localeCompare(normTxt(b.name));
+    if (cliOrder === "rec") return String(b.last_visit).localeCompare(String(a.last_visit));
+    return (b.visits % LOY_N) - (a.visits % LOY_N) || String(b.last_visit).localeCompare(String(a.last_visit));
+  });
+  list.forEach(function (c) {
+    var k = c.visits % LOY_N, b = el("button", "", "lcard" + (k === LOY_N - 1 ? " next" : "")); b.type = "button";
+    b.appendChild(el("b", c.name || "Cliente"));
+    var h = cliHint(c);
+    if (h) { var hs = el("small", h); hs.style.margin = "0"; b.appendChild(hs); }
+    b.appendChild(el("small", k === LOY_N - 1 ? "Prochain passage −15 %" : k + " passage" + (k > 1 ? "s" : "") + " sur " + LOY_N));
+    b.appendChild(stamps(c.visits));
+    b.setAttribute("aria-label", (c.name || "Cliente") + (h ? " (" + h + ")" : "") + ", " + k + " passages sur " + LOY_N + " sur la carte en cours. Ouvrir pour ajuster.");
+    b.onclick = function () { openFid(c); };
+    g.appendChild(b);
+  });
+  $("fnote").textContent = !CLI.length ? "Les clientes apparaissent ici après leur premier passage encaissé." : list.length ? "Au " + LOY_N + "e passage : −15 % appliqués automatiquement à l'encaissement. Touchez une carte pour ajouter ou retirer un passage." : "Aucune cliente ne correspond à « " + $("fq").value + " ».";
+}
+$("fq").addEventListener("input", renderFid);
+document.querySelectorAll("#pk-fid .fchips button").forEach(function (b) {
+  b.onclick = function () { cliOrder = b.dataset.o; document.querySelectorAll("#pk-fid .fchips button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); renderFid(); };
+});
+var fidCur = null, fidLastFocus = null;
+function paintFid() {
+  var c = fidCur, k = c.visits % LOY_N;
+  $("fsn").textContent = c.name || "Cliente";
+  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : "") + " au total", "dernier le " + fdate(c.last_visit)];
+  if (c.phone) bits.push(c.phone.replace(/(\d{2})(?=\d)/g, "$1 ")); else if (c.email) bits.push(c.email);
+  $("fsi").textContent = bits.join(" · ");
+  var s0 = $("fss"); s0.replaceWith(stamps(c.visits)); document.querySelector("#fsheet .stamps").id = "fss";
+  $("fst").textContent = k === LOY_N - 1 ? "Prochain passage à −15 %" : "Carte en cours : " + k + " / " + LOY_N + (k === 0 && c.visits > 0 ? " (carte précédente complétée)" : "");
+  $("fsm").disabled = c.visits <= 0;
+}
+function openFid(c) { fidCur = c; fidLastFocus = document.activeElement; $("fsmsg").textContent = ""; paintFid(); $("fsheet").hidden = false; $("fsx").focus(); }
+function closeFid() { $("fsheet").hidden = true; if (fidLastFocus) try { fidLastFocus.focus(); } catch (e) {} }
+$("fsx").onclick = closeFid;
+$("fsheet").addEventListener("click", function (e) { if (e.target === $("fsheet")) closeFid(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("fsheet").hidden) closeFid(); });
+async function adjFid(d) {
+  var c = fidCur; $("fsm").disabled = $("fsp").disabled = true;
+  var r = await sb.rpc("adjust_loyalty", { p_key: c.client_key, p_delta: d });
+  $("fsp").disabled = false;
+  if (r.error) { $("fsmsg").textContent = "Erreur : " + r.error.message; paintFid(); return; }
+  c.visits = Number(r.data); c.extra = c.visits - c.real_visits;
+  $("fsmsg").textContent = (d > 0 ? "Passage ajouté." : "Passage retiré.") + " Total : " + c.visits + ".";
+  paintFid(); renderFid();
+}
+$("fsm").onclick = function () { adjFid(-1); };
+$("fsp").onclick = function () { adjFid(1); };
+
+// ---- Clientèle : suivi (notes et photos) ----
+function renderStrip() {
+  var q = normTxt($("sq").value), w = $("sstrip"); w.textContent = "";
+  var list = CLI.filter(function (c) { return !q || normTxt(c.name + " " + (c.email || "") + " " + (c.phone || "")).indexOf(q) >= 0; });
+  if (!suiKey && list.length) suiKey = list[0].client_key;
+  list.forEach(function (c) {
+    var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", c.client_key === suiKey ? "true" : "false");
+    var h = cliHint(c);
+    b.setAttribute("aria-label", (c.name || "Cliente") + (h ? " (" + h + ")" : ""));
+    b.appendChild(el("span", initials(c.name), "av"));
+    b.appendChild(el("span", (c.name || "Cliente").split(" ")[0], "n"));
+    if (h) b.appendChild(el("span", h.replace("tél. ", ""), "n"));
+    b.onclick = function () { suiKey = c.client_key; renderStrip(); loadNotes(); };
+    w.appendChild(b);
+  });
+  if (!list.length) w.appendChild(el("p", CLI.length ? "Aucune cliente ne correspond." : "Les clientes apparaissent ici après leur premier passage encaissé.", "note"));
+}
+$("sq").addEventListener("input", function () {
+  renderStrip();
+  var q = normTxt($("sq").value), m = CLI.filter(function (c) { return normTxt(c.name + " " + (c.email || "") + " " + (c.phone || "")).indexOf(q) >= 0; });
+  if (q && m.length === 1 && m[0].client_key !== suiKey) { suiKey = m[0].client_key; renderStrip(); loadNotes(); }
+});
+var notesSeq = 0, pendingPics = [];
+async function loadNotes() {
+  var c = CLI.filter(function (x) { return x.client_key === suiKey; })[0], box = $("sbody"); box.textContent = "";
+  if (!c) return;
+  var seq = ++notesSeq;
+  var card = el("div", "", "panel");
+  var hd = el("div"); hd.style.cssText = "display:flex;gap:.8rem;align-items:center;margin-bottom:.9rem";
+  hd.appendChild(el("span", initials(c.name), "av"));
+  var t = el("div"); t.style.flex = "1"; t.appendChild(el("b", c.name || "Cliente")); t.lastChild.style.cssText = "display:block;font:600 1.2rem/1.2 var(--serif);color:var(--brown)";
+  var bits = [c.visits + " passage" + (c.visits > 1 ? "s" : ""), "dernier le " + fdate(c.last_visit)];
+  if (c.phone) bits.push(c.phone.replace(/(\d{2})(?=\d)/g, "$1 "));
+  t.appendChild(el("small", bits.join(" · "))); t.lastChild.style.cssText = "display:block;color:var(--muted);font-size:.85rem";
+  hd.appendChild(t); card.appendChild(hd);
+  // Nouvelle note
+  var f = el("form"); f.style.cssText = "gap:.6rem;margin:0 0 1rem";
+  var ta = el("textarea"); ta.rows = 3; ta.placeholder = "Couleur, forme, état des ongles, préférences…"; ta.setAttribute("aria-label", "Note");
+  var row = el("div", "", "row");
+  var l1 = el("label", "Date"), d = el("input"); d.type = "date"; d.value = new Date().toLocaleDateString("sv-SE"); l1.appendChild(d);
+  var l2 = el("label", "Prestation"), sv = el("input"); sv.type = "text"; sv.value = c.last_service || ""; l2.appendChild(sv);
+  row.appendChild(l1); row.appendChild(l2);
+  var pics = el("div", "", "pics"); pendingPics = [];
+  var fi = el("input"); fi.type = "file"; fi.accept = "image/*"; fi.multiple = true; fi.hidden = true;
+  var bts = el("div"); bts.style.cssText = "display:flex;gap:.5rem";
+  var bp = el("button", "Ajouter des photos", "btn2"); bp.type = "button"; bp.style.flex = "1"; bp.onclick = function () { fi.click(); };
+  var bs = el("button", "Enregistrer la note", "btn"); bs.type = "submit"; bs.style.flex = "1";
+  bts.appendChild(bp); bts.appendChild(bs);
+  var msg = el("p", "", "note"); msg.setAttribute("role", "status"); msg.style.margin = "0";
+  fi.onchange = function () {
+    Array.prototype.forEach.call(fi.files, function (file) {
+      var it = { file: file, url: URL.createObjectURL(file) }; pendingPics.push(it);
+      var sp = el("span"), im = el("img"); im.src = it.url; im.alt = "Photo à ajouter"; sp.appendChild(im);
+      var x = el("button", "✕"); x.type = "button"; x.setAttribute("aria-label", "Retirer cette photo");
+      x.onclick = function () { pendingPics = pendingPics.filter(function (p) { return p !== it; }); sp.remove(); };
+      sp.appendChild(x); pics.appendChild(sp);
+    });
+    fi.value = "";
+  };
+  f.appendChild(ta); f.appendChild(row); f.appendChild(pics); f.appendChild(bts); f.appendChild(fi); f.appendChild(msg);
+  f.onsubmit = async function (e) {
+    e.preventDefault();
+    if (!ta.value.trim() && !pendingPics.length) { msg.textContent = "Écrivez une note ou ajoutez une photo."; return; }
+    bs.disabled = true; msg.textContent = pendingPics.length ? "Envoi des photos…" : "Enregistrement…";
+    var paths = [];
+    try {
+      for (var i = 0; i < pendingPics.length; i++) {
+        var blob = await shrinkImage(pendingPics[i].file);
+        var path = "notes/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + i) + ".jpg";
+        var up = await sb.storage.from("suivi").upload(path, blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        paths.push(path);
+      }
+      var ins = await sb.from("client_notes").insert({ client_key: c.client_key, note_date: d.value || undefined, service: sv.value.trim() || null, body: ta.value.trim(), photos: paths });
+      if (ins.error) throw ins.error;
+      loadNotes();
+    } catch (err) {
+      if (paths.length) await sb.storage.from("suivi").remove(paths);
+      msg.textContent = "Erreur : " + ((err && err.message) || "envoi impossible"); bs.disabled = false;
+    }
+  };
+  card.appendChild(f);
+  var tl = el("div"); tl.appendChild(el("p", "Chargement…", "note")); card.appendChild(tl);
+  box.appendChild(card);
+  var r = await sb.from("client_notes").select("*").eq("client_key", c.client_key).order("note_date", { ascending: false }).order("created_at", { ascending: false });
+  if (seq !== notesSeq) return;
+  tl.textContent = "";
+  if (r.error) { tl.appendChild(el("p", "Erreur : " + r.error.message, "note")); return; }
+  var rows = r.data || [];
+  if (!rows.length) { tl.appendChild(el("p", "Pas encore de note pour " + (c.name || "cette cliente") + ".", "note")); return; }
+  var all = []; rows.forEach(function (n) { all = all.concat(n.photos || []); });
+  var urls = {};
+  if (all.length) { var su = await sb.storage.from("suivi").createSignedUrls(all, 3600); (su.data || []).forEach(function (u) { if (u.signedUrl) urls[u.path] = u.signedUrl; }); }
+  if (seq !== notesSeq) return;
+  rows.forEach(function (n, idx) {
+    var it = el("div", "", "tl"), rail = el("div", "", "rail"); rail.appendChild(el("i")); if (idx < rows.length - 1) rail.appendChild(el("u")); it.appendChild(rail);
+    var cc = el("div", "", "c"), h = el("div", "", "h");
+    h.appendChild(el("b", fdate(n.note_date))); h.appendChild(el("small", n.service ? "· " + n.service : ""));
+    var x = el("button", "✕", "btn2"); x.type = "button"; x.style.cssText = "min-height:1.9rem;width:1.9rem;padding:0;border:0;color:var(--muted)"; x.setAttribute("aria-label", "Supprimer la note du " + fdate(n.note_date));
+    x.onclick = async function () {
+      if (!confirm("Supprimer définitivement cette note" + ((n.photos || []).length ? " et ses photos" : "") + " ?")) return;
+      var del = await sb.from("client_notes").delete().eq("id", n.id);
+      if (del.error) { alert("Erreur : " + del.error.message); return; }
+      if ((n.photos || []).length) await sb.storage.from("suivi").remove(n.photos);
+      loadNotes();
+    };
+    h.appendChild(x); cc.appendChild(h);
+    if (n.body) cc.appendChild(el("p", n.body));
+    if ((n.photos || []).length) {
+      var ps = el("div", "", "pics");
+      n.photos.forEach(function (p, j) { var a = el("a"); a.href = urls[p] || "#"; a.target = "_blank"; a.rel = "noopener"; var im = el("img"); im.src = urls[p] || ""; im.alt = "Photo " + (j + 1) + " du " + fdate(n.note_date); im.loading = "lazy"; a.appendChild(im); ps.appendChild(a); });
+      cc.appendChild(ps);
+    }
+    it.appendChild(cc); tl.appendChild(it);
+  });
+}
+// Réduit les photos du téléphone (1600 px max) avant l'envoi.
+function shrinkImage(file) {
+  return new Promise(function (ok, ko) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var m = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, m / Math.max(w, h));
+      var cv = document.createElement("canvas"); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      cv.toBlob(function (b) { b ? ok(b) : ko(new Error("photo illisible")); }, "image/jpeg", 0.82);
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); ko(new Error("photo illisible")); };
+    img.src = u;
+  });
+}
+
 $("pform").addEventListener("submit", async function (e) {
   e.preventDefault();
   var n = parseFloat(String($("pnew").value).replace(",", ".")), p = parseFloat(String($("pspo").value).replace(",", "."));
