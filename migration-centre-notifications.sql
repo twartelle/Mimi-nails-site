@@ -15,3 +15,7 @@ create policy "gerante lit ses notifications" on public.notifications for select
 create policy "gerante marque ses notifications" on public.notifications for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "gerante supprime ses notifications" on public.notifications for delete to authenticated using ((select public.is_admin()));
 select cron.schedule('notifications-7-jours', '17 3 * * *', $$delete from public.notifications where created_at < now() - interval '7 days'$$);
+
+-- Droits d'accès (les nouvelles tables ne sont pas ouvertes automatiquement).
+grant select, update, delete on public.notifications to authenticated;
+grant select, insert, update, delete on public.notifications to service_role;

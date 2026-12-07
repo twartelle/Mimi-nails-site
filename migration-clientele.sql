@@ -73,3 +73,7 @@ create policy "gerante ajoute au suivi" on storage.objects for insert to authent
   with check (bucket_id = 'suivi' and (select public.is_admin()));
 create policy "gerante supprime du suivi" on storage.objects for delete to authenticated
   using (bucket_id = 'suivi' and (select public.is_admin()));
+
+-- Droits d'accès (les nouvelles tables ne sont pas ouvertes automatiquement).
+grant select, insert, update, delete on public.client_notes to authenticated;
+grant select, insert, update, delete on public.client_notes to service_role;
