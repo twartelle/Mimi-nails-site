@@ -23,6 +23,11 @@
 :root[data-theme="dark"]{--bg:#271A15;--text:#F0E2D3;--brown:#E8CBB6;--pill:#4A302C;--rose:#D9A39C;--line:#9B7B69;--line2:#4A372E;--field:#33241E;--muted:#C9B3A2;--seg:#3A2A23;--ok:#9CC593;--bad:#F0A49B;--okbg:#2C3A28}
 html{scroll-padding-top:5rem;scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:border-box}
+*{scrollbar-width:thin;scrollbar-color:var(--line) var(--field)}
+::-webkit-scrollbar{height:.55rem;width:.55rem}
+::-webkit-scrollbar-track{background:var(--field);border-radius:999px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+::-webkit-scrollbar-corner{background:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.55 var(--sans)}
 main{max-width:36rem;margin:0 auto;padding:0 1.1rem 2rem}
 header{text-align:center;padding:1.6rem 0 .8rem}
@@ -153,7 +158,7 @@ dialog#ed form{gap:.8rem}
 .ck input:checked{background:var(--brown);border-color:var(--brown)}
 .ck input:checked::after{content:"";width:.4rem;height:.75rem;border:solid var(--bg);border-width:0 .2rem .2rem 0;transform:translateY(-1px) rotate(45deg)}
 .flab{font-weight:600;font-size:.95rem;margin:0}
-.ndays{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
+.ndays{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.6rem}
 .ndays button{flex:none;min-width:3.7rem;min-height:3.9rem;border-radius:1rem;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 .8rem/1.2 var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:.3rem .4rem}
 .ndays button b{font-size:1.2rem}
 .ndays button[aria-pressed="true"],#ntimes .chip[aria-pressed="true"]{background:var(--brown);color:var(--bg);border-color:var(--brown)}
