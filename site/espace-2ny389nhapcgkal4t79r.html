@@ -149,7 +149,17 @@ dialog#ed h3{margin:0 0 .2rem;font:600 1.3rem var(--serif);color:var(--brown)}
 dialog#ed form{gap:.8rem}
 .sumb{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:var(--field);border-radius:.8rem;padding:.7rem .9rem;font-weight:600}.sumb span{color:var(--muted);font-weight:600;font-size:.92rem}.sumb b{margin-right:.6rem}
 .ck{display:flex!important;flex-direction:row;align-items:center;gap:.6rem;font-weight:600;min-height:2.6rem;cursor:pointer}
-.ck input{width:1.25rem;height:1.25rem;flex:none;accent-color:var(--brown);margin:0}
+.ck input{-webkit-appearance:none;appearance:none;width:1.4rem;height:1.4rem;min-width:1.4rem;flex:none;margin:0;padding:0;border:2px solid var(--line);border-radius:.4rem;background:var(--field);display:grid;place-content:center;cursor:pointer}
+.ck input:checked{background:var(--brown);border-color:var(--brown)}
+.ck input:checked::after{content:"";width:.4rem;height:.75rem;border:solid var(--bg);border-width:0 .2rem .2rem 0;transform:translateY(-1px) rotate(45deg)}
+.flab{font-weight:600;font-size:.95rem;margin:0}
+.ndays{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
+.ndays button{flex:none;min-width:3.7rem;min-height:3.9rem;border-radius:1rem;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 .8rem/1.2 var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:.3rem .4rem}
+.ndays button b{font-size:1.2rem}
+.ndays button[aria-pressed="true"],#ntimes .chip[aria-pressed="true"]{background:var(--brown);color:var(--bg);border-color:var(--brown)}
+#ntimes{display:flex;flex-wrap:wrap}
+#ntimes .chip{min-height:2.75rem;border:1px solid var(--line2)}
+#nauto[hidden],#nmanual[hidden]{display:none}
 fieldset.opts2{border:1px solid var(--line2);border-radius:1rem;padding:.4rem .9rem .6rem;margin:0;min-width:0}
 fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-size:.92rem}
 .danger{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;border-top:1px solid var(--line2);margin-top:.4rem;padding-top:.4rem}
@@ -340,7 +350,14 @@ dialog.dlg form{gap:.8rem}
           <label class="ck"><input type="checkbox" id="nnail">Nail art</label>
           <label id="nnailp" hidden>Prix du nail art (€)<input type="number" id="nnailv" min="0" step="0.5" inputmode="decimal" placeholder="Laisser vide si sur devis"></label>
         </fieldset>
-        <div class="row"><label>Jour<input type="date" id="nday" required></label><label>Heure<input type="time" id="nhour" step="900" required></label></div>
+        <div id="nauto" style="display:grid;gap:.6rem">
+          <p class="flab">Créneau disponible</p>
+          <div class="ndays" id="ndays" role="group" aria-label="Jours disponibles"></div>
+          <div id="ntimes" role="group" aria-label="Heures disponibles"></div>
+          <p class="note" id="nslotmsg" style="margin:0" role="status"></p>
+        </div>
+        <label class="ck"><input type="checkbox" id="nfree">Choisir un créneau hors disponibilités</label>
+        <div class="row" id="nmanual" hidden><label>Jour<input type="date" id="nday"></label><label>Heure<input type="time" id="nhour" step="900"></label></div>
         <label>Note (facultatif)<input id="nmsg" maxlength="500" autocomplete="off" placeholder="Couleur, forme, remarque…"></label>
         <div class="sumb" id="nsum" aria-live="polite"></div>
         <button class="btn" type="submit" id="nsubmit">Ajouter le rendez-vous</button>
@@ -1534,46 +1551,91 @@ function edRecalc() {
 
 // ---- Ajouter un rendez-vous à la main (validé tout de suite) ----
 (function () {
-  var sel = $("nbase");
+  var sel = $("nbase"), selDay = "", selHour = "", byDay = {}, seq = 0;
   SERVICES.forEach(function (b) { var o = document.createElement("option"); o.value = b[0]; o.textContent = b[0].replace(/\s*\((\d+)€\)/, " — $1 €"); sel.appendChild(o); });
   $("nday").value = today();
+  function manual() { return $("nfree").checked; }
+  function getDay() { return manual() ? $("nday").value : selDay; }
+  function getHour() { return manual() ? $("nhour").value : selHour; }
   function cur() { return buildSvc({ base: $("nbase").value, patch: $("npatch").checked, french: $("nfrench").checked, nail: $("nnail").checked, nailPrice: $("nnailv").value }); }
   function hm(m) { return Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); }
   function recalc() {
     $("nnailp").hidden = !$("nnail").checked;
     var b = cur(), box = $("nsum"); box.textContent = ""; if (!b) return;
     var p = priceOf(b.service);
-    var t = $("nhour").value, end = "";
+    var t = getHour(), end = "";
     if (t) { var q = t.split(":"), e = +q[0] * 60 + +q[1] + b.duration; end = String(Math.floor(e / 60) % 24).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0"); }
     [["Prix", eur(p) + (/sur devis/.test(b.service) ? " + nail art sur devis" : "")], ["Durée", hm(b.duration)]].concat(end ? [["Fin", end]] : []).forEach(function (r) {
-      var sp = el("span", r[0] + " "), bb = el("b", r[1]); box.appendChild(sp); box.appendChild(bb);
+      box.appendChild(el("span", r[0] + " ")); box.appendChild(el("b", r[1]));
     });
   }
-  ["nbase", "npatch", "nfrench", "nnail", "nnailv", "nhour"].forEach(function (id) { $(id).addEventListener(id === "nnailv" || id === "nhour" ? "input" : "change", recalc); });
-  recalc();
+  function press(box, btn) { Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", c === btn ? "true" : "false"); }); }
+  function showTimes(d) {
+    selDay = d; var box = $("ntimes"); box.textContent = "";
+    if (!(byDay[d] || []).some(function (x) { return String(x.hour).slice(0, 5) === selHour; })) selHour = "";
+    (byDay[d] || []).forEach(function (x) {
+      var h = String(x.hour).slice(0, 5), c = el("button", h.replace(":", "h"), "chip"); c.type = "button";
+      c.setAttribute("aria-pressed", h === selHour ? "true" : "false");
+      c.onclick = function () { selHour = h; press(box, c); recalc(); };
+      box.appendChild(c);
+    });
+    recalc();
+  }
+  async function loadSlots() {
+    var my = ++seq, msg = $("nslotmsg"), days = $("ndays");
+    msg.textContent = "Recherche des disponibilités…"; days.textContent = ""; $("ntimes").textContent = "";
+    var r = await sb.rpc("free_starts", { p_service: $("nbase").value, p_nail_art: $("nnail").checked, p_patch: $("npatch").checked, p_french: $("nfrench").checked });
+    if (my !== seq) return;
+    if (r.error) { msg.textContent = "Impossible de charger les disponibilités : " + r.error.message; return; }
+    byDay = {}; (r.data || []).forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
+    var keys = Object.keys(byDay);
+    if (!keys.length) { selDay = ""; selHour = ""; msg.textContent = "Aucune disponibilité pour cette prestation. Ajoutez des plages libres ou choisissez un créneau hors disponibilités."; recalc(); return; }
+    msg.textContent = "";
+    if (keys.indexOf(selDay) < 0) selDay = keys[0];
+    keys.forEach(function (d) {
+      var dt = new Date(d + "T12:00:00"), b = document.createElement("button");
+      b.type = "button"; b.setAttribute("aria-pressed", d === selDay ? "true" : "false"); b.setAttribute("aria-label", dayTitle(d));
+      var w = el("span", dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", ""));
+      var n = el("b", String(dt.getDate()));
+      var mo = el("span", dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", ""));
+      b.appendChild(w); b.appendChild(n); b.appendChild(mo);
+      b.onclick = function () { press(days, b); showTimes(d); };
+      days.appendChild(b);
+    });
+    showTimes(selDay);
+  }
+  ["nbase", "npatch", "nfrench", "nnail"].forEach(function (id) { $(id).addEventListener("change", function () { recalc(); loadSlots(); }); });
+  $("nnailv").addEventListener("input", recalc); $("nhour").addEventListener("input", recalc);
+  $("nfree").addEventListener("change", function () { $("nauto").hidden = manual(); $("nmanual").hidden = !manual(); recalc(); });
+  $("s-add").addEventListener("click", loadSlots);
+  recalc(); loadSlots();
   $("nf").addEventListener("submit", async function (e) {
     e.preventDefault();
     var out = $("nmsgout"), btn = $("nsubmit"), b = cur();
-    var name = $("nname").value.trim(), phone = $("nphone").value.trim(), mail = $("nmail").value.trim(), day = $("nday").value, hour = $("nhour").value;
-    if (!b || !name || !phone || !day || !hour) { out.textContent = "Remplissez le nom, le téléphone, le jour et l'heure."; return; }
+    var name = $("nname").value.trim(), phone = $("nphone").value.trim(), mail = $("nmail").value.trim(), day = getDay(), hour = getHour();
+    if (!b || !name || !phone) { out.textContent = "Remplissez le nom et le téléphone."; return; }
+    if (!day || !hour) { out.textContent = manual() ? "Choisissez le jour et l'heure." : "Choisissez un jour et une heure disponibles."; return; }
     btn.disabled = true; out.textContent = "Ajout en cours…";
-    var st = hour.split(":"), start = +st[0] * 60 + +st[1];
-    var ex = await sb.from("slots").select("hour,duration,client_name").eq("day", day).in("status", ["pending", "booked"]);
-    if (ex.error) { out.textContent = "Erreur : " + ex.error.message; btn.disabled = false; return; }
-    var clash = (ex.data || []).filter(function (x) {
-      var p = String(x.hour).split(":"), s2 = +p[0] * 60 + +p[1], e2 = s2 + (x.duration || 90);
-      return start < e2 + 15 && s2 < start + b.duration + 15;
-    })[0];
-    if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Ajouter quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
+    if (manual()) {
+      var st = hour.split(":"), start = +st[0] * 60 + +st[1];
+      var ex = await sb.from("slots").select("hour,duration,client_name").eq("day", day).in("status", ["pending", "booked"]);
+      if (ex.error) { out.textContent = "Erreur : " + ex.error.message; btn.disabled = false; return; }
+      var clash = (ex.data || []).filter(function (x) {
+        var p = String(x.hour).split(":"), s2 = +p[0] * 60 + +p[1], e2 = s2 + (x.duration || 90);
+        return start < e2 + 15 && s2 < start + b.duration + 15;
+      })[0];
+      if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Ajouter quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
+    }
     var ins = await sb.from("slots").insert({ day: day, hour: hour, status: "pending", service: b.service, nail_art: b.nail_art, duration: b.duration,
       client_name: name, client_contact: phone, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
-    if (ins.error) { out.textContent = /duplicate|unique/i.test(ins.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + ins.error.message; btn.disabled = false; return; }
+    if (ins.error) { out.textContent = /duplicate|unique/i.test(ins.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + ins.error.message; btn.disabled = false; loadSlots(); return; }
     var up = await sb.from("slots").update({ status: "booked" }).eq("id", ins.data.id).eq("status", "pending");
     if (up.error) { out.textContent = "Erreur : " + up.error.message; btn.disabled = false; return; }
     out.textContent = "";
-    $("nf").reset(); $("nday").value = today(); recalc();
+    $("nf").reset(); $("nauto").hidden = false; $("nmanual").hidden = true; $("nday").value = today(); selDay = ""; selHour = "";
     btn.disabled = false;
     await refresh();
+    loadSlots();
     $("amsg").textContent = "Rendez-vous ajouté pour " + name + (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? " : confirmation envoyée par e-mail." : ".");
     showSub("ag");
   });
