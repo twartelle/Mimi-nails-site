@@ -971,8 +971,8 @@ function shiftMonth(ym, n) { var d = new Date(ym + "-15T12:00:00"); d.setMonth(d
 $("cmonth").value = today().slice(0, 7);
 $("odate").value = today();
 fillMethods($("omethod"));
-$("mprev").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, -1); showAllOps = false; loadCompta(); };
-$("mnext").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, 1); showAllOps = false; loadCompta(); };
+$("mprev").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, -1); showAllOps = false; perToMonth(); loadCompta(); };
+$("mnext").onclick = function () { $("cmonth").value = shiftMonth($("cmonth").value, 1); showAllOps = false; perToMonth(); loadCompta(); };
 function toggle(btn, panel) {
   btn.onclick = function () { var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); if (open) panel.scrollIntoView({ block: "nearest" }); };
 }
@@ -1094,6 +1094,12 @@ function perButtons(gid, cur, onPick) {
 perButtons("hperg", heroPer, function (p) { heroPer = p; lsSet("heroPer", p); renderHero(); });
 perButtons("eper", envPer, function (p) { envPer = p; lsSet("envPer", p); renderEnvsPer(); });
 perButtons("oper", opsPer, function (p) { opsPer = p; lsSet("opsPer", p); showAllOps = false; renderOpsPer(); });
+// Changer de mois avec les flèches remet les trois sélecteurs sur « Mois ».
+function perToMonth() {
+  heroPer = envPer = opsPer = "m";
+  ["heroPer", "envPer", "opsPer"].forEach(function (k) { lsSet(k, "m"); });
+  document.querySelectorAll("#hperg button, #eper button, #oper button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.p === "m" ? "true" : "false"); });
+}
 // Comme periodOps, mais avec toutes les colonnes (libellé, cliente, facture…) pour le journal « depuis toujours ».
 async function periodOpsFull(per) {
   if (per !== "all") return periodOps(per);
