@@ -65,7 +65,10 @@ function parisToUtc(day: string, hour: string): Date {
 }
 // Objet d'e-mail encodé ici (RFC 2047, base64) : denomailer 1.6.0 coupe mal les objets longs
 // accentués, ce qui casse tout l'e-mail. Un objet commençant par du texte ASCII n'est pas retouché.
+// Mode test : tous les objets commencent par « TEST - » (e-mails d'essai envoyés à la gérante).
+let TEST = false;
 function mimeSubject(s: string): string {
+  if (TEST) s = "TEST - " + s;
   if (!/[^\x00-\x7f]/.test(s)) return s;
   const i = s.search(/[^\x00-\x7f]/);
   let cut = s.lastIndexOf(" ", i);
@@ -237,7 +240,7 @@ ${foot}
 </table></td></tr></table></body></html>`;
 }
 
-async function sendCancel(r: any) {
+async function sendCancel(r: any, clientToo = true) {
   const dayLabel = new Date(r.day + "T12:00:00Z").toLocaleDateString("fr-FR", {
     weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
   });
@@ -260,7 +263,7 @@ async function sendCancel(r: any) {
       ].join("\n"),
       html: cancelHtml(r, dayLabel, rangeLabel(r), false),
     });
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (clientToo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       await client.send({
         from, to: email, replyTo: USER,
         subject: mimeSubject(`Votre rendez-vous chez Mimi nails est annulé – ${dayLabel} à ${hourLabel}`),
@@ -435,7 +438,7 @@ function rangeLabel(r: any) {
 }
 
 // Rendez-vous validé : Google Agenda + confirmation à la cliente (et à la gérante si elle n'a pas validé elle-même).
-async function confirmBooking(record: any, notifyOwner: boolean) {
+async function confirmBooking(record: any, notifyOwner: boolean, skipAgenda = false) {
   const start = parisToUtc(record.day, record.hour);
   const end = new Date(start.getTime() + minutesOf(record) * 60000);
   const dayLabel = new Date(record.day + "T12:00:00Z").toLocaleDateString("fr-FR", {
@@ -448,7 +451,7 @@ async function confirmBooking(record: any, notifyOwner: boolean) {
   const cancelUrl = await cancelLink(record);
 
   // 1. Google Agenda du salon
-  await gcal({
+  if (!skipAgenda) await gcal({
     action: "create", key: slotKey(record),
     day: record.day, hour: String(record.hour).slice(0, 5), minutes: minutesOf(record),
     title: `${one(record.client_name)} – ${one(record.service)}`,
@@ -528,7 +531,19 @@ async function thank(ledgerId: string, slotId: string) {
   const ref = await referral(d, slotId);
   const c = smtp();
   try {
-    await c.send({
+    await thankMail(c, r, email, visit, ref, unsub);
+    console.log("remerciement envoyé");
+  } catch (e) {
+    console.log("remerciement non envoyé :", String(e));
+    await d.from("slots").update({ thanked_at: null }).eq("id", slotId);
+  } finally {
+    await c.close();
+  }
+}
+
+// E-mail de remerciement (aussi utilisé par l'envoi de test).
+async function thankMail(c: any, r: any, email: string, visit: number, ref: Ref | null, unsub: { page: string; oneClick: string }) {
+  await c.send({
       from: FROM, to: email, replyTo: USER,
       subject: mimeSubject(`Merci pour votre visite chez Mimi nails`),
       content: [
@@ -547,13 +562,6 @@ async function thank(ledgerId: string, slotId: string) {
       html: thanksHtml(r, visit, ref, unsub.page),
       headers: { "List-Unsubscribe": `<${unsub.oneClick}>, <mailto:${USER}?subject=desinscription>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     });
-    console.log("remerciement envoyé");
-  } catch (e) {
-    console.log("remerciement non envoyé :", String(e));
-    await d.from("slots").update({ thanked_at: null }).eq("id", slotId);
-  } finally {
-    await c.close();
-  }
 }
 
 // Fidélité : −15 % tous les 6 passages (le 6e passage est remisé).
@@ -720,10 +728,24 @@ async function reminders(d: any, tomorrow: string) {
     const { data: claim } = await d.from("slots").update({ reminded_for: r.booked_at })
       .eq("id", r.id).eq("status", "booked").eq("booked_at", r.booked_at).select("id");
     if (!claim?.length) continue;
-    const { dayLabel, hourLabel } = labels(r);
     const c = smtp();
     try {
-      await c.send({
+      await reminderMail(c, r, email);
+      sent++;
+    } catch (e) {
+      console.log("rappel non envoyé :", String(e));
+      await d.from("slots").update({ reminded_for: null }).eq("id", r.id).eq("booked_at", r.booked_at);
+    } finally {
+      await c.close();
+    }
+  }
+  return { demain: tomorrow, envoyes: sent };
+}
+
+// E-mail de rappel la veille (aussi utilisé par l'envoi de test).
+async function reminderMail(c: any, r: any, email: string) {
+  const { dayLabel, hourLabel } = labels(r);
+  await c.send({
         from: FROM, to: email, replyTo: USER,
         subject: mimeSubject(`Rappel : votre rendez-vous chez Mimi nails demain à ${hourLabel}`),
         content: [
@@ -740,15 +762,6 @@ async function reminders(d: any, tomorrow: string) {
 ${button(MAPS, "Voir l'itinéraire", true)}
 <p style="margin:14px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#5A3A2A">Un empêchement&nbsp;? Prévenez-moi au plus vite au <a href="tel:+33652789016" style="color:#6B432F;font-weight:600">${PHONE}</a> pour libérer le créneau.</p>`),
       });
-      sent++;
-    } catch (e) {
-      console.log("rappel non envoyé :", String(e));
-      await d.from("slots").update({ reminded_for: null }).eq("id", r.id).eq("booked_at", r.booked_at);
-    } finally {
-      await c.close();
-    }
-  }
-  return { demain: tomorrow, envoyes: sent };
 }
 
 // 2. Rappel de déclaration URSSAF (mêmes périodes que l'espace perso : les 4 premiers mois ensemble, puis chaque mois).
@@ -778,7 +791,21 @@ async function urssafReminder(d: any, today: string) {
     await pushOwner(`Déclaration URSSAF ${when}`, `${label} : ${euro(ca)} de chiffre d'affaires à déclarer avant le ${due}.`);
     const c = smtp();
     try {
-      await c.send({
+      await urssafMail(c, label, when, due, ca, rate);
+      sent.push(key);
+    } catch (e) {
+      console.log("rappel URSSAF non envoyé :", String(e));
+      await d.from("job_log").delete().eq("key", key);
+    } finally {
+      await c.close();
+    }
+  }
+  return sent.length ? sent : "rien à rappeler";
+}
+
+// E-mail de rappel URSSAF (aussi utilisé par l'envoi de test).
+async function urssafMail(c: any, label: string, when: string, due: string, ca: number, rate: number) {
+  await c.send({
         from: FROM, to: OWNER,
         subject: mimeSubject(`Déclaration URSSAF à faire ${when} (${label})`),
         content: [
@@ -796,23 +823,16 @@ async function urssafReminder(d: any, today: string) {
           button("https://www.autoentrepreneur.urssaf.fr", "Déclarer sur l'URSSAF", true) +
           button(`${SITE}/espace-2ny389nhapcgkal4t79r.html`, "Ouvrir mon Espace", false)),
       });
-      sent.push(key);
-    } catch (e) {
-      console.log("rappel URSSAF non envoyé :", String(e));
-      await d.from("job_log").delete().eq("key", key);
-    } finally {
-      await c.close();
-    }
-  }
-  return sent.length ? sent : "rien à rappeler";
 }
 
 // 3. Sauvegarde : le 1er du mois (ou les 2 jours suivants si l'envoi a échoué), la compta complète en CSV par e-mail.
-async function monthlyBackup(d: any, today: string) {
-  if (Number(today.slice(8)) > 3) return "pas aujourd'hui";
+async function monthlyBackup(d: any, today: string, force = false) {
+  if (!force && Number(today.slice(8)) > 3) return "pas aujourd'hui";
   const key = "sauvegarde-" + today.slice(0, 7);
-  const { error } = await d.from("job_log").insert({ key });
-  if (error) return "déjà envoyée ce mois-ci";
+  if (!force) {
+    const { error } = await d.from("job_log").insert({ key });
+    if (error) return "déjà envoyée ce mois-ci";
+  }
   try {
     const { data: ops, error: e1 } = await d.from("ledger").select("op_date,kind,label,client,amount,method").order("op_date");
     if (e1) throw e1;
@@ -846,9 +866,55 @@ async function monthlyBackup(d: any, today: string) {
     }
     return { operations: (ops ?? []).length };
   } catch (e) {
-    await d.from("job_log").delete().eq("key", key);
+    if (!force) await d.from("job_log").delete().eq("key", key);
     throw e;
   }
+}
+
+// Envoi de test : chaque e-mail (gérante et cliente) et chaque notification, avec « TEST » devant,
+// tous adressés à la gérante. Rien n'est écrit dans l'agenda ni dans les rendez-vous.
+async function sendTests() {
+  const out: Record<string, string> = {};
+  const step = async (name: string, fn: () => Promise<unknown>) => {
+    try { await fn(); out[name] = "envoyé"; } catch (e) { out[name] = "erreur : " + String(e); console.log("test", name, String(e)); }
+    await new Promise((ok) => setTimeout(ok, 1500));
+  };
+  const today = parisDay(), tomorrow = addDays(today, 1);
+  const r: any = {
+    id: "00000000-0000-4000-8000-000000000000", day: tomorrow, hour: "14:00:00", status: "booked",
+    service: "Gel / Remplissage gel (40€) + french / chrome (5€)", client_name: "Julie (test)",
+    client_contact: "06 12 34 56 48", client_email: OWNER, message: "Ceci est un e-mail de test : ce rendez-vous n'existe pas.",
+    duration: 75, booked_at: new Date().toISOString(), photo: null,
+  };
+  TEST = true;
+  try {
+    await step("1 demande (gérante + cliente)", () => sendRequest(r));
+    await step("2 refus (cliente)", () => sendRefusal(r));
+    await step("3 confirmation (gérante + cliente)", () => confirmBooking(r, true, true));
+    await step("4 rappel la veille (cliente)", async () => { const c = smtp(); try { await reminderMail(c, r, OWNER); } finally { await c.close(); } });
+    await step("5 annulation par la gérante (gérante + cliente)", () => sendCancel({ ...r, client_cancel: false }));
+    await step("6 annulation par la cliente (gérante)", () => sendCancel({ ...r, client_cancel: true }, false));
+    await step("7 remerciement + fidélité + parrainage (cliente)", async () => {
+      const ref = { code: "TEST-JULIE", link: `${SITE}/?parrain=TEST-JULIE#reserver`, forNew: 5, forSponsor: 5 };
+      const unsub = await unsubLinks("test@example.com");
+      const c = smtp(); try { await thankMail(c, r, OWNER, 5, ref, unsub); } finally { await c.close(); }
+    });
+    await step("8 rappel URSSAF (gérante)", async () => { const c = smtp(); try { await urssafMail(c, "novembre à février", "dans 7 jours", "31 mars 2027", 170, 21.2); } finally { await c.close(); } });
+    await step("9 sauvegarde compta (gérante)", () => monthlyBackup(db(), today, true));
+  } finally {
+    TEST = false;
+  }
+  const pushes: [string, string][] = [
+    ["TEST · Nouvelle demande · Julie", `${tomorrow} à 14h00\nGel / Remplissage gel (40€) + french / chrome (5€)`],
+    ["TEST · Julie dans 15 min (14h00)", "💅 Gel / remplissage gel + french / chrome\n⭐ Fidélité : 3e passage sur 6\n💶 À payer : 45,00 €\n📞 06 12 34 56 48"],
+    ["TEST · Annulation · Julie", "demain à 14h00 – le créneau est de nouveau libre."],
+    ["TEST · Déclaration URSSAF dans 7 jours", "novembre à février : 170 € de chiffre d'affaires à déclarer avant le 31 mars 2027."],
+    ["TEST · Relevé de novembre prêt", "1 284 € encaissés · PDF rangé dans vos relevés et envoyé par e-mail."],
+    ["TEST · Chez Mimi nails", "Les notifications fonctionnent sur ce téléphone ✓"],
+  ];
+  for (const [t, b] of pushes) { await pushOwner(t, b); await new Promise((ok) => setTimeout(ok, 1200)); }
+  out.notifications = pushes.length + " envoyées";
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -859,6 +925,7 @@ Deno.serve(async (req) => {
   }
   const body = await req.json();
   if (body.job === "daily") return Response.json(await daily(body.date));
+  if (body.job === "test") return Response.json(await sendTests());
   const { record, old_record } = body;
   // Encaissement d'un rendez-vous (table ledger) : remerciement en arrière-plan.
   if (body.table === "ledger") {
