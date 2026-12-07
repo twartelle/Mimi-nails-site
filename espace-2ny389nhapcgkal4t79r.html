@@ -242,6 +242,20 @@ dialog.dlg form{gap:.8rem}
 .steps4 i{width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--rose);background:var(--bg)}.steps4 .on i{background:var(--rose)}
 .steps4 small{font-size:.68rem;line-height:1.2;text-align:center;color:var(--muted)}.steps4 .on small{color:var(--text)}
 .flow small.d{display:block;color:var(--muted);font-size:.8rem;margin-top:.55rem}
+/* Centre de notifications (cloche) */
+.bell{position:absolute;right:0;top:1.1rem;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:var(--field);color:var(--brown);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:21}
+.bell[aria-expanded="true"]{background:var(--brown);color:var(--bg)}
+.bdg{position:absolute;top:-.2rem;right:-.2rem;min-width:1.2rem;height:1.2rem;border-radius:999px;background:#D9534F;color:#fff;font:700 .7rem var(--sans);display:flex;align-items:center;justify-content:center;padding:0 .3rem;border:2px solid var(--bg)}
+.ndim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19}
+.npop{position:absolute;right:-.4rem;top:4.4rem;width:min(22rem,calc(100vw - 1.4rem));max-height:75vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-radius:1.1rem;box-shadow:0 16px 40px rgba(0,0,0,.45);padding:.75rem;z-index:20;text-align:left}
+.nph{display:flex;align-items:center;padding:.1rem .25rem .5rem}.nph b{flex:1;font:600 1.15rem var(--serif);color:var(--brown)}
+.nph button{border:0;background:none;color:var(--rose);font:700 .85rem var(--sans);cursor:pointer;min-height:2.2rem}
+.ni{display:flex;gap:.6rem;padding:.65rem .25rem;border-bottom:1px solid var(--line2)}.ni:last-child{border-bottom:0}
+.ni .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--rose);flex:none;margin-top:.45rem}
+.ni .ic{width:2.1rem;height:2.1rem;border-radius:.6rem;background:var(--pill);display:flex;align-items:center;justify-content:center;flex:none;font-size:1rem}
+.ni .w{flex:1;min-width:0;line-height:1.3}.ni .w b{display:block;font-size:.9rem}.ni .w small{display:block;color:var(--muted);font-size:.8rem;white-space:pre-line;overflow-wrap:anywhere}
+.ni .r{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}.ni .r span{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.ni .r button{border:0;background:none;color:var(--muted);width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:.95rem}
 </style>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -256,7 +270,15 @@ dialog.dlg form{gap:.8rem}
 </head>
 <body>
 <main>
-<header><h1>Espace personnel</h1><p>Chez Mimi nails</p></header>
+<header style="position:relative"><h1>Espace personnel</h1><p>Chez Mimi nails</p>
+  <button type="button" id="bell" class="bell" aria-label="Notifications" aria-expanded="false" aria-controls="npop" hidden><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bnb" hidden></span></button>
+  <div class="npop" id="npop" role="dialog" aria-label="Notifications" hidden>
+    <div class="nph"><b>Notifications</b><button type="button" id="nall">Tout supprimer</button></div>
+    <div id="nlist"></div>
+    <p class="note" style="text-align:center;margin:.5rem 0 .1rem">Les notifications s'effacent toutes seules après 7 jours.</p>
+  </div>
+</header>
+<div class="ndim" id="ndim" hidden></div>
 
 <section id="login">
   <form id="lf">
@@ -597,7 +619,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 var firstLoad = true;
 function show(on) {
-  $("login").hidden = on; $("panel").hidden = !on;
+  $("login").hidden = on; $("panel").hidden = !on; $("bell").hidden = !on; if (!on) closeNotifs(); else loadNotifs();
   if (on) { firstLoad = true; refresh(); notifInit(); var lt = lsGet("adminTab"); if (lt === "compta" || lt === "cli") showTab(lt); else loadPar(); }
 }
 
@@ -939,6 +961,79 @@ $("psave").onclick = async function () {
   $("pmsg").textContent = r.error ? "Erreur : " + r.error.message : rows.length + " plage(s) enregistrée(s).";
   if (!r.error) { proposals = []; renderProp(); refresh(); }
 };
+
+
+// ---- Centre de notifications (cloche en haut à droite) ----
+var NOTIFS = [];
+function nIcon(n) {
+  var t = (n.title || "") + " " + (n.tag || "");
+  if (/dans 15 min|rappel/i.test(t)) return "⏰";
+  if (/demande/i.test(t)) return "📩";
+  if (/annul/i.test(t)) return "❌";
+  if (/relev/i.test(t)) return "📄";
+  if (/urssaf|déclar/i.test(t)) return "🧾";
+  return "🔔";
+}
+function ago(ts) {
+  var d = new Date(ts), m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return "à l'instant"; if (m < 60) return "il y a " + m + " min";
+  var h = Math.round(m / 60), same = d.toDateString() === new Date().toDateString();
+  if (same) return "il y a " + h + " h";
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  var hh = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === y.toDateString()) return "hier " + hh;
+  return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+}
+async function loadNotifs() {
+  if (!sb) return;
+  var since = new Date(Date.now() - 7 * 864e5).toISOString();
+  var r = await sb.from("notifications").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(100);
+  if (r.error) return;
+  NOTIFS = r.data || [];
+  var un = NOTIFS.filter(function (n) { return !n.read_at; }).length;
+  $("bnb").hidden = !un; $("bnb").textContent = un > 99 ? "99+" : un;
+  $("bell").setAttribute("aria-label", "Notifications" + (un ? " (" + un + " non lue" + (un > 1 ? "s" : "") + ")" : ""));
+  if (!$("npop").hidden) renderNotifs();
+}
+function renderNotifs() {
+  var box = $("nlist"); box.textContent = "";
+  $("nall").hidden = !NOTIFS.length;
+  if (!NOTIFS.length) { box.appendChild(el("p", "Aucune notification ces 7 derniers jours.", "note")); return; }
+  NOTIFS.forEach(function (n) {
+    var row = el("div", "", "ni");
+    var dot = el("i", "", "dot"); dot.style.opacity = n._wasUnread ? "1" : "0"; row.appendChild(dot);
+    row.appendChild(el("span", nIcon(n), "ic"));
+    var w = el("div", "", "w"); w.appendChild(el("b", n.title)); if (n.body) w.appendChild(el("small", n.body)); row.appendChild(w);
+    var r = el("div", "", "r"); r.appendChild(el("span", ago(n.created_at)));
+    var x = el("button", "✕"); x.type = "button"; x.setAttribute("aria-label", "Supprimer la notification : " + n.title);
+    x.onclick = async function () {
+      var d = await sb.from("notifications").delete().eq("id", n.id);
+      if (d.error) { alert("Erreur : " + d.error.message); return; }
+      NOTIFS = NOTIFS.filter(function (o) { return o !== n; }); renderNotifs();
+    };
+    r.appendChild(x); row.appendChild(r); box.appendChild(row);
+  });
+}
+async function openNotifs() {
+  $("npop").hidden = false; $("ndim").hidden = false; $("bell").setAttribute("aria-expanded", "true");
+  await loadNotifs();
+  NOTIFS.forEach(function (n) { n._wasUnread = !n.read_at; });
+  renderNotifs();
+  var ids = NOTIFS.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+  if (ids.length) { await sb.from("notifications").update({ read_at: new Date().toISOString() }).in("id", ids); NOTIFS.forEach(function (n) { if (!n.read_at) n.read_at = new Date().toISOString(); }); $("bnb").hidden = true; }
+}
+function closeNotifs() { $("npop").hidden = true; $("ndim").hidden = true; $("bell").setAttribute("aria-expanded", "false"); }
+$("bell").onclick = function () { if ($("npop").hidden) openNotifs(); else closeNotifs(); };
+$("ndim").onclick = closeNotifs;
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("npop").hidden) { closeNotifs(); $("bell").focus(); } });
+$("nall").onclick = async function () {
+  if (!confirm("Supprimer les " + NOTIFS.length + " notifications ?")) return;
+  var d = await sb.from("notifications").delete().in("id", NOTIFS.map(function (n) { return n.id; }));
+  if (d.error) { alert("Erreur : " + d.error.message); return; }
+  NOTIFS = []; renderNotifs(); $("bnb").hidden = true;
+};
+document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("panel").hidden) loadNotifs(); });
+setInterval(function () { if (!document.hidden && !$("panel").hidden) loadNotifs(); }, 60000);
 
 // ---- Onglets principaux ----
 function showTab(name) {

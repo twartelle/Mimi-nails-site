@@ -1,6 +1,7 @@
 // Supabase Edge Function « push-notify » : notification sur le téléphone de la gérante.
 // - Appelée par le déclencheur de la table slots : nouvelle demande (libre -> en attente).
 // - Appelée depuis l'espace perso (utilisatrice connectée) : notification de test.
+// - Chaque notification est aussi gardée 7 jours dans la table notifications (cloche de l'espace perso).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -22,6 +23,9 @@ const one = (v: unknown) => String(v ?? "").replace(/[\r\n]+/g, " ").trim().slic
 
 async function pushAll(payload: Record<string, unknown>) {
   const d = db();
+  // Copie dans le centre de notifications de l'espace perso (effacée au bout de 7 jours).
+  const { error: le } = await d.from("notifications").insert({ title: String(payload.title ?? ""), body: String(payload.body ?? ""), tag: String(payload.tag ?? "info") });
+  if (le) console.log("historique impossible :", le.message);
   const { data: key } = await d.rpc("vapid_private");
   if (!key) throw new Error("clé de notification introuvable");
   webpush.setVapidDetails("mailto:chezmiminails@gmail.com", PUBLIC_KEY, key);
