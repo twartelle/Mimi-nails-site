@@ -239,7 +239,7 @@ select cron.alter_job((select jobid from cron.job where jobname = 'rappel-15-min
 $c$);
 
 -- ============================================================================================
--- n°11 — À appliquer SEULEMENT APRÈS la publication des nouvelles pages (dossier site/) :
+-- n°11 — Appliquée le 9 décembre 2026, après la publication des nouvelles pages (dossier site/) :
 -- la photo passe désormais par la fonction « book » ; le public n'a plus besoin de déposer de fichiers.
 -- ============================================================================================
--- drop policy if exists "cliente depose une inspiration" on storage.objects;
+drop policy if exists "cliente depose une inspiration" on storage.objects;

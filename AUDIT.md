@@ -21,36 +21,36 @@ Date : 9 décembre 2026 · Branche : `claude/chez-mimi-nails-audit-37a38b` · Au
 
 ## Corrections faites le 9 décembre 2026
 
-« En ligne » = déjà actif sur la base ou les fonctions Supabase. « Pages » = corrigé dans `site/`, actif une fois le dossier publié sur Cloudflare Pages.
+« En ligne » = actif sur le site, la base ou les fonctions Supabase (pages publiées le 9 décembre 2026).
 
 | N° | État | Ce qui a été fait |
 |---|---|---|
 | 1 | ✅ En ligne | `book_slot` n'accepte que les 7 libellés officiels, au texte exact. Testé : « Gel (1€) » est refusé. Les 3 rendez-vous existants avaient le bon prix. |
 | 2 | ✅ En ligne | Fonction `purge_old_data` : chaque matin, efface coordonnées, messages, fiches de suivi et photos des clientes sans rendez-vous depuis 12 mois (la compta est gardée). Mentions précisées. Rien à effacer aujourd'hui (plus ancien rendez-vous : 7 décembre 2026). |
 | 3 | ✅ | Schéma en ligne exporté dans `schema-reference.sql` ; anciennes migrations rangées dans `archives-migrations/`. |
-| 4 | ✅ Pages | supabase-js figée en 2.120.0 avec contrôle d'intégrité (empreinte vérifiée). |
+| 4 | ✅ En ligne | supabase-js figée en 2.120.0 avec contrôle d'intégrité (empreinte vérifiée). |
 | 5 | ✅ En ligne | Chaque échec d'envoi d'e-mail déclenche une notification à la gérante ; l'e-mail de la cliente part même si celui de la gérante échoue. |
-| 6 | ✅ En ligne + Pages | Champ limité à 500 caractères ; la fonction `book` répond « données invalides » au lieu de « heure prise ». |
+| 6 | ✅ En ligne | Champ limité à 500 caractères ; la fonction `book` répond « données invalides » au lieu de « heure prise ». |
 | 7 | ⚠️ Partiel | Prestataires (jsDelivr, cdnjs, Behold) et lien « Données personnelles » sous le bouton d'envoi ajoutés. **Reste à faire par la gérante** : adhérer à un médiateur de la consommation et ajouter ses coordonnées. |
 | 8 | ❌ À faire | Réglage du tableau de bord Supabase (Authentication), non modifiable par Claude : activer la protection des mots de passe divulgués et la double authentification. |
-| 9 | ✅ Pages | Fichier `site/_headers` : HSTS, interdiction d'affichage dans un autre site, nosniff, etc. CSP limitée (`frame-ancestors`, `object-src`, `base-uri`, `form-action`) pour ne rien casser. |
+| 9 | ✅ En ligne | Fichier `site/_headers` : HSTS, interdiction d'affichage dans un autre site, nosniff, etc. CSP limitée (`frame-ancestors`, `object-src`, `base-uri`, `form-action`) pour ne rien casser. |
 | 10 | ✅ En ligne | `swift-task` vérifie le compte gérante et n'accepte que chezmiminails.com. |
-| 11 | ✅ En ligne + Pages | La photo est envoyée avec la demande et enregistrée par `book` après l'anti-robot ; photos sans demande effacées sous 2 jours ; la gérante peut désormais supprimer les photos (règle manquante). **Après publication des pages** : supprimer la règle « cliente depose une inspiration » (voir fin de `migration-audit-corrections.sql`). |
+| 11 | ✅ En ligne | La photo est envoyée avec la demande et enregistrée par `book` après l'anti-robot ; photos sans demande effacées sous 2 jours ; la gérante peut désormais supprimer les photos (règle manquante). Ancienne règle de dépôt public supprimée après publication. |
 | 12 | ✅ En ligne | La vérification publique d'un code ne dit plus si une personne est déjà cliente (vérification complète au moment de la réservation). Seul le prénom de la marraine est affiché. |
-| 13 | ✅ Pages | Avertissement si une modification de prestation fait chevaucher le rendez-vous suivant (l'ajout manuel avertissait déjà). |
+| 13 | ✅ En ligne | Avertissement si une modification de prestation fait chevaucher le rendez-vous suivant (l'ajout manuel avertissait déjà). |
 | 14 | ⚠️ Partiel | Le secret n'est plus écrit en clair dans les tâches planifiées ni dans les déclencheurs : il est lu dans le Vault (`webhook_secret`). Testé. Non changé : la séparation du secret des liens, qui rendrait inutilisables les liens d'annulation déjà envoyés. |
 | 15 | ✅ En ligne | Cellules CSV commençant par `=`, `+`, `-`, `@` préfixées d'une apostrophe. |
 | 16 | ✅ En ligne | Une recette avec un reçu numéroté ne peut plus être supprimée (message clair dans l'espace). |
 | 17 | ⚠️ Partiel | Rappel URSSAF rattrapé si une journée est manquée. Le rappel « 15 min » reste marqué avant l'envoi (limite de pg_cron, risque faible). |
-| 18 | ✅ Pages | Confirmation avant de supprimer une plage, et message si la suppression échoue. |
+| 18 | ✅ En ligne | Confirmation avant de supprimer une plage, et message si la suppression échoue. |
 | 19 | ✅ En ligne | `rapid-responder` : durée réelle, comparaison sûre du jeton, version figée. |
 | 20 | ✅ | Les 19 copies à la racine sont supprimées : seul `site/` reste. |
 | 21 | ✅ | LISEZMOI réécrit (noms réels des fonctions, plages libres, Vault, purge). |
 | 22 | ✅ | Clé remplacée par `VOTRE_CLE_PUBLIQUE`. |
-| 23 | ✅ Pages | `.btn.soft` défini, « À encaisser » en rose du site, `sms.html` et `404.html` suivent le choix clair/sombre. |
-| 24 | ✅ Pages | Bouton Facebook masqué, lien Instagram nettoyé. |
+| 23 | ✅ En ligne | `.btn.soft` défini, « À encaisser » en rose du site, `sms.html` et `404.html` suivent le choix clair/sombre. |
+| 24 | ✅ En ligne | Bouton Facebook masqué, lien Instagram nettoyé. |
 | 25 | ❌ Non fait | Les polices de `site/fonts/` n'ont pas les mêmes graisses (Fraunces 400/800, Figtree 400/600) : les utiliser changerait l'apparence. Il faut d'abord télécharger les bonnes polices depuis Google Fonts. |
-| 26 | ✅ Pages | jsPDF 4.2.1 et SheetJS 0.18.5 (dernière version publiée sur cdnjs) avec contrôle d'intégrité. |
+| 26 | ✅ En ligne | jsPDF 4.2.1 et SheetJS 0.18.5 (dernière version publiée sur cdnjs) avec contrôle d'intégrité. |
 | 27 | ✅ En ligne | `push-notify` renvoie « erreur interne ». |
 
 ---
