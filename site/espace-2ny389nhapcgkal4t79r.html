@@ -347,7 +347,7 @@ dialog.dlg form{gap:.8rem}
       <p class="note">Pour une cliente qui vous a contactée directement (SMS, Instagram…). Le rendez-vous est validé tout de suite : le créneau est bloqué sur le site et ajouté à l'agenda.</p>
       <form id="nf">
         <label>Prénom et nom<input id="nname" maxlength="80" autocomplete="off" required placeholder="Ex. : Kimberley"></label>
-        <label>Téléphone<input type="tel" id="nphone" maxlength="120" inputmode="tel" autocomplete="off" required placeholder="06 00 00 00 00"></label>
+        <label>Téléphone (facultatif)<input type="tel" id="nphone" maxlength="120" inputmode="tel" autocomplete="off" placeholder="06 00 00 00 00"></label>
         <label>E-mail (facultatif)<input type="email" id="nmail" maxlength="120" autocomplete="off" placeholder="Pour envoyer la confirmation"></label>
         <label>Prestation<select id="nbase"></select></label>
         <fieldset class="opts2"><legend>Options</legend>
@@ -1649,7 +1649,7 @@ function edRecalc() {
     e.preventDefault();
     var out = $("nmsgout"), btn = $("nsubmit"), b = cur();
     var name = $("nname").value.trim(), phone = $("nphone").value.trim(), mail = $("nmail").value.trim(), day = getDay(), hour = getHour();
-    if (!b || !name || !phone) { out.textContent = "Remplissez le nom et le téléphone."; return; }
+    if (!b || !name) { out.textContent = "Remplissez le nom."; return; }
     if (!day || !hour) { out.textContent = manual() ? "Choisissez le jour et l'heure." : "Choisissez un jour et une heure disponibles."; return; }
     btn.disabled = true; out.textContent = "Ajout en cours…";
     if (manual()) {
@@ -1663,7 +1663,7 @@ function edRecalc() {
       if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Ajouter quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
     }
     var ins = await sb.from("slots").insert({ day: day, hour: hour, status: "pending", service: b.service, nail_art: b.nail_art, duration: b.duration,
-      client_name: name, client_contact: phone, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
+      client_name: name, client_contact: phone || null, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
     if (ins.error) { out.textContent = /duplicate|unique/i.test(ins.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + ins.error.message; btn.disabled = false; loadSlots(); return; }
     var up = await sb.from("slots").update({ status: "booked" }).eq("id", ins.data.id).eq("status", "pending");
     if (up.error) { out.textContent = "Erreur : " + up.error.message; btn.disabled = false; return; }
