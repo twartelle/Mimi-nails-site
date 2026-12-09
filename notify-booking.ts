@@ -363,6 +363,10 @@ async function sendRequest(r: any) {
       ].join("\n"),
       html: ownerHtml(r, dayLabel, rangeLabel(r), true),
       ...(photo.length ? { attachments: photo } : {}),
+    }).catch(async (e) => {
+      // L'e-mail à la gérante a échoué : on la prévient par notification, et on envoie quand même celui de la cliente.
+      console.log("e-mail gérante non envoyé :", String(e));
+      await pushOwner("⚠️ E-mail non reçu", `La demande de ${one(r.client_name)} (${dayLabel} à ${hourLabel}) n'a pas pu vous être envoyée par e-mail. Elle est bien dans votre espace.`);
     });
     if (validEmail(email)) {
       await c.send({
@@ -679,8 +683,34 @@ async function daily(force?: string) {
   await step("rappels", () => reminders(d, addDays(today, 1)));
   await step("urssaf", () => urssafReminder(d, today));
   await step("sauvegarde", () => monthlyBackup(d, today));
+  await step("nettoyage", () => purge(d));
   console.log("tâches du jour :", JSON.stringify(out));
   return out;
+}
+
+// Conservation 12 mois (mentions légales) : la base anonymise les clientes sans rendez-vous depuis 12 mois
+// (fonction purge_old_data), puis on supprime leurs photos. On supprime aussi les photos d'inspiration
+// envoyées il y a plus de 2 jours sans demande de rendez-vous associée.
+async function purge(d: any) {
+  const { data: rows, error } = await d.rpc("purge_old_data");
+  if (error) throw error;
+  const byBucket: Record<string, string[]> = {};
+  for (const r of rows ?? []) (byBucket[r.bucket] ??= []).push(r.path);
+  const { data: files } = await d.storage.from("inspirations").list("inspi", { limit: 1000 });
+  const old = Date.now() - 2 * 86400000;
+  const candidates = (files ?? []).filter((f: any) => Date.parse(f.created_at ?? "") < old).map((f: any) => "inspi/" + f.name);
+  if (candidates.length) {
+    const { data: used } = await d.from("slots").select("photo").in("photo", candidates);
+    const keep = new Set((used ?? []).map((u: any) => u.photo));
+    (byBucket.inspirations ??= []).push(...candidates.filter((p: string) => !keep.has(p)));
+  }
+  let removed = 0;
+  for (const [bucket, paths] of Object.entries(byBucket)) {
+    if (!paths.length) continue;
+    const { error: e } = await d.storage.from(bucket).remove(paths);
+    if (e) console.log("photos non supprimées :", bucket, e.message); else removed += paths.length;
+  }
+  return { anonymises: (rows ?? []).length, photos_supprimees: removed };
 }
 
 // Notification sur le téléphone de la gérante (fonction push-notify).
@@ -777,8 +807,9 @@ async function urssafReminder(d: any, today: string) {
   for (const p of periods) {
     if (declared.has(p.key)) continue;
     const left = Math.round((Date.parse(p.due + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86400000);
-    if (left !== 7 && left !== 1) continue;
-    const key = `urssaf-${p.key}-j${left}`;
+    // Rattrapage : si la tâche du matin n'a pas tourné à J-7 ou J-1, le rappel part le jour suivant.
+    if (left < 0 || left > 7) continue;
+    const key = `urssaf-${p.key}-j${left <= 1 ? 1 : 7}`;
     const { error } = await d.from("job_log").insert({ key });
     if (error) continue;
     const { data: ops } = await d.from("ledger").select("amount").eq("kind", "recette").gte("op_date", p.from + "-01").lte("op_date", lastDay(p.to));
@@ -786,7 +817,7 @@ async function urssafReminder(d: any, today: string) {
     const { data: env } = await d.from("envelopes").select("pct").eq("kind", "urssaf").maybeSingle();
     const rate = Number(env?.pct ?? 0);
     const label = p.from === p.to ? monthName(p.from) : `${monthName(p.from)} à ${monthName(p.to)}`;
-    const when = left === 1 ? "demain" : "dans 7 jours";
+    const when = left <= 0 ? "aujourd'hui" : left === 1 ? "demain" : `dans ${left} jours`;
     const due = longDate(p.due);
     await pushOwner(`Déclaration URSSAF ${when}`, `${label} : ${euro(ca)} de chiffre d'affaires à déclarer avant le ${due}.`);
     const c = smtp();
@@ -837,7 +868,7 @@ async function monthlyBackup(d: any, today: string, force = false) {
     const { data: ops, error: e1 } = await d.from("ledger").select("op_date,kind,label,client,amount,method").order("op_date");
     if (e1) throw e1;
     const { data: decl } = await d.from("declarations").select("period,amount,declared_at").order("period");
-    const cell = (v: unknown) => { const s = String(v ?? ""); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const cell = (v: unknown) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s; return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const num = (v: unknown) => String(Number(v ?? 0).toFixed(2)).replace(".", ",");
     const csv = (rows: string[][]) => "﻿" + rows.map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
     const b64 = (s: string) => { const b = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
@@ -937,6 +968,18 @@ Deno.serve(async (req) => {
     return new Response("ignored");
   }
   const was = old_record?.status, now = record?.status;
+  try {
+    return await dispatch(record, old_record, was, now);
+  } catch (e) {
+    // Un e-mail n'a pas pu partir (Brevo ou Gmail indisponible) : la gérante est prévenue sur son téléphone.
+    console.log("erreur d'envoi :", String(e));
+    const who = one((record ?? old_record)?.client_name) || "une cliente";
+    await pushOwner("⚠️ E-mail non envoyé", `Un e-mail pour ${who} n'a pas pu partir (${String(e).slice(0, 120)}). Prévenez-la si besoin.`);
+    return new Response("erreur d'envoi", { status: 500 });
+  }
+});
+
+async function dispatch(record: any, old_record: any, was: string | undefined, now: string | undefined) {
 
   // Rendez-vous validé puis annulé depuis l'Espace personnel.
   if (was === "booked" && now !== "booked") {
@@ -954,4 +997,4 @@ Deno.serve(async (req) => {
   // Demande validée (ou réservation directe).
   if (now === "booked" && was !== "booked") { await confirmBooking(record, was !== "pending"); return new Response("ok"); }
   return new Response("ignored");
-});
+}
