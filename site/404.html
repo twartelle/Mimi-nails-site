@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Page introuvable – Chez Mimi nails</title>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/mimi-icone-32.png?v=2">
@@ -12,7 +13,8 @@
 <meta name="theme-color" content="#F3EBE0">
 <style>
 :root{--bg:#F3EBE0;--brown:#6B432F;--text:#5A3A2A}
-@media (prefers-color-scheme:dark){:root{--bg:#271A15;--brown:#E8CBB6;--text:#F0E2D3}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#271A15;--brown:#E8CBB6;--text:#F0E2D3}}
+:root[data-theme="dark"]{--bg:#271A15;--brown:#E8CBB6;--text:#F0E2D3}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);font:400 1.05rem/1.5 "Helvetica Neue",Arial,sans-serif;text-align:center;padding:1.5rem;box-sizing:border-box}
 img{width:130px;height:130px;border-radius:50%}
 h1{font:700 1.8rem Georgia,serif;color:var(--brown);margin:1rem 0 .3rem}

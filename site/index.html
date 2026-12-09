@@ -189,8 +189,8 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <a class="btn" href="#reserver">Prendre rendez-vous</a>
   <div class="links">
     <a class="soc ico" href="https://g.page/r/CbaGeW4ZalWOEAE/review" target="_blank" rel="noopener" aria-label="Avis Google"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial,Helvetica,sans-serif" fill="currentColor" stroke="none">G</text></svg></a>
-    <a class="soc ico" href="https://www.instagram.com/chez.mimi.nails?gwpx=Y2Z6OHE5anlzOGh1" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><path d="M17.5 6.5h.01"/></svg></a>
-    <a class="soc ico" href="#facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+    <a class="soc ico" href="https://www.instagram.com/chez.mimi.nails" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><path d="M17.5 6.5h.01"/></svg></a>
+    <!-- Bouton Facebook masqué tant que la page n'existe pas (remettre ici le lien de la page le moment venu). -->
   </div>
 </header>
 
@@ -279,7 +279,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
       <label>Votre e-mail * <small>pour recevoir la confirmation</small><input type="email" id="em" autocomplete="email" required maxlength="120"></label>
       <label>Code de parrainage <small>facultatif, pour une première visite</small><input id="rf" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="Ex. : JULIE-7K2"></label>
       <p class="rfmsg" id="rfmsg" role="status" hidden></p>
-      <label>Précisions <small>facultatif</small><textarea id="msg" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
+      <label>Précisions <small>facultatif</small><textarea id="msg" maxlength="500" placeholder="Couleur, forme, modèle d’inspiration…"></textarea></label>
       <div class="pic">
         <button type="button" class="pic-add" id="picbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Ajouter une photo du modèle souhaité <small>facultatif</small></span></button>
         <input type="file" id="pic" accept="image/*" hidden>
@@ -288,6 +288,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
       <div class="ts" id="ts"></div>
       <p class="note">Le moment est bloqué pour vous dès l’envoi. Vous recevez un e-mail de confirmation dès que la demande est validée.</p>
       <div class="nav"><button class="btn2" type="button" data-go="2">Retour</button><button class="btn wide" type="submit" id="send">Envoyer ma demande</button></div>
+      <p class="note">Vos informations servent uniquement à gérer votre rendez-vous. <a href="mentions-legales.html#donnees">Données personnelles et vos droits</a></p>
     </div>
   </form>
   <div id="out" role="status"></div>
@@ -306,7 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <a class="btn" href="#">Retour au site</a></header>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
 <script>
 // À renseigner (voir LISEZMOI.md) : Project URL et clé « anon public » de Supabase.
 var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
@@ -455,13 +456,17 @@ function shrink(file) {
     img.onerror = ko; img.src = u;
   });
 }
-async function uploadPic() {
+// La photo est envoyée avec la demande : la fonction « book » ne l'enregistre qu'après la vérification anti-robot.
+async function picData() {
   if (!picFile) return null;
   try {
     var blob = await shrink(picFile);
-    var path = "inspi/" + (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); })) + ".jpg";
-    var up = await sb.storage.from("inspirations").upload(path, blob, { contentType: "image/jpeg", upsert: false });
-    return up.error ? null : path;
+    return await new Promise(function (ok) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(String(fr.result).split(",")[1] || null); };
+      fr.onerror = function () { ok(null); };
+      fr.readAsDataURL(blob);
+    });
   } catch (x) { return null; }
 }
 
@@ -530,7 +535,7 @@ form.addEventListener("submit", async function (e) {
   if (!sb) return;
   send.disabled = true;
   if ($id("rf").value.trim()) await checkRf(false);
-  var photoPath = await uploadPic();
+  var photoB64 = await picData();
   var token = await tsToken();
   if (!token) { send.disabled = false; say("Vérification anti-robot : si une case « Vérifiez que vous êtes humain » apparaît au-dessus du bouton, cochez-la puis renvoyez la demande."); $id("ts").scrollIntoView({ block: "center" }); return; }
   var r = await bookSlot({
@@ -545,18 +550,19 @@ form.addEventListener("submit", async function (e) {
     p_message: $id("msg").value,
     p_patch: patch.checked,
     p_french: french.checked,
-    p_photo: photoPath,
+    photo: photoB64,
     p_referral: rfOk ? $id("rf").value.trim() : null
   });
   send.disabled = false;
   if (window.turnstile && tsId !== null) turnstile.reset(tsId);
   if (r.error === "robot") { say("La vérification anti-robot n’a pas abouti. Réessayez dans un instant."); return; }
+  if (r.error === "donnees") { say("Vérifiez vos informations : prénom, téléphone et e-mail valides, et 500 caractères maximum dans « Précisions »."); go(3); return; }
   if (r.error) { say("Une erreur est survenue. Réessayez dans un instant."); return; }
   if (r.data === true) {
     var opts = []; if (patch.checked) opts.push("patch acrygel"); if (french.checked) opts.push("french / chrome"); if (nail.checked) opts.push("nail art");
     $id("doneW").textContent = cap(chosenText);
     $id("doneS").textContent = (svcInfo() ? svcInfo()[1] : svc.value) + (opts.length ? " + " + opts.join(" + ") : "");
-    var extra = (rfOk ? "La remise de parrainage sera déduite le jour du rendez-vous. " : "") + (picFile && !photoPath ? "La photo n’a pas pu être jointe : vous pourrez la montrer le jour du rendez-vous." : "");
+    var extra = (rfOk ? "La remise de parrainage sera déduite le jour du rendez-vous. " : "") + (picFile && !r.photo ?"La photo n’a pas pu être jointe : vous pourrez la montrer le jour du rendez-vous." : "");
     $id("doneX").textContent = extra; $id("doneX").hidden = !extra;
     say("Demande envoyée pour le " + chosenText + ". Pensez à vérifier vos indésirables si vous ne voyez pas l’e-mail.");
     var dlg = $id("done"); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");

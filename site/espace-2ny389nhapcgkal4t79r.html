@@ -34,6 +34,7 @@ header{text-align:center;padding:1.6rem 0 .8rem}
 header h1{font:800 2rem/1.1 var(--serif);color:var(--brown);margin:0}
 header p{margin:.1rem 0 0;color:var(--muted);font-size:.9rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--brown);color:var(--bg);font:700 1rem var(--sans);min-height:2.9rem;padding:.6rem 1.4rem;border:0;border-radius:999px;text-decoration:none;cursor:pointer}
+.btn.soft{background:var(--pill);color:var(--brown)}
 .btn2{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--brown);border:1px solid var(--line);border-radius:999px;min-height:2.75rem;padding:.5rem 1.1rem;font:700 .95rem var(--sans);cursor:pointer}
 .btn:disabled,.btn2:disabled{opacity:.55;cursor:default}
 input:disabled{opacity:.6;cursor:not-allowed}
@@ -78,7 +79,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .ag .w b{display:block}
 .ag .w small{display:block;font-size:.86rem;color:var(--muted)}
 .st{font-size:.78rem;font-weight:700;white-space:nowrap}
-.st.ok{color:var(--ok)}.st.wait{color:var(--bad)}.st.done{color:var(--muted)}.st.todo{color:#E0A458}
+.st.ok{color:var(--ok)}.st.wait{color:var(--bad)}.st.done{color:var(--muted)}.st.todo{color:var(--rose)}
 .ag.done{opacity:.55}
 .ag .more{padding:0 .9rem .85rem 5.1rem;font-size:.95rem}
 .ag .more p{margin:.15rem 0}
@@ -648,7 +649,7 @@ dialog.dlg form{gap:.8rem}
   <div class="danger" id="dclundo" hidden><span></span><button type="button" class="lnk" id="dclundob">Ce n'est finalement pas déclaré</button></div>
 </dialog>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
 <script>
 // À renseigner (voir LISEZMOI.md), mêmes valeurs que dans index.html.
 var SUPABASE_URL = "https://jxwoodkzinmskagkjyce.supabase.co";
@@ -887,7 +888,12 @@ async function refresh() {
     var txt = segs.length ? segs.map(function (g) { return fmt(g[0]) + "–" + fmt(g[1]); }).join(", ") : hm(x.start_time) + "–" + hm(x.end_time) + " · complet";
     var chip = el("button", label(x.day) + " · " + txt + "  ✕", "chip" + (segs.length ? "" : " full"));
     chip.type = "button"; chip.setAttribute("aria-label", "Supprimer la plage du " + label(x.day) + " de " + hm(x.start_time) + " à " + hm(x.end_time) + (segs.length ? ", encore libre : " + txt : ", complète"));
-    chip.onclick = async function () { await sb.from("openings").delete().eq("id", x.id); refresh(); };
+    chip.onclick = async function () {
+      if (!confirm("Supprimer la plage du " + label(x.day) + " de " + hm(x.start_time) + " à " + hm(x.end_time) + " ?")) return;
+      var del = await sb.from("openings").delete().eq("id", x.id);
+      if (del.error) alert("Suppression impossible : " + del.error.message);
+      refresh();
+    };
     fr.appendChild(chip);
   });
   if (!fr.children.length) fr.appendChild(el("p", "Aucune plage libre.", "note"));
@@ -1679,6 +1685,16 @@ $("edf").addEventListener("submit", async function (e) {
   try {
     if (ED.mode === "slot") {
       var b = buildSvc(readEd());
+      // Avertir si la nouvelle durée fait déborder le rendez-vous sur le suivant.
+      if (b && b.duration && x.status !== "free") {
+        var ex = await sb.from("slots").select("id,hour,duration,client_name").eq("day", x.day).in("status", ["pending", "booked"]).neq("id", x.id);
+        var p0 = String(x.hour).split(":"), s0 = +p0[0] * 60 + +p0[1];
+        var clash = (ex.data || []).filter(function (y) {
+          var p = String(y.hour).split(":"), s2 = +p[0] * 60 + +p[1];
+          return s0 < s2 + (y.duration || 90) && s2 < s0 + b.duration;
+        })[0];
+        if (clash && !confirm("Avec cette prestation, le rendez-vous chevauche celui de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Enregistrer quand même ?")) return;
+      }
       var u = await sb.from("slots").update(b).eq("id", x.id);
       if (u.error) throw u.error;
       $("ed").close(); (ED.after || refresh)();
@@ -2329,7 +2345,7 @@ var pdfLib = null;
 function loadPdf() {
   if (pdfLib) return pdfLib;
   pdfLib = new Promise(function (ok, ko) {
-    var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"; sc.integrity = "sha512-plOdviVmws4Y3JAvbnpfKb2hVxKM1lCwsi3vmElYRj+tiDLffZ4FVUj5a8vyKJ9pIgl8JCAHEJ4D1iUKBecswg=="; sc.crossOrigin = "anonymous";
     sc.onload = function () { ok(window.jspdf.jsPDF); }; sc.onerror = function () { pdfLib = null; ko(new Error("bibliothèque PDF indisponible")); };
     document.head.appendChild(sc);
   });
@@ -2375,7 +2391,7 @@ async function makeReceipt(o, btn) {
 function loadXlsx() {
   if (xlsxLib) return xlsxLib;
   xlsxLib = new Promise(function (ok, ko) {
-    var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.integrity = "sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=="; sc.crossOrigin = "anonymous";
     sc.onload = function () { ok(window.XLSX); }; sc.onerror = function () { xlsxLib = null; ko(new Error("bibliothèque Excel indisponible")); };
     document.head.appendChild(sc);
   });

@@ -74,5 +74,5 @@ create trigger notify_payment after insert on public.ledger
   for each row when (new.slot_id is not null and new.kind = 'recette')
   execute function supabase_functions.http_request(
     'https://jxwoodkzinmskagkjyce.supabase.co/functions/v1/notify-booking', 'POST',
-    '{"x-webhook-secret":"VOTRE_SECRET_WEBHOOK","Authorization":"Bearer sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV","apikey":"sb_publishable_hIj5kxGy5wI_Nv1jGxRYMw_RTqo9IBV"}',
+    '{"x-webhook-secret":"VOTRE_SECRET_WEBHOOK","Authorization":"Bearer VOTRE_CLE_PUBLIQUE","apikey":"VOTRE_CLE_PUBLIQUE"}',
     '{}', '10000');

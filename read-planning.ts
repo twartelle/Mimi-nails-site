@@ -1,5 +1,6 @@
 // Supabase Edge Function : lit la photo du planning de travail et renvoie les plages travaillées.
-// Réservée à la personne connectée (gérante) : la fonction vérifie elle-même la connexion.
+// Réservée au compte de la gérante : la fonction vérifie elle-même la connexion et le droit d'accès.
+// Adresse en ligne : « swift-task » (nom technique donné par Supabase).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 // Autorise l'appel depuis le site (y compris les en-têtes ajoutés par les versions récentes de supabase-js).
@@ -9,7 +10,7 @@ const json = (b: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   cors = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": "https://chezmiminails.com",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers":
       req.headers.get("access-control-request-headers") ?? "authorization, x-client-info, apikey, content-type",
@@ -58,6 +59,8 @@ async function handle(req: Request): Promise<Response> {
   });
   const { data: { user }, error: authErr } = await supa.auth.getUser();
   if (!user) { console.log("non connecté :", authErr?.message); return json({ error: "non connecté" }, 401); }
+  const { data: admin } = await supa.rpc("is_admin");
+  if (admin !== true) return json({ error: "accès réservé" }, 403);
   if (!Deno.env.get("ANTHROPIC_API_KEY")) { console.log("secret ANTHROPIC_API_KEY absent"); return json({ error: "clé API absente" }, 500); }
 
   const { image, weekStart } = await req.json();

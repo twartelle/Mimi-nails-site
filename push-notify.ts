@@ -78,6 +78,6 @@ Deno.serve(async (req) => {
     return json(res);
   } catch (e) {
     console.log("erreur :", String(e));
-    return json({ error: String(e) }, 500);
+    return json({ error: "erreur interne" }, 500);
   }
 });

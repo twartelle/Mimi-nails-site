@@ -1,6 +1,15 @@
 // Supabase Edge Function : agenda des rendez-vous au format .ics, pour s'abonner depuis l'iPhone (iCloud).
 // Désactivez « Verify JWT » ; l'accès est protégé par le secret FEED_TOKEN dans l'adresse.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Adresse en ligne : fonction « rapid-responder » (nom technique donné par Supabase).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
+// Comparaison à durée constante (ne révèle pas, par le temps de réponse, combien de caractères sont justes).
+function sameText(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -36,7 +45,7 @@ function buildIcs(rows: any[], minutes: number) {
       `UID:${r.id}@chezmimi-nails`,
       `DTSTAMP:${now}`,
       `DTSTART:${stamp(r.day, r.hour)}`,
-      `DTEND:${stamp(r.day, r.hour, minutes)}`,
+      `DTEND:${stamp(r.day, r.hour, Number(r.duration) || minutes)}`,
       `SUMMARY:${esc(`${r.service ?? "Rendez-vous"} – ${r.client_name ?? ""}`)}`,
       `DESCRIPTION:${esc(desc)}`,
       "LOCATION:26 rue Henri Fourmanoir\\, 59310 Nomain",
@@ -49,7 +58,7 @@ function buildIcs(rows: any[], minutes: number) {
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("FEED_TOKEN");
-  if (!secret || new URL(req.url).searchParams.get("token") !== secret) return new Response("forbidden", { status: 403 });
+  if (!secret || !sameText(new URL(req.url).searchParams.get("token") ?? "", secret)) return new Response("forbidden", { status: 403 });
 
   // Clé secrète du projet (sb_secret_…) enregistrée dans le secret SB_SECRET_KEY ; à défaut, l'ancienne clé service_role.
   const key = Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
