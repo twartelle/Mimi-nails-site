@@ -1,0 +1,50 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/404.html"
+        ],
+        "createdAt": "2026-12-10T09:51:35.183Z",
+        "reason": "Direction artistique du salon (beige, marron chocolat, rose poudré), notée dans le journal des décisions du projet"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/sms.html"
+        ],
+        "createdAt": "2026-12-10T09:51:35.275Z",
+        "reason": "Direction artistique du salon (beige, marron chocolat, rose poudré), notée dans le journal des décisions du projet"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/mentions-legales.html"
+        ],
+        "createdAt": "2026-12-10T09:51:35.372Z",
+        "reason": "Direction artistique du salon (beige, marron chocolat, rose poudré), notée dans le journal des décisions du projet"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-12-10T09:51:35.478Z",
+        "reason": "Police titre du logo et de l'identité Chez Mimi nails (cartes, flyers), choix existant du projet"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-10T09:51:35.570Z",
+        "reason": "Faux positif : aperçu de la photo d'inspiration, caché, src rempli par JavaScript (index.html:443)"
+      }
+    ]
+  }
+}
