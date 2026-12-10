@@ -162,9 +162,9 @@ dialog#ed form{gap:.8rem}
 .ndays{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.6rem}
 .ndays button{flex:none;min-width:3.7rem;min-height:3.9rem;border-radius:1rem;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 .8rem/1.2 var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:.3rem .4rem}
 .ndays button b{font-size:1.2rem}
-.ndays button[aria-pressed="true"],#ntimes .chip[aria-pressed="true"]{background:var(--brown);color:var(--bg);border-color:var(--brown)}
-#ntimes{display:flex;flex-wrap:wrap}
-#ntimes .chip{min-height:2.75rem;border:1px solid var(--line2)}
+.ndays button[aria-pressed="true"],#ntimes .chip[aria-pressed="true"],#mvtimes .chip[aria-pressed="true"]{background:var(--brown);color:var(--bg);border-color:var(--brown)}
+#ntimes,#mvtimes{display:flex;flex-wrap:wrap}
+#ntimes .chip,#mvtimes .chip{min-height:2.75rem;border:1px solid var(--line2)}
 #nauto[hidden],#nmanual[hidden]{display:none}
 fieldset.opts2{border:1px solid var(--line2);border-radius:1rem;padding:.4rem .9rem .6rem;margin:0;min-width:0}
 fieldset.opts2 legend{font-weight:600;color:var(--muted);padding:0 .3rem;font-size:.92rem}
@@ -347,7 +347,7 @@ dialog.dlg form{gap:.8rem}
       <p class="note">Pour une cliente qui vous a contactée directement (SMS, Instagram…). Le rendez-vous est validé tout de suite : le créneau est bloqué sur le site et ajouté à l'agenda.</p>
       <form id="nf">
         <label>Prénom et nom<input id="nname" maxlength="80" autocomplete="off" required placeholder="Ex. : Kimberley"></label>
-        <label>Téléphone<input type="tel" id="nphone" maxlength="120" inputmode="tel" autocomplete="off" required placeholder="06 00 00 00 00"></label>
+        <label>Téléphone (facultatif)<input type="tel" id="nphone" maxlength="120" inputmode="tel" autocomplete="off" placeholder="06 00 00 00 00"></label>
         <label>E-mail (facultatif)<input type="email" id="nmail" maxlength="120" autocomplete="off" placeholder="Pour envoyer la confirmation"></label>
         <label>Prestation<select id="nbase"></select></label>
         <fieldset class="opts2"><legend>Options</legend>
@@ -609,6 +609,24 @@ dialog.dlg form{gap:.8rem}
   </form>
 </dialog>
 
+<dialog id="mv" class="dlg" aria-labelledby="mvt">
+  <form id="mvf">
+    <h3 id="mvt">Décaler le rendez-vous</h3>
+    <p class="note" id="mvsub" style="margin:0"></p>
+    <div id="mvauto" style="display:grid;gap:.6rem">
+      <p class="flab">Nouveau créneau</p>
+      <div class="ndays" id="mvdays" role="group" aria-label="Jours disponibles"></div>
+      <div id="mvtimes" role="group" aria-label="Heures disponibles"></div>
+      <p class="note" id="mvslotmsg" style="margin:0" role="status"></p>
+    </div>
+    <label class="ck"><input type="checkbox" id="mvfree">Choisir un créneau hors disponibilités</label>
+    <div class="row" id="mvmanual" hidden><label>Jour<input type="date" id="mvday"></label><label>Heure<input type="time" id="mvhour" step="900"></label></div>
+    <p class="note" id="mvinfo" style="margin:0"></p>
+    <p class="note" id="mvmsg" role="status" style="margin:0"></p>
+    <div class="duo" style="margin:.2rem 0 0"><button class="btn" type="submit" id="mvsave">Décaler le rendez-vous</button><button class="btn2" type="button" id="mvclose">Fermer</button></div>
+  </form>
+</dialog>
+
 <dialog id="envd" class="dlg" aria-labelledby="envt">
   <form id="envf">
     <h3 id="envt">Nouveau sous-compte</h3>
@@ -804,6 +822,11 @@ function buildItem(x, open) {
   var mb = el("button", "Modifier la prestation", "btn2"); mb.type = "button";
   mb.onclick = function () { editSlot(x, refresh); };
   row2.appendChild(mb);
+  if (!wait && !past) {
+    var mvb = el("button", "Décaler", "btn2"); mvb.type = "button";
+    mvb.onclick = function () { openMove(x); };
+    row2.appendChild(mvb);
+  }
   if (past && !paid) {
     var cb = el("button", "Encaisser", "btn"); cb.type = "button";
     cb.onclick = function () { showTab("compta"); };
@@ -1626,7 +1649,7 @@ function edRecalc() {
     e.preventDefault();
     var out = $("nmsgout"), btn = $("nsubmit"), b = cur();
     var name = $("nname").value.trim(), phone = $("nphone").value.trim(), mail = $("nmail").value.trim(), day = getDay(), hour = getHour();
-    if (!b || !name || !phone) { out.textContent = "Remplissez le nom et le téléphone."; return; }
+    if (!b || !name) { out.textContent = "Remplissez le nom."; return; }
     if (!day || !hour) { out.textContent = manual() ? "Choisissez le jour et l'heure." : "Choisissez un jour et une heure disponibles."; return; }
     btn.disabled = true; out.textContent = "Ajout en cours…";
     if (manual()) {
@@ -1640,7 +1663,7 @@ function edRecalc() {
       if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Ajouter quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
     }
     var ins = await sb.from("slots").insert({ day: day, hour: hour, status: "pending", service: b.service, nail_art: b.nail_art, duration: b.duration,
-      client_name: name, client_contact: phone, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
+      client_name: name, client_contact: phone || null, client_email: mail || null, message: $("nmsg").value.trim() || null, booked_at: new Date().toISOString() }).select("id").single();
     if (ins.error) { out.textContent = /duplicate|unique/i.test(ins.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + ins.error.message; btn.disabled = false; loadSlots(); return; }
     var up = await sb.from("slots").update({ status: "booked" }).eq("id", ins.data.id).eq("status", "pending");
     if (up.error) { out.textContent = "Erreur : " + up.error.message; btn.disabled = false; return; }
@@ -1656,6 +1679,89 @@ function edRecalc() {
 $("edamount").addEventListener("input", function () { if (ED) ED.autoAmount = false; });
 $("edclose").onclick = function () { $("ed").close(); };
 function openEd() { $("edmsg").textContent = ""; if ($("ed").showModal) $("ed").showModal(); else $("ed").setAttribute("open", ""); }
+
+// ---- Décaler un rendez-vous validé : la cliente reçoit un e-mail « rendez-vous décalé » ----
+// (envoyé par la fonction notify-booking, qui met aussi à jour Google Agenda). L'ancien créneau redevient libre.
+var MV = null;
+function mvManual() { return $("mvfree").checked; }
+function mvDay() { return mvManual() ? $("mvday").value : MV.day; }
+function mvHour() { return mvManual() ? $("mvhour").value : MV.hour; }
+function mvInfo() {
+  var d = mvDay(), h = mvHour(), box = $("mvinfo");
+  box.textContent = d && h ? "Nouveau : " + dayTitle(d) + " à " + h.replace(":", "h") + " – " + plusMin(h, MV.x.duration || 90) +
+    (MV.x.client_email ? ". La cliente recevra un e-mail avec le nouvel horaire." : ". Pas d’adresse e-mail : prévenez la cliente par téléphone.") : "";
+}
+function mvPress(box, btn) { Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", c === btn ? "true" : "false"); }); }
+function mvTimes(d) {
+  MV.day = d; var box = $("mvtimes"); box.textContent = "";
+  if (!(MV.byDay[d] || []).some(function (y) { return String(y.hour).slice(0, 5) === MV.hour; })) MV.hour = "";
+  (MV.byDay[d] || []).forEach(function (y) {
+    var h = String(y.hour).slice(0, 5), c = el("button", h.replace(":", "h"), "chip"); c.type = "button";
+    c.setAttribute("aria-pressed", h === MV.hour ? "true" : "false");
+    c.onclick = function () { MV.hour = h; mvPress(box, c); mvInfo(); };
+    box.appendChild(c);
+  });
+  mvInfo();
+}
+async function mvLoad() {
+  var o = parseSvc(MV.x.service), msg = $("mvslotmsg"), days = $("mvdays");
+  msg.textContent = "Recherche des disponibilités…"; days.textContent = ""; $("mvtimes").textContent = "";
+  var r = await sb.rpc("free_starts", { p_service: o.base || MV.x.service, p_nail_art: !!o.nail, p_patch: !!o.patch, p_french: !!o.french });
+  if (r.error) { msg.textContent = "Impossible de charger les disponibilités : " + r.error.message + ". Choisissez un créneau hors disponibilités."; return; }
+  MV.byDay = {}; (r.data || []).forEach(function (y) { (MV.byDay[y.day] = MV.byDay[y.day] || []).push(y); });
+  var keys = Object.keys(MV.byDay);
+  if (!keys.length) { msg.textContent = "Aucune disponibilité pour cette prestation. Choisissez un créneau hors disponibilités."; return; }
+  msg.textContent = "";
+  MV.day = keys[0];
+  keys.forEach(function (d) {
+    var dt = new Date(d + "T12:00:00"), b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-pressed", d === MV.day ? "true" : "false"); b.setAttribute("aria-label", dayTitle(d));
+    b.appendChild(el("span", dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "")));
+    b.appendChild(el("b", String(dt.getDate())));
+    b.appendChild(el("span", dt.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")));
+    b.onclick = function () { mvPress(days, b); mvTimes(d); };
+    days.appendChild(b);
+  });
+  mvTimes(MV.day);
+}
+function openMove(x) {
+  MV = { x: x, day: "", hour: "", byDay: {} };
+  $("mvsub").textContent = (x.client_name || "Cliente") + " · " + svcName(x.service) + " · actuellement " + dayTitle(x.day) + " à " + hm(x.hour);
+  $("mvfree").checked = false; $("mvauto").hidden = false; $("mvmanual").hidden = true;
+  $("mvday").value = x.day; $("mvhour").value = String(x.hour).slice(0, 5);
+  $("mvmsg").textContent = ""; $("mvinfo").textContent = ""; $("mvsave").disabled = false;
+  if ($("mv").showModal) $("mv").showModal(); else $("mv").setAttribute("open", "");
+  mvLoad();
+}
+$("mvfree").addEventListener("change", function () { $("mvauto").hidden = mvManual(); $("mvmanual").hidden = !mvManual(); mvInfo(); });
+$("mvday").addEventListener("input", mvInfo); $("mvhour").addEventListener("input", mvInfo);
+$("mvclose").onclick = function () { $("mv").close(); };
+$("mvf").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!MV) return;
+  var x = MV.x, day = mvDay(), hour = mvHour(), out = $("mvmsg"), btn = $("mvsave");
+  if (!day || !hour) { out.textContent = mvManual() ? "Choisissez le jour et l’heure." : "Choisissez un jour et une heure disponibles."; return; }
+  if (day === x.day && hour === String(x.hour).slice(0, 5)) { out.textContent = "C’est déjà l’horaire actuel."; return; }
+  if (new Date(day + "T" + hour + ":00") < new Date()) { out.textContent = "Ce moment est déjà passé."; return; }
+  btn.disabled = true; out.textContent = "Vérification…";
+  var st = hour.split(":"), start = +st[0] * 60 + +st[1], dur = x.duration || 90;
+  var ex = await sb.from("slots").select("hour,duration,client_name").eq("day", day).in("status", ["pending", "booked"]).neq("id", x.id);
+  if (ex.error) { out.textContent = "Erreur : " + ex.error.message; btn.disabled = false; return; }
+  var clash = (ex.data || []).filter(function (y) {
+    var p = String(y.hour).split(":"), s2 = +p[0] * 60 + +p[1];
+    return start < s2 + (y.duration || 90) && s2 < start + dur;
+  })[0];
+  if (clash && !confirm("Ce créneau chevauche le rendez-vous de " + (clash.client_name || "une cliente") + " à " + String(clash.hour).slice(0, 5).replace(":", "h") + ". Décaler quand même ?")) { out.textContent = ""; btn.disabled = false; return; }
+  if (!confirm("Décaler le rendez-vous de " + (x.client_name || "la cliente") + " au " + dayTitle(day) + " à " + hour.replace(":", "h") + " ?" +
+    (x.client_email ? " Elle recevra un e-mail avec le nouvel horaire." : ""))) { out.textContent = ""; btn.disabled = false; return; }
+  out.textContent = "Décalage en cours…";
+  var u = await sb.from("slots").update({ day: day, hour: hour, reminded_for: null, owner_reminded_at: null }).eq("id", x.id).eq("status", "booked");
+  if (u.error) { out.textContent = /duplicate|unique/i.test(u.error.message) ? "Un rendez-vous existe déjà à cette heure précise." : "Erreur : " + u.error.message; btn.disabled = false; return; }
+  $("mv").close();
+  await refresh();
+  $("amsg").textContent = "Rendez-vous de " + (x.client_name || "la cliente") + " décalé au " + dayTitle(day) + " à " + hour.replace(":", "h") +
+    (x.client_email ? " : e-mail envoyé." : ". Pensez à la prévenir.");
+});
 
 function editSlot(x, after) {
   ED = { mode: "slot", x: x, after: after, svc: true };
