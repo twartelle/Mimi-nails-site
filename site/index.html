@@ -179,6 +179,31 @@ dialog.done::backdrop{background:rgba(58,36,26,.55)}
 @media (max-width:60rem){.foot-g{row-gap:2.5rem}.foot-n,.foot-c,.foot-l{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .ts{margin:.4rem 0}.ts:empty{display:none}
+/* Animation n°1 : les boutons et cases s'enfoncent légèrement sous le doigt */
+.btn,.btn2,.time,.day,.chip,.soc,.edit{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.check{transition:background .15s,transform 160ms cubic-bezier(.23,1,.32,1)}
+.svc,.pic-add{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.btn:active,.btn2:active,.time:active,.day:active,.chip:active,.soc:active,.edit:active,.check:active{transform:scale(.97)}
+.svc:active,.pic-add:active,.btn.wide:active{transform:scale(.985)}
+/* Animation n°2 : la fenêtre « Demande envoyée » apparaît en douceur */
+dialog.done{opacity:1;transform:none;transition:opacity 260ms cubic-bezier(.23,1,.32,1),transform 320ms cubic-bezier(.23,1,.32,1),overlay 320ms allow-discrete,display 320ms allow-discrete}
+dialog.done:not([open]){opacity:0;transform:scale(.97);transition-duration:180ms}
+@starting-style{dialog.done[open]{opacity:0;transform:translateY(10px) scale(.96)}}
+dialog.done::backdrop{transition:background-color 300ms ease,overlay 300ms allow-discrete,display 300ms allow-discrete}
+dialog.done:not([open])::backdrop{background-color:transparent}
+@starting-style{dialog.done[open]::backdrop{background-color:transparent}}
+@keyframes okcIn{from{opacity:0;transform:scale(.8)}}
+@keyframes okcDraw{from{stroke-dashoffset:1}}
+dialog.done[open] .okc{animation:okcIn 320ms cubic-bezier(.23,1,.32,1) 90ms both}
+dialog.done .okc path{stroke-dasharray:1;stroke-dashoffset:0}
+dialog.done[open] .okc path{animation:okcDraw 420ms cubic-bezier(.65,0,.35,1) 260ms both}
+@media (prefers-reduced-motion:reduce){
+  .btn:active,.btn2:active,.time:active,.day:active,.chip:active,.soc:active,.edit:active,.check:active,.svc:active,.pic-add:active,.btn.wide:active{transform:none}
+  dialog.done,dialog.done:not([open]){transform:none}
+  @starting-style{dialog.done[open]{transform:none}}
+  dialog.done[open] .okc{animation:none}
+  dialog.done[open] .okc path{animation:none}
+}
 </style>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -241,7 +266,7 @@ dialog.done::backdrop{background:rgba(58,36,26,.55)}
 <section id="reserver">
   <h2>Prendre rendez-vous</h2>
   <dialog class="done" id="done" aria-labelledby="doneT">
-    <div class="okc" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div class="okc" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" pathLength="1"/></svg></div>
     <h2 id="doneT">Demande envoyée !</h2>
     <p>Votre moment est réservé en attendant la validation du salon. Vous recevrez un <b>e-mail de confirmation</b>.</p>
     <div class="rc"><div><span>Quand</span><b id="doneW"></b></div><div><span>Prestation</span><b id="doneS"></b></div></div>
@@ -597,6 +622,8 @@ form.addEventListener("submit", async function (e) {
   }
 });
 
+// Sur iPhone, ce petit écouteur active l'effet « bouton qui s'enfonce » au toucher.
+document.addEventListener("touchstart", function () {}, { passive: true });
 $id("doneOk").onclick = function () { $id("done").close ? $id("done").close() : $id("done").removeAttribute("open"); out.scrollIntoView({ behavior: "smooth", block: "center" }); };
 
 // Mes créations : publications Instagram qui défilent (flux JSON Behold, à renseigner).
