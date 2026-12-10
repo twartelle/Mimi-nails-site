@@ -1,7 +1,8 @@
 # Site Chez Mimi nails : mise en ligne
 
 ## Fichiers
-- `site/` : **le seul dossier publié** (Cloudflare Pages). `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (Espace personnel de la gérante), `mentions-legales.html`, `annuler.html`, `desinscription.html`, `sms.html`, `404.html`, `_headers` (en-têtes de sécurité), images et polices. Modifiez toujours les pages **dans `site/`**.
+- `site/` : **le seul dossier publié** (avec `sitemap.xml` et `robots.txt` pour Google) (Cloudflare Pages). `index.html` (site des clientes), `espace-2ny389nhapcgkal4t79r.html` (Espace personnel de la gérante), `mentions-legales.html`, `annuler.html`, `desinscription.html`, `sms.html`, `404.html`, `_headers` (en-têtes de sécurité), images et polices. Modifiez toujours les pages **dans `site/`**.
+- `migration-decaler-rdv.sql`, `migration-story-hebdo.sql`, `migration-cle-cliente-salon.sql` : ajouts du 9 décembre 2026 (déjà appliqués). Copie de travail sur le Bureau : `Site Chez Mimi Nails/`, gardée identique à ce dépôt.
 - `schema-reference.sql` : la base de données complète telle qu'elle est en ligne (tables, fonctions, règles d'accès, déclencheurs, tâches planifiées). `migration-audit-corrections.sql` : corrections de l'audit de décembre 2026 (déjà appliquées). Les anciens fichiers `migration-*.sql` sont dans `archives-migrations/`, pour mémoire seulement : ne les rejouez pas.
 - Fonctions Supabase (Edge Functions) : voir le tableau au point 6.
 - `AUDIT.md` : rapport d'audit et état des corrections.
@@ -41,6 +42,8 @@ Toutes ont **Verify JWT** désactivé : chacune vérifie elle-même qui l'appell
 | `read-invoice` | `read-invoice.ts` | Lecture des factures par l'API Claude |
 | `swift-task` | `read-planning.ts` | Lecture de la photo du planning (nom technique donné par Supabase) |
 | `rapid-responder` | `calendar-feed.ts` | Agenda .ics à s'abonner (nom technique donné par Supabase) |
+| `decaler-rdv` | `decaler-rdv/` | Rendez-vous décalé par la gérante : met à jour Google Agenda et envoie l'e-mail « Votre rendez-vous a été décalé » |
+| `story-hebdo` | `story-hebdo/` | Story Instagram « Créneaux libres » de la semaine suivante, envoyée à la gérante par e-mail et notification |
 
 Secrets des fonctions (Edge Functions > Secrets) : `WEBHOOK_SECRET`, `BREVO_SMTP_KEY` (ou `GMAIL_USER` + `GMAIL_APP_PASSWORD`), `OWNER_EMAIL`, `ANTHROPIC_API_KEY`, `FEED_TOKEN`.
 Coffre-fort (Vault) : `webhook_secret` (**même valeur** que `WEBHOOK_SECRET`), `turnstile_secret`, `vapid_private`, `gcal_url`, `gcal_secret`. Si vous changez `WEBHOOK_SECRET`, changez aussi `webhook_secret` dans le Vault (les liens d'annulation et de désinscription déjà envoyés ne marcheront plus).
@@ -56,6 +59,9 @@ Script `google-agenda.gs` (script.google.com, compte du salon), déployé en « 
 ## 9. Automatismes
 - **Tâches du matin** (pg_cron, 7 h UTC) via `notify-booking` : rappel la veille du rendez-vous, rappel URSSAF dans les 7 jours avant l'échéance (rattrapé si une journée est manquée), sauvegarde de la compta en CSV le 1er du mois, **nettoyage** (voir ci-dessous).
 - **Rappel 15 min avant** chaque rendez-vous (notification avec le montant à encaisser).
+- **Story du dimanche** (pg_cron `story-hebdo`, dimanche 18 h à Paris) : image « Créneaux libres » 1080 × 1920 envoyée à la gérante. Images dans le stockage public `stories`, effacées après 8 semaines. Envoi immédiat : appeler la fonction avec `{"force":true}`.
+- **Décaler un rendez-vous** (bouton « Décaler » de l'Agenda) : le déclencheur `decaler_rdv` appelle `decaler-rdv` quand le jour ou l'heure d'un rendez-vous validé change ; l'ancien créneau redevient libre.
+- **Fiche cliente** (`client_key`) : les adresses du salon ne servent jamais à reconnaître une cliente ; un rendez-vous saisi avec l'e-mail du salon est reconnu par le téléphone, puis le prénom.
 - **Conservation 12 mois** : chaque matin, les coordonnées, messages et photos des clientes sans rendez-vous depuis 12 mois sont effacés (fonction `purge_old_data`). La comptabilité est gardée 10 ans. Les photos d'inspiration sans demande associée sont effacées au bout de 2 jours.
 - **Reçus** : PDF numérotés (R2026-0001…). Une recette qui a un reçu ne peut plus être supprimée (pas de trou dans la numérotation) : modifiez-la, ou enregistrez un remboursement.
 - **Prix** : la base n'accepte que les libellés officiels des prestations. Si un prix change, modifiez `SERVICES` dans `site/index.html`, `SERVICES` dans l'Espace personnel **et** la liste dans la fonction `book_slot`.
