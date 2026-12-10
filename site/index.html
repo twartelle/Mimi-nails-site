@@ -162,9 +162,21 @@ dialog.done::backdrop{background:rgba(58,36,26,.55)}
 .insta img{display:block;width:100%;height:100%;object-fit:cover}
 @keyframes defile{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.insta-track{animation-duration:calc(var(--dur,50s) * 2)}}
-.info{display:grid;gap:.5rem;margin:1.5rem 0 0}
-footer a{color:inherit}
-footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
+.foot{--sep:color-mix(in srgb,var(--line) 40%,transparent);text-align:left;border-top:1px solid var(--sep);padding:clamp(3.5rem,7vw,5.5rem) 0 2rem;margin-top:2rem}
+.foot .wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+.foot-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem}
+.foot-n{grid-column:1/span 5}
+.foot-n p{font:400 clamp(2.25rem,4vw,3.25rem)/1 var(--serif);color:var(--brown);margin:0}
+.foot-n .btn{margin-top:1.75rem;border-radius:2px;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.foot-n .btn:active{transform:scale(.97)}
+.foot-c{grid-column:6/span 4}.foot-l{grid-column:10/span 3}
+.foot h2{font:600 .8125rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .8rem}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
+.foot li a{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--text);background:linear-gradient(currentColor,currentColor) 0 calc(50% + .8em)/0 1px no-repeat;transition:background-size 260ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.foot li a:hover{background-size:100% 1px}.foot-n .btn:hover{transform:translateY(-1px)}}
+.legal{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--sep);color:var(--muted);font-size:.95rem}
+.legal a{display:inline-flex;align-items:center;min-height:2.75rem;color:inherit}
+@media (max-width:60rem){.foot-g{row-gap:2.5rem}.foot-n,.foot-c,.foot-l{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .ts{margin:.4rem 0}.ts:empty{display:none}
 </style>
@@ -292,14 +304,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
     </div>
   </form>
   <div id="out" role="status"></div>
-  <div class="info">
-    <div><b>Adresse :</b> 26 rue Henri Fourmanoir, 59310 Nomain</div>
-    <div><b>Horaires :</b> sur rendez-vous, aux disponibilités proposées ci-dessus</div>
-    <div><b>Téléphone :</b> <a href="tel:+33652789016">06 52 78 90 16</a></div>
-    <div><b>E-mail :</b> <a href="mailto:chezmiminails@gmail.com">chezmiminails@gmail.com</a></div>
-  </div>
 </section>
-<footer>© Chez Mimi nails · <a href="mentions-legales.html">Mentions légales</a></footer>
 </div>
 <section id="facebook" hidden style="border-top:0">
   <header><h1 style="font-size:2.6rem">Bientôt disponible</h1>
@@ -307,6 +312,24 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 0 1rem}
   <a class="btn" href="#">Retour au site</a></header>
 </section>
 </main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div class="foot-n"><p>Chez Mimi nails</p><a class="btn" href="#reserver">Prendre rendez-vous</a></div>
+      <div class="foot-c"><h2>Contact</h2><ul>
+        <li><a href="https://www.google.com/maps/search/?api=1&query=26+rue+Henri+Fourmanoir+59310+Nomain" target="_blank" rel="noopener">26 rue Henri Fourmanoir, Nomain</a></li>
+        <li><a href="tel:+33652789016">06 52 78 90 16</a></li>
+        <li><a href="mailto:chezmiminails@gmail.com">chezmiminails@gmail.com</a></li>
+      </ul></div>
+      <div class="foot-l"><h2>Suivre</h2><ul>
+        <li><a href="https://www.instagram.com/chez.mimi.nails" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://g.page/r/CbaGeW4ZalWOEAE/review" target="_blank" rel="noopener">Laisser un avis Google</a></li>
+        <li><a href="mentions-legales.html">Mentions légales</a></li>
+      </ul></div>
+    </div>
+    <div class="legal"><span>© Chez Mimi nails, Nomain</span><a href="mentions-legales.html#donnees">Données personnelles</a></div>
+  </div>
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
 <script>
 // À renseigner (voir LISEZMOI.md) : Project URL et clé « anon public » de Supabase.
